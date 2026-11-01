@@ -652,4 +652,193 @@ theorem tf_local_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finset 
 
 end Step2
 
+/-! ### Step 3: the pointwise bound, and the covering -/
+
+section Step3
+
+theorem tf_le_sqrt_of_sq_le {x p A : ℝ} (hx : 0 ≤ x) (h : x ^ 2 * Real.exp (-p) ≤ A) :
+    x * Real.exp (-p / 2) ≤ Real.sqrt A := by
+  rw [Real.le_sqrt (by positivity) (le_trans (by positivity) h)]
+  calc (x * Real.exp (-p / 2)) ^ 2 = x ^ 2 * Real.exp (-p) := by
+        rw [mul_pow, sq (Real.exp _), ← Real.exp_add]
+        ring_nf
+    _ ≤ A := h
+
+theorem tf_le_mul_exp_of_mul_exp_le {x p C : ℝ} (h : x * Real.exp (-p / 2) ≤ C) :
+    x ≤ C * Real.exp (p / 2) := by
+  have e : x = x * Real.exp (-p / 2) * Real.exp (p / 2) := by
+    rw [mul_assoc, ← Real.exp_add]
+    ring_nf
+    rw [Real.exp_zero, mul_one]
+  rw [e]
+  exact mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+
+theorem tf_sq_le_exp_mul {x p S : ℝ} (hp : p ≤ S) :
+    x ^ 2 ≤ Real.exp S * (x ^ 2 * Real.exp (-p)) := by
+  have h1 : 1 ≤ Real.exp S * Real.exp (-p) := by
+    rw [← Real.exp_add]; exact Real.one_le_exp (by linarith)
+  calc x ^ 2 = x ^ 2 * 1 := (mul_one _).symm
+    _ ≤ x ^ 2 * (Real.exp S * Real.exp (-p)) := mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
+    _ = Real.exp S * (x ^ 2 * Real.exp (-p)) := by ring
+
+/-- The cut-off of Step 3: `= 1` on `B(z₀, 1/2)`, supported in `B̄(z₀, 3/4)`. -/
+def tf_bump (z₀ : ℂ) : ContDiffBump z₀ := ⟨1 / 2, 3 / 4, by norm_num, by norm_num⟩
+
+/-- **Step 3** (pointwise bound near `z₀`), from the local `L²` bound: write `u = T + H` on
+`B(z₀, 1/2)` with `T = C[χ f]` (Cauchy transform) and `H` holomorphic, and use the mean value
+inequality for `H` on `B(z, 1/4)`. -/
+theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Finset ℂ} {f u : ℂ → ℂ}
+    {B K : ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hfc : HasCompactSupport f)
+    (hfB : ∀ z, ‖f z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B)
+    (hsol : IsWeakDbarSol univ u f) (hK0 : 0 ≤ K) (z₀ : ℂ)
+    (hK : ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-logPoleWeight ψ₀ S z)) ≤
+      ENNReal.ofReal (K * B ^ 2)) :
+    ∀ᵐ z, z ∈ ball z₀ (1 / 4) →
+      ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤
+        Real.sqrt (54 + 64 * K / Real.pi) * B := by
+  set ψ := logPoleWeight ψ₀ S with hψdef
+  have hB0 : 0 ≤ B := le_trans (by positivity) (hfB 0)
+  -- the cut-off and the Cauchy transform
+  set χ := tf_bump z₀ with hχdef
+  have hrIn : χ.rIn = 1 / 2 := rfl
+  have hrOut : χ.rOut = 3 / 4 := rfl
+  set χf : ℂ → ℂ := fun z ↦ ((χ z : ℝ) : ℂ) * f z with hχfdef
+  have hχf : ContDiff ℝ (⊤ : ℕ∞) χf := (contDiff_cplx χ.contDiff).mul hf
+  have hχfc : HasCompactSupport χf := hfc.mul_left
+  have hχfs : tsupport χf ⊆ closedBall z₀ (3 / 4) := by
+    refine closure_minimal (fun z hz ↦ ?_) isClosed_closedBall
+    have hχz : χ z ≠ 0 := fun h ↦ hz (by simp [hχfdef, h])
+    have : z ∈ Function.support χ := hχz
+    rw [χ.support_eq, hrOut] at this
+    exact ball_subset_closedBall this
+  set T := cauchyTransform χf with hTdef
+  have hT : IsWeakDbarSol univ T χf := isWeakDbarSol_cauchyTransform hχf.continuous hχfc
+  have hD : IsWeakDbarSol (ball z₀ (1 / 2)) (u - T) 0 := by
+    refine ((hsol.sub hT).mono (subset_univ _)).congr isOpen_ball fun z hz ↦ ?_
+    have : χ z = 1 := χ.one_of_mem_closedBall (by rw [hrIn]; exact ball_subset_closedBall hz)
+    simp [hχfdef, this]
+  obtain ⟨H, hH, hHae⟩ := hD.exists_holomorphic isOpen_ball
+  have hHae' : ∀ᵐ z, z ∈ ball z₀ (1 / 2) → (u - T) z = H z :=
+    (ae_restrict_iff' measurableSet_ball).1 hHae
+  filter_upwards [hHae'] with z hzH hz
+  have hz2 : z ∈ ball z₀ (1 / 2) := ball_subset_ball (by norm_num) hz
+  have hzH' := hzH hz2
+  set Sz := supBall ψ 1 z with hSz
+  set M := B * Real.exp (Sz / 2) with hM
+  have hM0 : 0 ≤ M := by positivity
+  have hdz : dist z z₀ < 1 / 4 := hz
+  -- geometry
+  have hcb : closedBall z₀ (3 / 4) ⊆ ball z 1 := by
+    intro ζ hζ
+    rw [mem_closedBall] at hζ
+    rw [mem_ball]
+    calc dist ζ z ≤ dist ζ z₀ + dist z₀ z := dist_triangle _ _ _
+      _ < 1 := by rw [dist_comm z₀ z]; linarith
+  have hbz : ball z (1 / 4) ⊆ ball z₀ (1 / 2) := by
+    intro ζ hζ; rw [mem_ball] at hζ ⊢
+    calc dist ζ z₀ ≤ dist ζ z + dist z z₀ := dist_triangle _ _ _
+      _ < 1 / 2 := by linarith
+  have hbz1 : ball z (1 / 4) ⊆ ball z₀ 1 := hbz.trans (ball_subset_ball (by norm_num))
+  have hbz3 : ball z₀ (1 / 2) ⊆ closedBall z₀ (3 / 4) :=
+    (ball_subset_ball (by norm_num)).trans ball_subset_closedBall
+  have hψle : ∀ ζ ∈ ball z 1, ψ ζ ≤ Sz := fun ζ hζ ↦ tf_le_supBall hψ₀c S hζ
+  -- bounds for `f`, `χ f` and `T`
+  have hfle : ∀ ζ ∈ ball z 1, ‖f ζ‖ ≤ M := by
+    intro ζ hζ
+    have h1 : ‖f ζ‖ ≤ B * Real.exp (ψ ζ / 2) := tf_le_mul_exp_of_mul_exp_le (hfB ζ)
+    exact h1.trans (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.2 (by linarith [hψle ζ hζ])) hB0)
+  have hχfle : ∀ ζ, ‖χf ζ‖ ≤ M := by
+    intro ζ
+    by_cases hζ : ζ ∈ closedBall z₀ (3 / 4)
+    · rw [hχfdef]; dsimp only
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg χ.nonneg]
+      calc χ ζ * ‖f ζ‖ ≤ 1 * ‖f ζ‖ :=
+            mul_le_mul_of_nonneg_right χ.le_one (norm_nonneg _)
+        _ ≤ M := by rw [one_mul]; exact hfle ζ (hcb hζ)
+    · rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hζ (hχfs h)), norm_zero]; exact hM0
+  have hTle : ∀ w ∈ closedBall z₀ (3 / 4), ‖T w‖ ≤ 3 * M := by
+    intro w hw
+    have := norm_cauchyTransform_le hχf.continuous hχfle hχfs hw
+    linarith
+  -- mean value inequality for `H` on `B(z, 1/4)`
+  have hmv := norm_sq_le_lintegral_ball (by norm_num : (0 : ℝ) < 1 / 4) (hH.mono hbz)
+  have hHae2 : ∀ᵐ ζ ∂(volume.restrict (ball z (1 / 4))), (u - T) ζ = H ζ :=
+    ae_restrict_of_ae_restrict_of_subset hbz hHae
+  have hKB : 0 ≤ K * B ^ 2 := mul_nonneg hK0 (sq_nonneg B)
+  have hint : ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2) ≤
+      ENNReal.ofReal (2 * Real.exp Sz) * ENNReal.ofReal (K * B ^ 2) +
+        ENNReal.ofReal (18 * M ^ 2) * ENNReal.ofReal (Real.pi * (1 / 4) ^ 2) := by
+    calc ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2)
+        ≤ ∫⁻ ζ in ball z (1 / 4), (ENNReal.ofReal (2 * Real.exp Sz) *
+            ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) + ENNReal.ofReal (18 * M ^ 2)) := by
+          refine lintegral_mono_ae ?_
+          filter_upwards [hHae2, ae_restrict_mem measurableSet_ball] with ζ hζ hζb
+          rw [← hζ, Pi.sub_apply, ← ENNReal.ofReal_mul (by positivity),
+            ← ENNReal.ofReal_add (by positivity) (by positivity)]
+          refine ENNReal.ofReal_le_ofReal ?_
+          have h1 := tf_norm_sub_sq_le (u ζ) (T ζ)
+          have h2 : ‖u ζ‖ ^ 2 ≤ Real.exp Sz * (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) :=
+            tf_sq_le_exp_mul (hψle ζ (ball_subset_ball (by norm_num) hζb))
+          have h4 : ‖T ζ‖ ^ 2 ≤ (3 * M) ^ 2 :=
+            pow_le_pow_left₀ (norm_nonneg _) (hTle ζ (hbz3 (hbz hζb))) 2
+          nlinarith
+      _ = ENNReal.ofReal (2 * Real.exp Sz) *
+            (∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ))) +
+          ENNReal.ofReal (18 * M ^ 2) * volume (ball z (1 / 4)) := by
+          rw [lintegral_add_right _ measurable_const,
+            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const]
+      _ ≤ _ := by
+          gcongr
+          · exact (lintegral_mono_set hbz1).trans hK
+          · exact (volume_ball_complex z (by norm_num)).le
+  -- from `ℝ≥0∞` to `ℝ`
+  have hreal : Real.pi * (1 / 4) ^ 2 * ‖H z‖ ^ 2 ≤
+      2 * Real.exp Sz * (K * B ^ 2) + 18 * M ^ 2 * (Real.pi * (1 / 4) ^ 2) := by
+    have := hmv.trans hint
+    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (mul_nonneg (by positivity) hKB) (by positivity),
+      ENNReal.ofReal_le_ofReal_iff (add_nonneg (mul_nonneg (by positivity) hKB)
+        (by positivity))] at this
+    exact this
+  have hM2 : M ^ 2 = B ^ 2 * Real.exp Sz := by
+    rw [hM, mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+  have hpi := Real.pi_pos
+  have hHz : ‖H z‖ ^ 2 ≤ (32 * K / Real.pi + 18) * (B ^ 2 * Real.exp Sz) := by
+    rw [hM2] at hreal
+    have h1 : ‖H z‖ ^ 2 ≤ (2 * Real.exp Sz * (K * B ^ 2) +
+        18 * (B ^ 2 * Real.exp Sz) * (Real.pi * (1 / 4) ^ 2)) / (Real.pi * (1 / 4) ^ 2) := by
+      rw [le_div_iff₀ (by positivity)]; linarith
+    refine h1.trans (le_of_eq ?_)
+    field_simp; ring
+  have hTz : ‖T z‖ ^ 2 ≤ 9 * (B ^ 2 * Real.exp Sz) := by
+    have := pow_le_pow_left₀ (norm_nonneg _) (hTle z (hbz3 hz2)) 2
+    rw [← hM2]; nlinarith
+  have huz : ‖u z‖ ^ 2 ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) := by
+    have e : u z = T z + H z := by rw [← hzH', Pi.sub_apply]; ring
+    have := tf_norm_add_sq_le (T z) (H z)
+    rw [← e] at this
+    have hX : 0 ≤ B ^ 2 * Real.exp Sz := by positivity
+    have : 64 * K / Real.pi * (B ^ 2 * Real.exp Sz) =
+        2 * (32 * K / Real.pi * (B ^ 2 * Real.exp Sz)) := by ring
+    nlinarith
+  refine (tf_le_sqrt_of_sq_le (A := (54 + 64 * K / Real.pi) * B ^ 2) (norm_nonneg _) ?_).trans
+    (le_of_eq ?_)
+  · calc ‖u z‖ ^ 2 * Real.exp (-Sz)
+        ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) * Real.exp (-Sz) := by gcongr
+      _ = (54 + 64 * K / Real.pi) * B ^ 2 := by
+        rw [mul_assoc, mul_assoc, ← Real.exp_add]; simp
+  · rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hB0]
+
+/-- A property holding a.e. on every ball `ball a r` holds a.e. (countably many centres). -/
+theorem tf_ae_of_forall_ball {p : ℂ → Prop} {r : ℝ} (hr : 0 < r)
+    (h : ∀ a : ℂ, ∀ᵐ z, z ∈ ball a r → p z) : ∀ᵐ z, p z := by
+  obtain ⟨A, hAc, hAd⟩ := TopologicalSpace.exists_countable_dense ℂ
+  have hall : ∀ᵐ z, ∀ a ∈ A, z ∈ ball a r → p z := (ae_ball_iff hAc).2 fun a _ ↦ h a
+  filter_upwards [hall] with z hz
+  obtain ⟨a, haA, hza⟩ := hAd.exists_dist_lt z hr
+  exact hz a haA (by rwa [mem_ball])
+
+end Step3
+
 end BOC
