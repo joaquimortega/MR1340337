@@ -588,4 +588,171 @@ theorem t4_conv_regular (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 
 
 end Conv
 
+/-! ### Change of variables, radial mean values, and `|φ ∗ K − φ| ≤ C` -/
+
+/-- `(f ∗ K)(z) = ∫ K(w) f(φ_z w) dλ(w)` (invariance of `λ` and `φ_z ∘ φ_z = id`). -/
+theorem t4_conv_eq (f K : ℂ → ℝ) {z : ℂ} (hz : z ∈ 𝔻) :
+    t4_conv f K z = ∫ w in 𝔻, K w * f (mobius z w) * invDensity w := by
+  unfold t4_conv
+  rw [← integral_comp_mobius (f := fun ζ ↦ K (mobius z ζ) * f ζ) hz]
+  refine setIntegral_congr_fun measurableSet_ball fun w hw ↦ ?_
+  simp only [mobius_mobius hz hw]
+
+/-- A function continuous on `closedBall 0 r₁ ⊂ 𝔻` and vanishing on the rest of `𝔻` is integrable
+on `𝔻`. -/
+theorem t4_integrableOn_disc {F : ℂ → ℝ} {r₁ : ℝ} (_hr₁ : r₁ < 1)
+    (hF : ContinuousOn F (closedBall 0 r₁)) (h0 : ∀ w ∈ 𝔻, r₁ < ‖w‖ → F w = 0) :
+    IntegrableOn F 𝔻 :=
+  (hF.integrableOn_compact (isCompact_closedBall 0 r₁)).of_forall_sdiff_eq_zero
+    measurableSet_ball fun w hw ↦ h0 w hw.1 (by
+      have := hw.2; rw [mem_closedBall_zero_iff, not_le] at this; exact this)
+
+/-- Mean value property against a radial weight. -/
+theorem t4_integral_radial_mul_re {G : ℂ → ℂ} {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (hG : DifferentiableOn ℂ G (ball 0 R)) {ρ : ℝ → ℝ}
+    (hρ : IntegrableOn (fun w : ℂ ↦ ρ ‖w‖) (ball 0 r)) :
+    ∫ w in ball (0 : ℂ) r, ρ ‖w‖ * (G w).re = (G 0).re * ∫ w in ball (0 : ℂ) r, ρ ‖w‖ := by
+  have hcont : ContinuousOn G (closedBall 0 r) :=
+    hG.continuousOn.mono (closedBall_subset_ball hrR)
+  obtain ⟨B, hB⟩ : ∃ B, ∀ w ∈ closedBall (0 : ℂ) r, ‖(G w).re‖ ≤ B :=
+    (isCompact_closedBall 0 r).exists_bound_of_continuousOn
+      (continuous_re.comp_continuousOn hcont)
+  have hint : IntegrableOn (fun w ↦ ρ ‖w‖ * (G w).re) (ball 0 r) := by
+    refine Integrable.mul_bdd hρ ?_ (c := B) ?_
+    · exact ((continuous_re.comp_continuousOn hcont).mono ball_subset_closedBall
+        ).aestronglyMeasurable measurableSet_ball
+    · exact ae_restrict_of_forall_mem measurableSet_ball fun w hw ↦
+        hB w (ball_subset_closedBall hw)
+  rw [setIntegral_ball_eq_intervalIntegral_circleAverage 0 hr.le hint,
+    setIntegral_ball_eq_intervalIntegral_circleAverage 0 hr.le hρ,
+    ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun s hs ↦ ?_
+  rw [uIcc_of_le hr.le] at hs
+  have hsub : closedBall (0 : ℂ) |s| ⊆ ball 0 R := by
+    rw [abs_of_nonneg hs.1]; exact closedBall_subset_ball (hs.2.trans_lt hrR)
+  have hmv : Real.circleAverage (fun z ↦ (G z).re) 0 s = (G 0).re := by
+    have hci : CircleIntegrable G 0 s :=
+      ContinuousOn.circleIntegrable' (hG.continuousOn.mono
+        (sphere_subset_closedBall.trans hsub))
+    have := ContinuousLinearMap.circleAverage_comp_comm Complex.reCLM hci
+    simp only [Complex.reCLM_apply] at this
+    rw [show (fun z ↦ (G z).re) = (Complex.reCLM ∘ G) from rfl, this,
+      (hG.diffContOnCl_ball hsub).circleAverage]
+  have h1 : Real.circleAverage (fun w ↦ ρ ‖w‖ * (G w).re) 0 s = ρ |s| * (G 0).re := by
+    rw [Real.circleAverage_congr_sphere (f₂ := fun w ↦ ρ |s| • (G w).re) (fun w hw ↦ by
+      simp only [smul_eq_mul]; rw [mem_sphere_zero_iff_norm.1 hw]),
+      Real.circleAverage_fun_smul, hmv, smul_eq_mul]
+  have h2 : Real.circleAverage (fun w : ℂ ↦ ρ ‖w‖) 0 s = ρ |s| :=
+    Real.circleAverage_const_on_circle (fun w hw ↦ by rw [mem_sphere_zero_iff_norm.1 hw])
+  simp only [h1, h2, smul_eq_mul]
+  ring
+
+section Bound
+
+variable {κ : ℝ → ℝ} {τ : ℝ}
+
+/-- `|φ − φ ∗ K| ≤ C` on `𝔻` for a normalised nonnegative radial kernel supported in a fixed
+pseudo-hyperbolic disc, by the local holomorphic approximation of `φ` and the mean value
+property of `Re G` against radial weights. -/
+theorem t4_abs_sub_conv_le (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
+    (hκ0 : ∀ t, τ ≤ t → κ t = 0) (hκnn : ∀ t, 0 ≤ κ t)
+    (hnorm : ∫ w in 𝔻, t4_rad κ w * invDensity w = 1) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
+    {M : ℝ} (hM : ∀ z ∈ 𝔻, |invLap φ z| ≤ M) :
+    ∃ C : ℝ, ∀ z ∈ 𝔻, |φ z - t4_conv φ (t4_rad κ) z| ≤ C := by
+  set r₁ := (1 + τ) / 2 with hr₁_def
+  set s := (3 + τ) / 4 with hs_def
+  have hr₁0 : 0 < r₁ := by linarith
+  have hr₁s : r₁ < s := by linarith
+  have hs1 : s < 1 := by linarith
+  have hs0 : 0 < s := by linarith
+  have hτr : τ ≤ r₁ ^ 2 := by nlinarith
+  obtain ⟨C, hC⟩ := disc_local_holo_approx hφ hM hs0 hs1
+  refine ⟨C, fun z hz ↦ ?_⟩
+  obtain ⟨G, hGd, hGz, hGb⟩ := hC z hz
+  -- the kernel vanishes off `ball 0 r₁`
+  have hK0 : ∀ w : ℂ, r₁ ≤ ‖w‖ → t4_rad κ w = 0 := fun w hw ↦
+    hκ0 _ (hτr.trans (pow_le_pow_left₀ hr₁0.le hw 2))
+  have hball : ball (0 : ℂ) r₁ ⊆ 𝔻 := ball_subset_ball (by linarith)
+  have hmaps : MapsTo (mobius z) (ball 0 s) {ζ ∈ 𝔻 | pseudoHyp z ζ < s} := by
+    intro w hw
+    have hw𝔻 : w ∈ 𝔻 := ball_subset_ball hs1.le hw
+    refine ⟨mobius_mem_disc hz hw𝔻, ?_⟩
+    rw [pseudoHyp, mobius_mobius hz hw𝔻]
+    exact mem_ball_zero_iff.1 hw
+  set Gt : ℂ → ℂ := fun w ↦ G (mobius z w) with hGt_def
+  have hGtd : DifferentiableOn ℂ Gt (ball 0 s) :=
+    hGd.comp ((differentiableOn_mobius hz).mono (ball_subset_ball hs1.le)) hmaps
+  have hGt0 : Gt 0 = 0 := by simp only [hGt_def, mobius_zero, hGz]
+  have hcGt : ContinuousOn (fun w ↦ (Gt w).re) (closedBall 0 r₁) :=
+    (continuous_re.comp_continuousOn hGtd.continuousOn).mono (closedBall_subset_ball hr₁s)
+  have hcK : Continuous (t4_rad κ) := (t4_contDiff_rad hκ).continuous
+  have hcD : ContinuousOn invDensity (closedBall 0 r₁) :=
+    t4_continuousOn_invDensity.mono (closedBall_subset_ball (by linarith))
+  have hcφ : ContinuousOn (fun w ↦ φ (mobius z w)) (closedBall 0 r₁) :=
+    hφ.continuousOn.comp ((differentiableOn_mobius hz).continuousOn.mono
+      (closedBall_subset_ball (by linarith))) (fun w hw ↦ mobius_mem_disc hz
+        (closedBall_subset_ball (by linarith : r₁ < 1) hw))
+  have hvan : ∀ (F : ℂ → ℝ), ∀ w ∈ 𝔻, r₁ < ‖w‖ → t4_rad κ w * F w = 0 := fun F w _ hw ↦ by
+    rw [hK0 w hw.le, zero_mul]
+  have i1 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w * φ (mobius z w)) 𝔻 :=
+    t4_integrableOn_disc (by linarith) ((hcK.continuousOn.mul hcD).mul hcφ) fun w hw h ↦ by
+      rw [hK0 w h.le]; ring
+  have i2 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w) 𝔻 :=
+    t4_integrableOn_disc (by linarith) (hcK.continuousOn.mul hcD) fun w hw h ↦ by
+      rw [hK0 w h.le]; ring
+  have i3 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w * (Gt w).re) 𝔻 :=
+    t4_integrableOn_disc (by linarith) ((hcK.continuousOn.mul hcD).mul hcGt) fun w hw h ↦ by
+      rw [hK0 w h.le]; ring
+  -- the harmonic part integrates to zero
+  have hE : ∫ w in 𝔻, t4_rad κ w * invDensity w * (Gt w).re = 0 := by
+    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_ball hball
+      (fun w hw ↦ by
+        have := hw.2; rw [mem_ball_zero_iff, not_lt] at this; rw [hK0 w this]; ring)]
+    have hρ : IntegrableOn (fun w : ℂ ↦ κ (‖w‖ ^ 2) * (Real.pi * (1 - ‖w‖ ^ 2) ^ 2)⁻¹)
+        (ball 0 r₁) :=
+      ((hcK.continuousOn.mul hcD).integrableOn_compact (isCompact_closedBall 0 r₁)).mono_set
+        ball_subset_closedBall
+    have := t4_integral_radial_mul_re (G := Gt) hr₁0 hr₁s hGtd
+      (ρ := fun t ↦ κ (t ^ 2) * (Real.pi * (1 - t ^ 2) ^ 2)⁻¹) hρ
+    rw [hGt0, zero_re, zero_mul] at this
+    exact this
+  -- decomposition
+  have hdec : t4_conv φ (t4_rad κ) z - φ z =
+      ∫ w in 𝔻, t4_rad κ w * invDensity w *
+        (φ (mobius z w) - φ z - 2 * (Gt w).re) := by
+    have e : ∀ w, t4_rad κ w * invDensity w * (φ (mobius z w) - φ z - 2 * (Gt w).re) =
+        t4_rad κ w * invDensity w * φ (mobius z w) - φ z * (t4_rad κ w * invDensity w) -
+          2 * (t4_rad κ w * invDensity w * (Gt w).re) := fun w ↦ by ring
+    simp_rw [e]
+    rw [integral_sub (f := fun w ↦ t4_rad κ w * invDensity w * φ (mobius z w) -
+        φ z * (t4_rad κ w * invDensity w))
+      (g := fun w ↦ 2 * (t4_rad κ w * invDensity w * (Gt w).re))
+      (i1.sub (i2.const_mul (φ z))) (i3.const_mul 2),
+      integral_sub (f := fun w ↦ t4_rad κ w * invDensity w * φ (mobius z w))
+      (g := fun w ↦ φ z * (t4_rad κ w * invDensity w)) i1 (i2.const_mul (φ z)),
+      integral_const_mul, integral_const_mul, hE, hnorm, t4_conv_eq φ (t4_rad κ) hz]
+    have : ∫ w in 𝔻, t4_rad κ w * φ (mobius z w) * invDensity w =
+        ∫ w in 𝔻, t4_rad κ w * invDensity w * φ (mobius z w) :=
+      setIntegral_congr_fun measurableSet_ball fun w _ ↦ by ring
+    rw [this]; ring
+  rw [abs_sub_comm, hdec, ← Real.norm_eq_abs]
+  calc ‖∫ w in 𝔻, t4_rad κ w * invDensity w * (φ (mobius z w) - φ z - 2 * (Gt w).re)‖
+      ≤ ∫ w in 𝔻, t4_rad κ w * invDensity w * C := by
+        refine norm_integral_le_of_norm_le (i2.mul_const C)
+          (ae_restrict_of_forall_mem measurableSet_ball fun w hw ↦ ?_)
+        have hKD : 0 ≤ t4_rad κ w * invDensity w :=
+          mul_nonneg (hκnn _) (t4_invDensity_pos hw).le
+        rw [norm_mul, Real.norm_of_nonneg hKD]
+        by_cases hwr : ‖w‖ < r₁
+        · refine mul_le_mul_of_nonneg_left ?_ hKD
+          rw [Real.norm_eq_abs]
+          have hw𝔻 : w ∈ 𝔻 := hw
+          refine hGb (mobius z w) (mobius_mem_disc hz hw𝔻) ?_
+          rw [pseudoHyp, mobius_mobius hz hw𝔻]
+          linarith
+        · rw [hK0 w (not_lt.1 hwr)]; simp
+    _ = C := by rw [integral_mul_const, hnorm, one_mul]
+
+end Bound
+
 end BOC
