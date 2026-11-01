@@ -241,8 +241,8 @@ theorem xiConst_eq {r : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) :
         sq_lt_sq₀ (by norm_num) (norm_nonneg _), sq_lt_sq₀ (norm_nonneg _) (by linarith)]
     simp only [hF, sub_zero, xiRaw, invDensity]
     by_cases h : 1 / 2 < ‖ζ‖ ∧ ‖ζ‖ < r
-    · rw [if_pos h, indicator_of_mem (hiff.1 h), xiDensity, mul_inv]; ring
-    · rw [if_neg h, indicator_of_notMem (mt hiff.2 h)]; ring
+    · rw [ite_eq_left h, indicator_of_mem (hiff.1 h), xiDensity, mul_inv]; ring
+    · rw [ite_eq_right h, indicator_of_notMem (mt hiff.2 h)]; ring
   have hFint : IntegrableOn F (Ioi 0) := by
     have : IntegrableOn xiDensity (Ioo (1 / 4 : ℝ) (r ^ 2)) :=
       ((continuousOn_xiDensity (by norm_num) hr21).integrableOn_Icc).mono_set
@@ -253,7 +253,7 @@ theorem xiConst_eq {r : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) :
     intro ζ hζ
     have : ¬ (1 / 2 < ‖ζ‖ ∧ ‖ζ‖ < r) := by
       rintro ⟨-, h⟩; exact hζ (mem_ball_zero_iff.2 (h.trans hr1))
-    simp only [xiRaw, if_neg this, zero_mul]
+    simp only [xiRaw, ite_eq_right this, zero_mul]
   unfold xiConst
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hsupp,
     show (fun ζ ↦ xiRaw r ζ * invDensity ζ) = fun ζ ↦ F (‖ζ - 0‖ ^ 2) from funext hpt,
@@ -318,7 +318,7 @@ variable {t₁ t₂ t₃ t₄ : ℝ}
 theorem norm_lt_of_discKernel_ne_zero (h₃₄ : t₃ < t₄) (h₄ : 0 ≤ t₄) {ζ : ℂ}
     (h : discKernel t₁ t₂ t₃ t₄ ζ ≠ 0) : ‖ζ‖ < Real.sqrt t₄ := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   apply h
   have : t₄ ≤ ‖ζ‖ ^ 2 :=
     calc t₄ = Real.sqrt t₄ ^ 2 := (Real.sq_sqrt h₄).symm
