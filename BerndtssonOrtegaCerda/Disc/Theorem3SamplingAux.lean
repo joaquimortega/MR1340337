@@ -252,7 +252,7 @@ theorem tsupport_t3bCut_subset {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
   by_contra h
   exact hz (t3bCut_eq_zero hs hs1 (le_of_lt (not_le.1 h)))
 
-theorem closedBall_subset_disc {s : ℝ} (hs : 0 < s) : closedBall (0 : ℂ) (1 - s / 4) ⊆ 𝔻 :=
+theorem t3b_closedBall_subset_disc {s : ℝ} (hs : 0 < s) : closedBall (0 : ℂ) (1 - s / 4) ⊆ 𝔻 :=
   closedBall_subset_ball (by linarith)
 
 theorem hasCompactSupport_t3bCut {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
@@ -377,7 +377,7 @@ theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableO
   have hlapψc : ContinuousOn (lap ψ) 𝔻 := continuousOn_lap hD hψ
   have hαC : ContDiff ℝ 2 α := contDiff_t3bCut s
   have hαc : HasCompactSupport α := hasCompactSupport_t3bCut hs hs1
-  have hαs : tsupport α ⊆ 𝔻 := (tsupport_t3bCut_subset hs hs1).trans (closedBall_subset_disc hs)
+  have hαs : tsupport α ⊆ 𝔻 := (tsupport_t3bCut_subset hs hs1).trans (t3b_closedBall_subset_disc hs)
   have hα0 : ∀ z ∉ 𝔻, α z = 0 := fun z hz ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ hz (hαs h)
   -- Green
@@ -393,7 +393,7 @@ theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableO
   have hlapαc : Continuous (lap α) :=
     continuousOn_univ.1 (continuousOn_lap isOpen_univ hαC.contDiffOn)
   have hlapα0 : ∀ z ∉ 𝔻, lap α z = 0 := fun z hz ↦
-    image_eq_zero_of_notMem_tsupport fun h ↦ hz (closedBall_subset_disc hs (hlapα_supp h))
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz (t3b_closedBall_subset_disc hs (hlapα_supp h))
   -- integrability
   have I1 : Integrable (fun z ↦ α z * lap U z) :=
     (t3b_continuous_mul_of_tsupport hD (continuousOn_lap hD hUC) hαC.continuous hαs
@@ -406,7 +406,7 @@ theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableO
       image_eq_zero_of_notMem_tsupport fun h ↦ hz (hlapα_supp h)
   have I3 : Integrable (fun z ↦ lap α z * U z) :=
     (t3b_continuous_mul_of_tsupport hD hUc hlapαc
-      (hlapα_supp.trans (closedBall_subset_disc hs))).integrable_of_hasCompactSupport
+      (hlapα_supp.trans (t3b_closedBall_subset_disc hs))).integrable_of_hasCompactSupport
       hlapαcs.mul_right
   -- (W14)
   have step1 : ∫ z, α z * (-(U z * lap ψ z)) ≤ ∫ z, α z * lap U z := by
@@ -639,16 +639,16 @@ theorem t3bQ_eq_zero (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) {
   rw [t3bQ, hp.sFn_of_ge hζ,
     sFun_of_ge (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε) (hεb.trans hζ), sub_self]
 
-theorem sqrt_le_norm_iff_sq {b : ℝ} (hb : 0 ≤ b) {ζ : ℂ} (hζ : Real.sqrt b ≤ ‖ζ‖) :
+theorem t3b_le_normSq_of_sqrt_le {b : ℝ} (hb : 0 ≤ b) {ζ : ℂ} (hζ : Real.sqrt b ≤ ‖ζ‖) :
     b ≤ ‖ζ‖ ^ 2 :=
   calc b = Real.sqrt b ^ 2 := (Real.sq_sqrt hb).symm
     _ ≤ ‖ζ‖ ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hζ 2
 
 theorem t3bQ_eq_zero_of_le_norm (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) {ζ : ℂ}
     (hζ : Real.sqrt b ≤ ‖ζ‖) : t3bQ p b ε ζ = 0 :=
-  t3bQ_eq_zero hp hε hεb (sqrt_le_norm_iff_sq hp.pos.le hζ)
+  t3bQ_eq_zero hp hε hεb (t3b_le_normSq_of_sqrt_le hp.pos.le hζ)
 
-theorem gFn_le_gFn_planeProfile (hp : IsProfile p b) {t₁ : ℝ} (hp0 : ∀ t ≤ t₁, p t = 0)
+theorem t3b_gFn_le_gFn_planeProfile (hp : IsProfile p b) {t₁ : ℝ} (hp0 : ∀ t ≤ t₁, p t = 0)
     (hε : 0 < ε) (hεt : ε ^ 2 ≤ t₁) {τ : ℝ} (hτ : 0 ≤ τ) :
     gFn p τ ≤ gFn (planeProfile (ε ^ 2 / 4) (ε ^ 2)) τ := by
   have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
@@ -670,7 +670,7 @@ theorem t3bQ_nonpos (hp : IsProfile p b) {t₁ : ℝ} (hp0 : ∀ t ≤ t₁, p t
     (hεt : ε ^ 2 ≤ t₁) (ζ : ℂ) : t3bQ p b ε ζ ≤ 0 := by
   have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
   exact sub_nonpos.2 (sFn_le_sFn_of_gFn_le hpp hp
-    (fun τ hτ ↦ gFn_le_gFn_planeProfile hp hp0 hε hεt hτ) (by positivity))
+    (fun τ hτ ↦ t3b_gFn_le_gFn_planeProfile hp hp0 hε hεt hτ) (by positivity))
 
 theorem exists_abs_t3bQ_le (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ζ, |t3bQ p b ε ζ| ≤ C := by
@@ -751,7 +751,7 @@ theorem t3bBeta_eq_zero (hε : 0 < ε) {ζ : ℂ} (hζ : ε ≤ ‖ζ‖) : t3bB
 
 theorem t3bKappa_eq_zero (hp : IsProfile p b) {ζ : ℂ} (hζ : Real.sqrt b ≤ ‖ζ‖) :
     t3bKappa p ζ = 0 := by
-  rw [t3bKappa, hp.vanish _ (sqrt_le_norm_iff_sq hp.pos.le hζ), mul_zero]
+  rw [t3bKappa, hp.vanish _ (t3b_le_normSq_of_sqrt_le hp.pos.le hζ), mul_zero]
 
 theorem t3bBeta_nonneg (hε : 0 < ε) (ζ : ℂ) : 0 ≤ t3bBeta ε ζ :=
   mul_nonneg (sq_nonneg _)
