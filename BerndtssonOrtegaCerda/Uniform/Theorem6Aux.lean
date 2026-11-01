@@ -4,17 +4,22 @@ import BerndtssonOrtegaCerda.Disc.Theorem3Interp
 import BerndtssonOrtegaCerda.Disc.Theorem4
 
 /-!
-# M20(b) — auxiliary lemmas for Theorem 6
+# M20(b)/M22 — auxiliary lemmas for Theorem 6
 
 See `blueprint/M20_Uniform.md`, §4.  All names carry the prefix `t6_`.
 
+Theorem G is available only for smooth weights, so the nodes are divided out with a finite
+Blaschke product `B_S = ∏_{s ∈ S} φ_s`:
+
 * elementary helpers (`‖x‖ e^{-ψ/2}` versus `‖x‖² e^{-ψ}`, a.e. bounds of continuous functions);
-* the weight `ψ_S = logPoleWeightDisc ψ₀ S` with `ψ₀ = φ + ∑_{w ∈ S} S_p(|φ_w|²)`: smoothness,
-  invariant Laplacian, lower bound of `η`, upper bound (including Lean's junk values at `S`), and a
-  lower bound uniform in `S` away from `S`;
-* the local harmonic replacement `P_a` (a Taylor polynomial of `G_a ∘ φ_a`, composed with `φ_a`);
-* the uniform estimate obtained from Theorem G applied to the twisted canonical solution;
-* the finite-step construction (Ohsawa on `𝔻 ∖ S`, removability, canonical solution);
+* the smooth weight `ψ₀ = φ + ∑_{w ∈ S} S_p(|φ_w|²)` (`δ ≤ Δ̃ψ₀ ≤ M`, uniformly in `S`) and the
+  singular weight `ψ_S = ψ₀ + log |B_S|² = logPoleWeightDisc ψ₀ S` (`ψ_S ≤ φ` off `S`, and a lower
+  bound uniform in `S` away from `S`);
+* the local harmonic replacement `P_a` (a Taylor polynomial of `G_a ∘ φ_a`, composed with `φ_a`),
+  with constants uniform in all weights with `|Δ̃ψ| ≤ M`;
+* the uniform estimate obtained from Theorem G applied to the twisted canonical solutions;
+* the finite step: the canonical solution `W` of `∂̄W = ∂̄f_S / B_S` for `ψ₀`, and
+  `H_S = f_S − B_S W`, which interpolates on `S` with `|B_S W| e^{-φ/2} ≤ |W| e^{-ψ₀/2}`;
 * the normal-family limit.
 -/
 
@@ -154,35 +159,12 @@ theorem t6_sum_discKernel_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t�
   exact (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) h₄ hz).sum_le_tsum _
     fun w _ ↦ discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ _
 
-theorem t6_discKernelSum_coe_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t₂ t₃ t₄ : ℝ}
-    (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃) (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1)
-    {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ Γ) {z : ℂ} (hz : z ∈ 𝔻) :
-    discKernelSum t₁ t₂ t₃ t₄ ↑S z ≤ discKernelSum t₁ t₂ t₃ t₄ Γ z := by
-  classical
-  unfold discKernelSum
-  rw [Finset.tsum_subtype' S (fun w ↦ discKernel t₁ t₂ t₃ t₄ (mobius z w)),
-    ← Finset.sum_subtype_of_mem (fun w ↦ discKernel t₁ t₂ t₃ t₄ (mobius z w)) (p := (· ∈ Γ))
-      fun w hw ↦ hS hw]
-  exact (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) h₄ hz).sum_le_tsum _
-    fun w _ ↦ discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ _
-
 theorem t6_measurable_psi0 {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
     (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t6_psi0 φ p b S) := by
   show Measurable fun z ↦ φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
   refine hφm.add (Finset.measurable_sum S fun w _ ↦ ?_)
   have hm : Measurable (mobius w) := by unfold mobius; fun_prop
   exact hp.contDiff_sFn.continuous.measurable.comp (hm.norm.pow_const 2)
-
-theorem t6_measurable_weight {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
-    (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t3a_weight φ ↑S p b) := by
-  have e : t3a_weight φ ↑S p b = fun z ↦ φ z + ∑ w ∈ S, wFn p b (mobius w z) :=
-    funext (t6_weight_eq_sum φ p b S)
-  rw [e]
-  refine hφm.add (Finset.measurable_sum S fun w _ ↦ ?_)
-  have hm : Measurable (mobius w) := by unfold mobius; fun_prop
-  have hs : Measurable (sFn p b) := hp.contDiff_sFn.continuous.measurable
-  have hn : Measurable fun z ↦ ‖mobius w z‖ ^ 2 := hm.norm.pow_const 2
-  exact (Real.measurable_log.comp hn).add (hs.comp hn)
 
 /-- The invariant Laplacian of `ψ₀` keeps the margin `δ` (the sum over `S` is at most the sum over
 `Γ`). -/
@@ -220,22 +202,6 @@ theorem t6_eta_ge {δ L : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ∈ 𝔻)
           nlinarith
       _ ≤ (1 - r) * L := by gcongr
   · gcongr; exact min_le_right _ _
-
-/-- Upper bound for `ψ_S`, including Lean's junk values `log 0 = 0` at the points of `S`. -/
-theorem t6_weight_le (hp : IsProfile p b) (φ : ℂ → ℝ) {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻)
-    {z : ℂ} (hz : z ∈ 𝔻) : t3a_weight φ ↑S p b z ≤ φ z + max (sFn p b 0) 0 := by
-  classical
-  rw [t6_weight_eq_sum]
-  have h2 : ∑ w ∈ S, wFn p b (mobius w z) ≤
-      ∑ w ∈ S, if w = z then max (sFn p b 0) 0 else 0 := by
-    refine Finset.sum_le_sum fun w hw ↦ ?_
-    split_ifs with hwz
-    · subst hwz
-      rw [mobius_self]
-      simp [wFn]
-    · exact hp.wFn_nonpos (t3a_mobius_ne_zero (hS hw) hz (Ne.symm hwz))
-  rw [Finset.sum_ite_eq'] at h2
-  split_ifs at h2 <;> linarith [le_max_right (sFn p b 0) 0]
 
 /-- Away from `S`, the singular part `∑_{w ∈ S} wFn(φ_w)` is bounded below uniformly in `S ⊆ Γ`. -/
 theorem t6_exists_sum_wFn_ge (hp : IsProfile p b) (hb1 : b < 1) {Γ : Set ℂ}
