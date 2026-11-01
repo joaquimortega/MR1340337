@@ -1,4 +1,4 @@
-# M20 — Section 4: uniform norms (Theorems 5 and 6, conditional on Theorems F and G)
+# M20 — Section 4: uniform norms (Theorems 5 and 6, from Theorems F and G)
 
 **Lean files:**
 - Statement-level definitions, including `TheoremF` and `TheoremG`: at the end of `BerndtssonOrtegaCerda/Defs.lean`, hence also in `Challenge.lean`. `Uniform/Defs4.lean` only re-exports them.
@@ -30,7 +30,7 @@ Both proofs rest on two external results that the paper quotes:
 
 > **Superseded for G (see M22).** [Be2] assumes `ψ ∈ C²`, so the log-pole version of `TheoremG` described below was not implied by its source. `TheoremG` is now stated for `C²` weights with `Δψ > 0`. Theorem 6 divides out the nodes with a finite Blaschke product (M22 §2), which replaces steps 1–2 of §4 below. Everything said here about F still holds, and F is proved in M21.
 
-We formalize Theorems 5 and 6 **conditionally**: `theorem5 : TheoremF → …` and `theorem6 : TheoremG → …`. In `formalization.yaml`, F and G are listed as literature dependencies.
+We formalize Theorems 5 and 6 **conditionally**: `theorem5 : TheoremF → …` and `theorem6 : TheoremG → …`. `TheoremF` is then proved (M21), so Theorem 5 holds unconditionally (`theorem5_uncond`). In `formalization.yaml`, only G remains a literature dependency.
 
 Requirement: `TheoremF` and `TheoremG` must be **implied by** the quoted theorems, so that assuming them is no stronger than what the paper assumes. We achieve this as follows.
 

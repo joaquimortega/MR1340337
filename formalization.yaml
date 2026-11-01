@@ -310,6 +310,7 @@ review:
   reviewers:
     - "Independent Claude agents (blueprint referees for the plane, the analytic toolkit, and the disc/§4)"
     - "Independent Claude agent (Lean statement auditor, 182 statements)"
+    - "Independent Claude agent (referee of TheoremG against [Be2], Duke 1992)"
   notes: >-
     Before implementation:
       - Three referee agents, given the PDF and the blueprint but not the coordinator's

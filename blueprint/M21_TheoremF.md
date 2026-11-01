@@ -2,7 +2,7 @@
 
 **Lean files:**
 - `BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean`: `theorem theoremF_holds : TheoremF`, plus auxiliary lemmas.
-- `Uniform/Theorem5Unconditional.lean`: `theorem theorem5' … : IsBFInterpolating φ Γ := theorem5 theoremF_holds …`.
+- `Uniform/Theorem5Unconditional.lean`: `theorem theorem5_uncond … : IsBFInterpolating φ Γ := theorem5 theoremF_holds …`.
 
 **Depends on:**
 - M01, M02, M03;
