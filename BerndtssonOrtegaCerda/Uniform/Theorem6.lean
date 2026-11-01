@@ -1,5 +1,6 @@
 import BerndtssonOrtegaCerda.Uniform.Defs4
 import BerndtssonOrtegaCerda.Uniform.Canonical
+import BerndtssonOrtegaCerda.Uniform.Theorem6Aux
 import BerndtssonOrtegaCerda.Disc.Theorem3Interp
 import BerndtssonOrtegaCerda.Disc.Theorem4
 
