@@ -353,3 +353,18 @@ Two points the paper leaves implicit:
 - At the poles, Lean's junk value of `ψ_S` can exceed `φ` by the bounded constant `|sFun(0)|`.
 - All constants must be chosen once for the whole Γ, before `S` varies. The proof compares sums over `S` with sums over Γ, which is possible because all the potentials are `≤ 0`.
 
+### I-18 (M20) — Theorem 6 formalized, conditional on Theorem G
+This mirrors Theorem 5 in the disc:
+- the smoothing of Theorem 4;
+- Ohsawa's estimate on `𝔻∖S`;
+- removability, then projection onto the canonical solution;
+- Theorem G applied to the solution twisted by `P_a = T ∘ φ_a`, with `T` a Taylor polynomial;
+- countably many pseudo-hyperbolic centres;
+- a normal-family limit.
+
+The data condition that comes out of the proof is exactly the corrected one of N-20, `sup |c_j|² e^{-φ(z_j)} < ∞`. This independently confirms the erratum.
+
+Points the paper leaves implicit:
+- The lower bound `ψ_S ≥ φ − C` on the support of `∂̄f_S` must be uniform in `S`. This needs counting points in pseudo-discs.
+- The a.e. bound from Theorem G becomes a bound everywhere only through continuity of `|h|e^{-φ/2}`.
+

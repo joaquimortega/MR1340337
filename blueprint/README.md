@@ -10,15 +10,14 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 
 ## 0. Status (2026-11-01)
 
-**All modules M01–M19 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
+**All modules M01–M20 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
 
-The ten main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
+The twelve main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
 - Hörmander's estimate;
 - Theorems 1(a), 1(b), 2(a), 2(b);
 - Theorem E;
-- Theorems 3(a), 3(b), 4(a), 4(b).
-
-M20 (Section 4: Theorems 5, 6) is **not** formalized; see M20.
+- Theorems 3(a), 3(b), 4(a), 4(b);
+- Theorems 5 and 6. These are conditional on Theorems F and G of [Be3] and [Be2], stated as explicit `Prop` hypotheses (M20).
 
 Some modules were split during implementation, with auxiliary files:
 - `Plane/SamplingAux`, `Plane/InterpolationAux`;
@@ -38,7 +37,7 @@ The blueprint documents remain the mathematical plan. Where the formal proof too
 | Thm E (Ohsawa) + Appendix | weighted `∂̄` on the disc | `BOC.theoremE` | M16 | P3 |
 | Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
-| Thm 5, 6 (§4) | uniform norms, resting on Thm F [Be3] and Thm G [Be2] | — (not formalized; definitions only, see M20) | M20 | — |
+| Thm 5, 6 (§4) | uniform norms, conditional on Thm F [Be3] and Thm G [Be2] | `BOC.theorem5 : TheoremF → …`, `BOC.theorem6 : TheoremG → …` | M20 | done |
 
 Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. Sanity lemmas (`lap_const_mul_normSq` in M01, `invLap_log_bergman` in M15) check the Laplacian normalisation for the model weights `α|z|²` and `α log 1/(1−|z|²)`.
 

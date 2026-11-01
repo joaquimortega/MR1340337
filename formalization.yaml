@@ -18,9 +18,18 @@ project:
     Disc (Theorems 3 and 4). The analogous results for weighted Bergman spaces in the unit disc,
     with the invariant Laplacian and the invariant convolution.
 
+    Uniform norms (Theorems 5 and 6). The analogous interpolation results for spaces with sup
+    norms, BF_φ and BF_φ(𝔻), are proved conditionally on the two external results the paper quotes
+    and uses as black boxes: Theorems F and G of Berndtsson [Be3], [Be2]. These are stated as
+    explicit Prop hypotheses, never as axioms.
+
     Tools. The ∂̄-estimates used in the proofs are also formalized:
       - Hörmander's L² estimate on arbitrary open subsets of ℂ;
       - Ohsawa's estimate in the disc (the paper's Theorem E, proved as in its Appendix).
+    The uniform-norm part also needs:
+      - existence of canonical (L²-minimal) solutions;
+      - removability of finite sets for weak solutions;
+      - a normal-families (Montel) argument.
   authors:
     - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
     - "Joaquim Ortega-Cerdà (direction)"
@@ -35,7 +44,7 @@ sources:
       - "Joaquim Ortega-Cerdà"
     id: "J. reine angew. Math. 464 (1995), 109–128; doi:10.1515/crll.1995.464.109"
     type: "article"
-    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Appendix (proof of Theorem E). Section 4 (Theorems 5, 6) is not formalized."
+    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorems 5, 6, conditional on Theorems F, G), Appendix (proof of Theorem E)"
     relationship: "formalizes"
     note: >-
       Faithful statements of Theorems 1–4 and E for C² weights. Hörmander's estimate, which the
@@ -53,6 +62,24 @@ sources:
     relationship: "background"
     note: "Not assumed: proved here for C² weights on open subsets of ℂ (BOC.hormander), following the standard route (a-priori estimate (9) by integration by parts, then Hahn–Banach/Riesz duality)."
     author_endorsement: "n/a"
+  - title: "Uniform estimates with weights for the ∂̄-equation"
+    authors:
+      - "Bo Berndtsson"
+    id: "J. Geom. Anal. (cited as [Be3], 'to appear', in the article)"
+    type: "article"
+    location: "Theorem F as quoted on p. 125 of the article"
+    relationship: "background"
+    note: "Not proved. Used as an explicit hypothesis (BOC.TheoremF) of BOC.theorem5, in a form implied by the quoted statement."
+    author_endorsement: "n/a"
+  - title: "Weighted estimates for ∂̄ in C"
+    authors:
+      - "Bo Berndtsson"
+    id: "Duke Math. J. 66 (1992), 239–255 (cited as [Be2] in the article)"
+    type: "article"
+    location: "Theorem G as quoted on p. 126 of the article"
+    relationship: "background"
+    note: "Not proved. Used as an explicit hypothesis (BOC.TheoremG) of BOC.theorem6, in a form implied by the quoted statement."
+    author_endorsement: "n/a"
 
 related_formalizations: []
 
@@ -62,12 +89,15 @@ classification:
 
 status:
   scope: >-
-    All results of Sections 2 and 3 and of the Appendix: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b),
-    Theorem E, and Hörmander's estimate. Section 4 (Theorems 5, 6, uniform norms) is not
-    formalized: it relies on external uniform ∂̄-estimates (Theorems F and G of [Be3], [Be2]) for
-    singular plurisubharmonic weights, and its proofs are only sketched (see NOTEBOOK N-20–N-22).
-    The definitions needed to state Theorems 5 and 6 are included in Defs.lean; the disc version
-    uses a corrected data condition (NOTEBOOK N-20).
+    All results of the article.
+      - Proved unconditionally: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b), Theorem E (with its
+        Appendix proof), and Hörmander's estimate.
+      - Proved conditionally: Theorems 5 and 6 (Section 4, uniform norms), on the external
+        Theorems F [Be3] and G [Be2]. These are stated as explicit Prop hypotheses
+        (BOC.TheoremF, BOC.TheoremG), formulated so that they are implied by the statements
+        quoted in the article.
+      - Theorem 6 uses a corrected definition of interpolation for BF_φ(𝔻): as printed, the
+        property fails for every infinite Γ (NOTEBOOK N-20).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -132,6 +162,22 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "BOC.theorem5"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem5.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "Theorem F (sup-norm estimate for the L²-minimal solution of ∂̄ with psh weights, i∂∂̄ψ > δ), restricted to weights with finitely many log poles and smooth compactly supported data; formalized as the hypothesis BOC.TheoremF"
+          source: "Uniform estimates with weights for the ∂̄-equation"
+    - declaration: "BOC.theorem6"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "Theorem G (sup-norm estimate for the canonical solution of ∂̄ in the disc with η = min((1−|z|)Δψ, 1/(1−|z|))), restricted to weights with finitely many log poles, Δψ₀ > 0, and smooth compactly supported data; formalized as the hypothesis BOC.TheoremG"
+          source: "Weighted estimates for ∂̄ in C"
 
 automation:
   methods:
@@ -139,7 +185,7 @@ automation:
       models: ["claude-opus-5-5"]
       framework: "Claude Code"
       tool_setup: >-
-        A coordinating Claude Code session delegated work to background subagents (about 25 in
+        A coordinating Claude Code session delegated work to background subagents (about 35 in
         total, at most 4–5 at a time, each with full shell access to Lean/Lake and the Mathlib
         sources).
 
@@ -153,7 +199,7 @@ automation:
         Verification: comparator (leanprover/comparator, built locally with landrun and
         lean4export) was run on the generated Challenge.lean under systemd-run.
       cost:
-        wall_time: "about 3.5 hours (2026-11-01, 06:45–10:30 CET)"
+        wall_time: "about 4.5 hours (2026-11-01, 06:45–11:20 CET)"
         hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
       prompting_notes: >-
         The user's only prompt asked for:
@@ -182,11 +228,13 @@ automation:
       - The scaffold agent and a referee independently found that the Möbius chain-rule lemma
         needed "holomorphic near z" rather than "differentiable at z".
       - The scaffold agent found a false edge case (r < 0) in a volume lemma.
-      - The statement auditor flagged a placeholder hypothesis (True) in Section 4, so that
-        section was removed from the Lean development.
+      - The statement auditor flagged a placeholder hypothesis (True) in Section 4. The section
+        was later redone with faithful Prop formulations of Theorems F and G.
+      - A referee then found that the first TheoremG was false (it allowed a negative bound
+        constant), which would have made Theorem 6 vacuous; it was fixed.
       - An implementer found an operator-precedence bug in the Bochner–Kodaira identity
         statement (`∫ z, a + ∫ z, b` parses as `∫ z, (a + ∫ z, b)`); see NOTEBOOK I-07.
-    No other statement needed to change during implementation.
+    No other statement needed to change during implementation (verified by script against the reviewed scaffolds).
 
 fidelity:
   divergences: >-
@@ -212,9 +260,17 @@ fidelity:
        - The local Riesz decomposition is replaced by a Cauchy-transform construction (blueprint
          M07).
        - Theorem 4 uses the invariant convolution with a smooth kernel close to ξ_r.
-    5. Section 4 (Theorems 5, 6) is not formalized. The definition of interpolation for BF_φ(𝔻)
-       in Defs.lean corrects an erratum of the paper (NOTEBOOK N-20: as printed, the property
-       fails for every infinite Γ).
+    5. Section 4 is formalized conditionally.
+       - Theorems F and G enter as Prop hypotheses. They are restricted to weights with finitely
+         many log poles and to smooth compactly supported data, with pointwise premises and
+         a.e. conclusions. In G, strict subharmonicity Δψ₀ > 0 is also required.
+       - Each restriction only weakens the hypothesis, so each Prop is implied by the theorem as
+         quoted in the paper (blueprint M20).
+       - The definition of interpolation for BF_φ(𝔻) corrects an erratum of the paper (NOTEBOOK
+         N-20: as printed, the property fails for every infinite Γ).
+       - The paper's "normal family argument" is done with an Arzelà–Ascoli/ultrafilter argument.
+         Its "harmonic replacement" is done exactly, by twisting with e^{-P} for a Taylor
+         polynomial P.
 
 review:
   status: "agent-reviewed"
@@ -228,6 +284,15 @@ review:
         mathematical error and about 30 minor issues, all applied.
       - A fourth agent audited every Lean statement for falsity, vacuity and fidelity to the
         paper. It found all ten main statements faithful.
+
+    Section 4 (added after the first pass):
+      - An independent referee checked the Prop formulations of Theorems F and G. It found that
+        the first TheoremG was false: with Δψ₀ ≡ 0 the bound constant B could be negative. That
+        would have made Theorem 6 vacuous. It was fixed before implementation (NOTEBOOK I-16).
+
+    Source text:
+      - All notebook claims about the printed text were re-verified against 300-dpi renders of
+        the publisher's copy. One claim, based on a poor scan, was withdrawn.
 
     After implementation:
       - All main results were checked with `#print axioms` and with comparator.
@@ -287,11 +352,25 @@ alignment:
       lean: "BOC.theorem4a, BOC.theorem4b"
       module: "BerndtssonOrtegaCerda/Disc/Theorem4.lean"
       status: "proved"
-    - source: "Theorems 5, 6 (Section 4) and Theorems F, G"
-      lean: ""
-      module: "BerndtssonOrtegaCerda/Uniform/Section4.lean"
-      status: "not-formalized"
-      note: "definitions only (MemBF, IsBFInterpolating, MemDiskBF, IsDiskBFInterpolating); see NOTEBOOK N-20–N-22"
+    - source: "Theorem 5 (Section 4)"
+      lean: "BOC.theorem5"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem5.lean"
+      status: "literature-dependency"
+      note: "proved, with Theorem F of [Be3] as the explicit hypothesis BOC.TheoremF"
+    - source: "Theorem 6 (Section 4)"
+      lean: "BOC.theorem6"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
+      status: "literature-dependency"
+      note: "proved, with Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
+    - source: "Theorems F and G (quoted on pp. 125–126)"
+      lean: "BOC.TheoremF, BOC.TheoremG"
+      module: "BerndtssonOrtegaCerda/Uniform/Defs4.lean"
+      status: "literature-dependency"
+      note: "Prop formulations implied by the quoted statements; see blueprint M20 §1"
+    - source: "Canonical solutions, normal families (implicit in Section 4)"
+      lean: "BOC.exists_canonicalSol, BOC.IsCanonicalSol.twist, BOC.IsWeakDbarSol.of_diff_finset, BOC.exists_holomorphic_clusterPt"
+      module: "BerndtssonOrtegaCerda/Uniform/Canonical.lean"
+      status: "proved"
 
 acknowledgements: >-
   Built on Mathlib. Particularly useful were:

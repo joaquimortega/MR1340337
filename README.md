@@ -8,7 +8,11 @@ Page references ("p. 113") are to the journal pagination. The scanned PDF used d
 
 ## Status
 
-All main results of Sections 2 and 3 and of the Appendix are formalized without `sorry`. They depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
+All main results of the paper are formalized without `sorry`.
+- Sections 2–3 and the Appendix are proved unconditionally.
+- Section 4 is proved conditionally on the two external results the paper itself quotes and uses as black boxes (Theorems F and G of Berndtsson's [Be3], [Be2]). These are stated as explicit `Prop` hypotheses, never as axioms.
+
+All results They depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
 
 | Paper | Lean |
 |---|---|
@@ -18,8 +22,10 @@ All main results of Sections 2 and 3 and of the Appendix are formalized without 
 | Theorem E (Ohsawa) with the Appendix proof | `BOC.theoremE` |
 | Theorem 3(a),(b): disc versions | `BOC.theorem3a`, `BOC.theorem3b` |
 | Theorem 4(a),(b): averaged disc versions | `BOC.theorem4a`, `BOC.theorem4b` |
+| Theorem 5: interpolation for `BF_φ` (uniform norms), assuming Theorem F | `BOC.theorem5 : TheoremF → …` |
+| Theorem 6: interpolation for `BF_φ(𝔻)`, assuming Theorem G (corrected definition, NOTEBOOK N-20) | `BOC.theorem6 : TheoremG → …` |
 
-**Not formalized:** Section 4 (Theorems 5, 6, uniform norms). Its proofs rest on external results (Theorems F, G of [Be2], [Be3]) and are only sketched in the paper.
+**Theorems F and G** (`BOC.TheoremF`, `BOC.TheoremG` in `Uniform/Defs4.lean`) are formulated so that they are *implied by* the statements quoted in the paper (pp. 125–126). Assuming them is therefore no stronger than what the paper assumes; see `blueprint/M20_Uniform.md`.
 
 **Main divergence:** weights are assumed `C²`. For Theorems 1–2 the paper allows any subharmonic weight with bounded Laplacian; Theorems 3–4 already assume `C²` in the paper.
 
@@ -31,7 +37,7 @@ See `formalization.yaml` for the full list of divergences and techniques, and `N
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module. Each has a detailed proof, the Lean statements and explicit dependencies. Start with `blueprint/README.md`. |
 | `BerndtssonOrtegaCerda/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 12,000 lines; 30 files). |
+| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 14,400 lines; 36 files). |
 | `BerndtssonOrtegaCerda/Main.lean` | Re-exports the main theorems. |
 | `Challenge.lean`, `Solution.lean`, `comparator/` | The self-contained statement file and the comparator setup (`comparator/README.md`). |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and observations from the implementation (I-xx). |
