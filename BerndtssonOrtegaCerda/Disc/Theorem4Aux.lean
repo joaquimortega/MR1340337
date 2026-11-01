@@ -6,6 +6,7 @@ import BerndtssonOrtegaCerda.Disc.Geometry
 import BerndtssonOrtegaCerda.Disc.Potential
 import BerndtssonOrtegaCerda.Disc.Local
 import BerndtssonOrtegaCerda.Plane.Averaged
+import BerndtssonOrtegaCerda.Disc.Theorem3SamplingAux
 
 /-!
 # M19 (auxiliary) — tools for Theorem 4
@@ -401,7 +402,7 @@ variable {κ : ℝ → ℝ} {τ : ℝ}
 /-- Local representation of `φ ∗ K` as a parametric integral of a jointly smooth, compactly
 supported kernel; this gives `C²` regularity and `Δ̃(φ ∗ K)(z) = ∫ Δ̃K(φ_z ζ) φ(ζ) dλ(ζ)`.
 Only continuity of `φ` is needed. -/
-theorem t4_t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
+theorem t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
     (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContinuousOn φ 𝔻) {z₀ : ℂ}
     (hz₀ : z₀ ∈ 𝔻) :
     ContDiffAt ℝ 2 (t4_conv φ (t4_rad κ)) z₀ ∧
@@ -502,6 +503,88 @@ theorem t4_t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ <
     · rw [indicator_of_mem hζ𝔻, hL0 z₀ ζ hR hζ𝔻 (not_le.1 (mt mem_closedBall_zero_iff.2 hζ)),
         zero_mul, zero_mul]
     · rw [indicator_of_notMem hζ𝔻]
+
+/-- **Self-adjointness of `Δ̃` with respect to `λ`** (Green's identity against the compactly
+supported `K ∘ φ_z`): `∫ Δ̃K(φ_z ζ) φ(ζ) dλ(ζ) = ((Δ̃φ) ∗ K)(z)`. -/
+theorem t4_green (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
+    (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻) {z : ℂ} (hz : z ∈ 𝔻) :
+    ∫ ζ in 𝔻, invLap (t4_rad κ) (mobius z ζ) * φ ζ * invDensity ζ =
+      t4_conv (invLap φ) (t4_rad κ) z := by
+  have hz1 := norm_lt_one_of_mem_disc hz
+  have hz0 := norm_nonneg z
+  obtain ⟨ρ₁, hRρ, hρ1, hsupp⟩ :=
+    t4_setup (R := (‖z‖ + 1) / 2) hτ0 hτ (by positivity) (by linarith)
+  have hR : ‖z‖ < (‖z‖ + 1) / 2 := by linarith
+  obtain ⟨χ, hχc, hχcs, hχts, hχ1, hχ0⟩ :=
+    t4_exists_cutoff (a := (1 + ρ₁) / 2) (b := (3 + ρ₁) / 4) (by linarith) (by linarith)
+      (by linarith)
+  have hK0 : ∀ ζ : ℂ, ζ ∈ 𝔻 → ρ₁ < ‖ζ‖ → t4_rad κ (mobius z ζ) = 0 := by
+    intro ζ hζ hρ
+    apply hκ0
+    by_contra hlt
+    exact absurd (hsupp z ζ hR hζ (not_le.1 hlt).le) (not_le.2 hρ)
+  have hL0 : ∀ ζ : ℂ, ζ ∈ 𝔻 → ρ₁ < ‖ζ‖ → invLap (t4_rad κ) (mobius z ζ) = 0 := by
+    intro ζ hζ hρ
+    apply t4_invLap_rad_eq_zero hκ0
+    by_contra hle
+    exact absurd (hsupp z ζ hR hζ (not_lt.1 hle)) (not_le.2 hρ)
+  have hout : ∀ ζ : ℂ, ζ ∉ 𝔻 → χ ζ = 0 := fun ζ hζ ↦
+    hχ0 ζ (by rw [mem_disc_iff_norm_lt_one, not_lt] at hζ; linarith)
+  obtain ⟨g, hg_def⟩ : ∃ g : ℂ → ℝ, g = fun ζ ↦ χ ζ * t4_rad κ (mobius z ζ) := ⟨_, rfl⟩
+  have hg : ContDiff ℝ 2 g := by
+    rw [hg_def]
+    exact t4_contDiff_mul_of_tsupport isOpen_ball hχc (fun ζ hζ ↦
+      ((t4_contDiff_rad hκ).contDiffAt.comp ζ (contDiffAt_mobius hz hζ)).contDiffWithinAt) hχts
+  have hgc : HasCompactSupport g := by rw [hg_def]; exact hχcs.mul_right
+  have hgs : tsupport g ⊆ 𝔻 := by rw [hg_def]; exact tsupport_mul_subset_left.trans hχts
+  have hG := t3b_integral_mul_lap isOpen_ball hg hgc hgs hφ
+  have hL : ∫ ζ, g ζ * lap φ ζ = Real.pi * t4_conv (invLap φ) (t4_rad κ) z := by
+    unfold t4_conv
+    rw [← integral_indicator measurableSet_ball, ← integral_const_mul]
+    congr 1; ext ζ
+    simp only [hg_def]
+    by_cases hζ𝔻 : ζ ∈ 𝔻
+    · rw [indicator_of_mem hζ𝔻]
+      by_cases hρ : ρ₁ < ‖ζ‖
+      · rw [hK0 ζ hζ𝔻 hρ]; ring
+      · rw [hχ1 ζ (by linarith [not_lt.1 hρ]), t4_lap_eq hζ𝔻]; ring
+    · rw [indicator_of_notMem hζ𝔻, hout ζ hζ𝔻, zero_mul, zero_mul, mul_zero]
+  have hRhs : ∫ ζ, lap g ζ * φ ζ =
+      Real.pi * ∫ ζ in 𝔻, invLap (t4_rad κ) (mobius z ζ) * φ ζ * invDensity ζ := by
+    rw [← integral_indicator measurableSet_ball, ← integral_const_mul]
+    congr 1; ext ζ
+    by_cases hρ : ρ₁ < ‖ζ‖
+    · have hev : g =ᶠ[𝓝 ζ] fun _ ↦ 0 := by
+        filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hρ] with y hy
+        simp only [hg_def]
+        by_cases hy𝔻 : y ∈ 𝔻
+        · rw [hK0 y hy𝔻 hy, mul_zero]
+        · rw [hout y hy𝔻, zero_mul]
+      have hlap0 : lap g ζ = 0 := by rw [lap_congr hev]; simp [lap]
+      rw [hlap0, zero_mul]
+      by_cases hζ𝔻 : ζ ∈ 𝔻
+      · rw [indicator_of_mem hζ𝔻, hL0 ζ hζ𝔻 hρ]; ring
+      · rw [indicator_of_notMem hζ𝔻, mul_zero]
+    · have hζ' : ‖ζ‖ ≤ ρ₁ := not_lt.1 hρ
+      have hζ𝔻 : ζ ∈ 𝔻 := mem_disc_iff_norm_lt_one.2 (by linarith)
+      have hev : g =ᶠ[𝓝 ζ] fun x ↦ t4_rad κ (mobius z x) := by
+        filter_upwards [t4_eventually_eq_one hχ1 (show ‖ζ‖ < (1 + ρ₁) / 2 by linarith)]
+          with y hy
+        simp only [hg_def, hy, one_mul]
+      rw [lap_congr hev, t4_lap_rad_comp_mobius hκ hz hζ𝔻, indicator_of_mem hζ𝔻]
+      ring
+  rw [hL, hRhs] at hG
+  exact (mul_left_cancel₀ Real.pi_pos.ne' hG).symm
+
+/-- **Commutation** `Δ̃(φ ∗ K) = (Δ̃φ) ∗ K` for a smooth radial kernel `K` compactly supported in
+`𝔻`, together with the `C²` regularity of `φ ∗ K`. -/
+theorem t4_conv_regular (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
+    (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻) :
+    ContDiffOn ℝ 2 (t4_conv φ (t4_rad κ)) 𝔻 ∧
+      ∀ z ∈ 𝔻, invLap (t4_conv φ (t4_rad κ)) z = t4_conv (invLap φ) (t4_rad κ) z := by
+  refine ⟨fun z hz ↦ (t4_conv_local hκ hτ0 hτ hκ0 hφ.continuousOn hz).1.contDiffWithinAt,
+    fun z hz ↦ ?_⟩
+  rw [(t4_conv_local hκ hτ0 hτ hκ0 hφ.continuousOn hz).2, t4_green hκ hτ0 hτ hκ0 hφ hz]
 
 end Conv
 
