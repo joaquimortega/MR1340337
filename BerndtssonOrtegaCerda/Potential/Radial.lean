@@ -107,7 +107,8 @@ theorem profMass_pos (ha : 0 < a) (hab : a < b) : 0 < profMass a b :=
 theorem kernel_eq (a b : ℝ) (z : ℂ) :
     kernel a b z = cutProfile a b (‖z‖ ^ 2) / profMass a b / Real.pi := rfl
 
-theorem contDiff_kernel (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (kernel a b) := (((contDiff_cutProfile hab).div_const _).comp (contDiff_norm_sq ℝ)).div_const _
+theorem contDiff_kernel (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (kernel a b) :=
+  (((contDiff_cutProfile hab).div_const _).comp (contDiff_norm_sq ℝ)).div_const _
 theorem kernel_nonneg (ha : 0 < a) (hab : a < b) (z : ℂ) : 0 ≤ kernel a b z := by
   rw [kernel_eq]
   exact div_nonneg (div_nonneg (cutProfile_mem_Icc hab _).1 (profMass_pos ha hab).le)
@@ -190,7 +191,8 @@ theorem indicator_le_kernel (ha : 0 < a) (hab : a < b) (z : ℂ) :
     exact profMass_pos ha hab
   · rw [indicator_of_notMem hz, mul_zero]
     exact kernel_nonneg ha hab z
-theorem kernel_le (ha : 0 < a) (hab : a < b) (z : ℂ) : kernel a b z ≤ (Real.pi * a)⁻¹ := kernel_le_inv_pi_mul ha hab z
+theorem kernel_le (ha : 0 < a) (hab : a < b) (z : ℂ) : kernel a b z ≤ (Real.pi * a)⁻¹ :=
+  kernel_le_inv_pi_mul ha hab z
 
 -- generic profile API
 /-! ### Auxiliary lemmas for generic profiles -/
@@ -436,7 +438,8 @@ theorem sFn_le_sFn_of_gFn_le_of_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (
 
 theorem sFn_le_sFn_of_gFn_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (h₁ : IsProfile p₁ b₁)
     (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, 0 ≤ τ → gFn p₂ τ ≤ gFn p₁ τ) {t : ℝ} (ht : 0 ≤ t) :
-    sFn p₂ b₂ t ≤ sFn p₁ b₁ t := sFn_le_sFn_of_gFn_le_of_le h₁ h₂ fun τ hτ ↦ hg τ (ht.trans hτ)
+    sFn p₂ b₂ t ≤ sFn p₁ b₁ t :=
+  sFn_le_sFn_of_gFn_le_of_le h₁ h₂ fun τ hτ ↦ hg τ (ht.trans hτ)
 -- plane instance
 theorem isProfile_planeProfile (ha : 0 < a) (hab : a < b) : IsProfile (planeProfile a b) b := by
   refine ⟨ha.trans hab, (contDiff_cutProfile hab).div_const _,
@@ -457,24 +460,32 @@ theorem gFun_of_lt (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : t < a) :
     simp only [planeProfile]; rw [cutProfile_of_le hab hs.le, cutProfile_of_le hab ha.le]
   rw [gFun, gFn_eq_of_lt ha hpc ht, planeProfile, cutProfile_of_le hab ha.le, one_div]
 
-theorem contDiff_gFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (gFun a b) := (isProfile_planeProfile ha hab).contDiff_gFn
-theorem gFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) : gFun a b t = t⁻¹ := (isProfile_planeProfile ha hab).gFn_of_ge ht
-theorem contDiff_sFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (sFun a b) := (isProfile_planeProfile ha hab).contDiff_sFn
+theorem contDiff_gFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (gFun a b) :=
+  (isProfile_planeProfile ha hab).contDiff_gFn
+theorem gFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) : gFun a b t = t⁻¹ :=
+  (isProfile_planeProfile ha hab).gFn_of_ge ht
+theorem contDiff_sFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (sFun a b) :=
+  (isProfile_planeProfile ha hab).contDiff_sFn
 theorem sFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) :
-    sFun a b t = -Real.log t := (isProfile_planeProfile ha hab).sFn_of_ge ht
+    sFun a b t = -Real.log t :=
+  (isProfile_planeProfile ha hab).sFn_of_ge ht
 theorem lap_sFun_normSq (ha : 0 < a) (hab : a < b) (z : ℂ) :
     lap (fun w ↦ sFun a b (‖w‖ ^ 2)) z = -Real.pi * kernel a b z := by
-  rw [show (fun w : ℂ ↦ sFun a b (‖w‖ ^ 2)) = fun w ↦ sFn (planeProfile a b) b (‖w‖ ^ 2) from rfl,
-    (isProfile_planeProfile ha hab).lap_sFn_normSq, kernel]
+  rw [show (fun w : ℂ ↦ sFun a b (‖w‖ ^ 2)) = fun w ↦ sFn (planeProfile a b) b (‖w‖ ^ 2) from
+    rfl, (isProfile_planeProfile ha hab).lap_sFn_normSq, kernel]
   field_simp
 theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) (B : ℝ) :
-    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFun a b t| ≤ C := (isProfile_planeProfile ha hab).exists_abs_sFn_le B
+    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFun a b t| ≤ C :=
+  (isProfile_planeProfile ha hab).exists_abs_sFn_le B
 
 theorem contDiffOn_wFun (ha : 0 < a) (hab : a < b) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (wFun a b) {0}ᶜ := (isProfile_planeProfile ha hab).contDiffOn_wFn
-theorem wFun_nonpos (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) : wFun a b z ≤ 0 := (isProfile_planeProfile ha hab).wFn_nonpos hz
+    ContDiffOn ℝ (⊤ : ℕ∞) (wFun a b) {0}ᶜ :=
+  (isProfile_planeProfile ha hab).contDiffOn_wFn
+theorem wFun_nonpos (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) : wFun a b z ≤ 0 :=
+  (isProfile_planeProfile ha hab).wFn_nonpos hz
 theorem wFun_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) :
-    wFun a b z = 0 := (isProfile_planeProfile ha hab).wFn_eq_zero hz
+    wFun a b z = 0 :=
+  (isProfile_planeProfile ha hab).wFn_eq_zero hz
 theorem lap_wFun (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) :
     lap (wFun a b) z = -Real.pi * kernel a b z := by
   have hp := isProfile_planeProfile ha hab
@@ -487,7 +498,8 @@ theorem lap_wFun (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) :
   rw [lap_add h1 h2, lap_log_normSq hz, zero_add]
   exact lap_sFun_normSq ha hab z
 theorem exists_wFun_ge (ha : 0 < a) (hab : a < b) {η : ℝ} (hη : 0 < η) :
-    ∃ C : ℝ, ∀ z : ℂ, η ≤ ‖z‖ → -C ≤ wFun a b z := (isProfile_planeProfile ha hab).exists_wFn_ge hη
+    ∃ C : ℝ, ∀ z : ℂ, η ≤ ‖z‖ → -C ≤ wFun a b z :=
+  (isProfile_planeProfile ha hab).exists_wFn_ge hη
 
 theorem sFun_le_sFun {a₁ b₁ a₂ b₂ : ℝ} (h₁ : 0 < a₁) (h₁' : a₁ < b₁) (h₂' : a₂ < b₂)
     (hb : b₁ ≤ a₂) (t : ℝ) : sFun a₂ b₂ t ≤ sFun a₁ b₁ t := by
