@@ -178,6 +178,53 @@ theorem local_sampling_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiff ℝ
   have : 0 ≤ 512 * A ^ 2 * ε ^ 2 * X + 2 * Real.pi * A * ε ^ 4 * J := by positivity
   linarith
 
+/-- Step E. -/
+theorem upper_sampling {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) (hΓ : IsSeparated Γ) :
+    ∃ B : ℝ≥0, ∀ h : ℂ → ℂ, MemFock φ h → seqNormSq φ Γ h ≤ (B : ℝ≥0∞) * fockNormSq φ h := by
+  obtain ⟨M, hM⟩ := hφ.lap_bdd
+  have hM' : ∀ z, |lap φ z| ≤ M := fun z ↦ by
+    rw [abs_of_nonneg (hφ.lap_nonneg z)]; exact hM z
+  obtain ⟨ε, hε0, hε⟩ := hΓ
+  set s : ℝ := min (ε / 2) 1 with hs
+  have hs0 : 0 < s := lt_min (by linarith) one_pos
+  have hs1 : s ≤ 1 := min_le_right _ _
+  have hsε : s ≤ ε / 2 := min_le_left _ _
+  have hsep : ∀ a ∈ Γ, ∀ b ∈ Γ, a ≠ b → 2 * s ≤ dist a b := fun a ha b hb hab ↦ by
+    have := hε a ha b hb hab; linarith
+  set c : ℝ := Real.exp (64 * M) / (Real.pi * s ^ 2) with hc
+  refine ⟨Real.toNNReal c, fun h hh ↦ ?_⟩
+  have hhc : Continuous h := hh.1.continuous
+  have hF : Measurable (fun z ↦ ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) :=
+    ((continuous_norm.comp hhc).pow 2 |>.mul
+      (Real.continuous_exp.comp hφ.contDiff.continuous.neg)).measurable.ennreal_ofReal
+  have hsum := tsum_lintegral_ball_le_of_sep (by positivity : 0 < 2 * s) hsep _ hF
+  rw [show 2 * s / 2 = s by ring] at hsum
+  have hpt : ∀ w : Γ, ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w)) ≤ ENNReal.ofReal c *
+      ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+    intro w
+    have key := norm_sq_mul_exp_le hφ.contDiff hM' hh.1 (a := (w : ℂ)) hs0 hs1
+    have hps : 0 < Real.pi * s ^ 2 := by positivity
+    calc ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w))
+        = ENNReal.ofReal ((Real.pi * s ^ 2)⁻¹) *
+            ENNReal.ofReal (Real.pi * s ^ 2 * (‖h w‖ ^ 2 * Real.exp (-φ w))) := by
+          rw [← ENNReal.ofReal_mul (by positivity), ← mul_assoc, inv_mul_cancel₀ hps.ne',
+            one_mul]
+      _ ≤ ENNReal.ofReal ((Real.pi * s ^ 2)⁻¹) * (ENNReal.ofReal (Real.exp (64 * M)) *
+            ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) := by
+          gcongr
+      _ = _ := by
+          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), hc, div_eq_mul_inv,
+            mul_comm (Real.exp _)]
+  calc seqNormSq φ Γ h
+      ≤ ∑' w : Γ, ENNReal.ofReal c *
+          ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
+        ENNReal.tsum_le_tsum hpt
+    _ = ENNReal.ofReal c * ∑' w : Γ,
+          ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
+        ENNReal.tsum_mul_left
+    _ ≤ ENNReal.ofReal c * fockNormSq φ h := by gcongr; exact hsum
+    _ = _ := rfl
+
 /-- **Theorem 1(b).** -/
 theorem theorem1b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
     (hd : IsDenseFor φ Γ) : IsSampling φ Γ := by
