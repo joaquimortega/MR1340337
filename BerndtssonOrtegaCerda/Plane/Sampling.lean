@@ -538,9 +538,162 @@ theorem tendsto_sq_mul_exp_neg_log {t : ℝ} (ht : t < 1) :
   rw [← e, ← Real.exp_add]
   ring_nf
 
+/-- Absorption in `ℝ≥0∞`: from `(δ/2) F ≤ D S + E F` with `E ≤ δ/4` and `F < ∞`,
+deduce `(δ/(4D)) F ≤ S`. -/
+theorem absorb_ennreal {F S : ℝ≥0∞} (hF : F ≠ ∞) {δ D E : ℝ} (hδ : 0 < δ) (hE : E ≤ δ / 4)
+    (hD : 0 < D) (h : ENNReal.ofReal (δ / 2) * F ≤ ENNReal.ofReal D * S + ENNReal.ofReal E * F) :
+    ENNReal.ofReal (δ / 4 / D) * F ≤ S := by
+  have h1 : ENNReal.ofReal (δ / 4) * F + ENNReal.ofReal (δ / 4) * F ≤
+      ENNReal.ofReal D * S + ENNReal.ofReal (δ / 4) * F := by
+    rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity),
+      show δ / 4 + δ / 4 = δ / 2 by ring]
+    refine h.trans ?_
+    gcongr
+  have h2 : ENNReal.ofReal (δ / 4) * F ≤ ENNReal.ofReal D * S :=
+    (ENNReal.add_le_add_iff_right (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hF)).mp h1
+  have h0 : ENNReal.ofReal D ≠ 0 := by
+    rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]; exact hD
+  refine (ENNReal.mul_le_mul_iff_right h0 ENNReal.ofReal_ne_top).mp ?_
+  rw [← mul_assoc, ← ENNReal.ofReal_mul hD.le, mul_div_cancel₀ _ hD.ne']
+  exact h2
+
+/-- Step C summed over `Γ`. -/
+theorem sum_local_estimate {φ : ℂ → ℝ} {Γ : Set ℂ} {C₂ : ℝ} {N₁ : ℕ}
+    (hloc : ∀ h : ℂ → ℂ, Differentiable ℂ h → ∀ w : ℂ, ∀ ε ∈ Set.Ioc (0 : ℝ) (1 / 2),
+      ∫⁻ z in Metric.ball w ε, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) ≤
+        ENNReal.ofReal (C₂ * ε ^ 2 * (‖h w‖ ^ 2 * Real.exp (-φ w))) +
+        ENNReal.ofReal (C₂ * ε ^ 4) *
+          ∫⁻ z in Metric.ball w 1, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)))
+    (hC₂ : 0 < C₂)
+    (hN₁ : ∀ F : ℂ → ℝ≥0∞, Measurable F →
+      ∑' a : Γ, ∫⁻ z in Metric.ball (a : ℂ) 1, F z ≤ (N₁ : ℝ≥0∞) * ∫⁻ z, F z)
+    (hφc : Continuous φ) {h : ℂ → ℂ} (hh : Differentiable ℂ h) {ε : ℝ}
+    (hε : ε ∈ Set.Ioc (0 : ℝ) (1 / 2)) :
+    ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) ≤
+      ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h +
+        ENNReal.ofReal (C₂ * ε ^ 4 * N₁) * fockNormSq φ h := by
+  have hF : Measurable (fun z ↦ ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) :=
+    ((continuous_norm.comp hh.continuous).pow 2 |>.mul
+      (Real.continuous_exp.comp hφc.neg)).measurable.ennreal_ofReal
+  have hε0 := hε.1
+  calc ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))
+      ≤ ∑' w : Γ, (ENNReal.ofReal (C₂ * ε ^ 2) *
+          ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w)) + ENNReal.ofReal (C₂ * ε ^ 4) *
+          ∫⁻ z in Metric.ball (w : ℂ) 1, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) := by
+        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        exact hloc h hh w ε hε
+    _ = ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
+          ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) 1,
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rfl
+    _ ≤ ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
+          ((N₁ : ℝ≥0∞) * fockNormSq φ h) := by
+        gcongr
+        exact hN₁ _ hF
+    _ = _ := by
+        rw [← mul_assoc, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
+
 /-- **Theorem 1(b).** -/
 theorem theorem1b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
     (hd : IsDenseFor φ Γ) : IsSampling φ Γ := by
-  sorry
+  obtain ⟨M, hM⟩ := hφ.lap_bdd
+  have hM0 : 0 ≤ M := (hφ.lap_nonneg 0).trans (hM 0)
+  have hM' : ∀ z, |lap φ z| ≤ M := fun z ↦ by
+    rw [abs_of_nonneg (hφ.lap_nonneg z)]; exact hM z
+  obtain ⟨a, b, δ, ha, hab, hδ, hdense⟩ := dense_kernel hΓ hM hφ.lap_nonneg hd
+  obtain ⟨B, hB⟩ := upper_sampling hφ hΓ
+  obtain ⟨ε₁, hε₁, C₁, hspec⟩ := samplingWeight_spec hφ hΓ ha hab
+  obtain ⟨C₂, hC₂, hloc⟩ := local_sampling_estimate hφ.contDiff hM'
+  obtain ⟨N₁, hN₁⟩ := hΓ.exists_tsum_lintegral_ball_le 1
+  obtain ⟨CK, hCK⟩ := hΓ.exists_kernelSum_bdd ha hab
+  have hφc : Continuous φ := hφ.contDiff.continuous
+  -- the parameter `t₀`
+  set t₀ : ℝ := (M + δ / 2) / (M + δ) with ht₀
+  have hMδ : 0 < M + δ := by linarith
+  have ht₀0 : 0 < t₀ := by positivity
+  have ht₀1 : t₀ < 1 := by rw [ht₀, div_lt_one hMδ]; linarith
+  have hkey : (1 - t₀) * M - t₀ * δ = -(δ / 2) := by
+    rw [ht₀]; field_simp; ring
+  -- the parameter `ε`
+  set η : ℝ := δ / (16 * (Real.exp C₁ * C₂ * ((N₁ : ℝ) + 1))) with hη
+  have hη0 : 0 < η := by positivity
+  obtain ⟨ε, hεη, hεI⟩ := (((tendsto_sq_mul_exp_neg_log ht₀1).eventually (gt_mem_nhds hη0)).and
+    (Ioc_mem_nhdsGT (lt_min hε₁ (by norm_num : (0 : ℝ) < 1 / 2)))).exists
+  obtain ⟨hε0, hεle⟩ := hεI
+  have hεε₁ : ε ≤ ε₁ := hεle.trans (min_le_left _ _)
+  have hεhalf : ε ≤ 1 / 2 := hεle.trans (min_le_right _ _)
+  obtain ⟨hψC, hψφ, ⟨Cε, hCε⟩, hψloc, hψlap⟩ := hspec t₀ ⟨ht₀0, ht₀1⟩ ε ⟨hε0, hεε₁⟩
+  set ψ := samplingWeight φ Γ a b t₀ ε with hψ
+  have ha' := eps_sq_div_four_pos hε0
+  have hab' := eps_sq_div_four_lt hε0
+  obtain ⟨CB, hCB⟩ := hΓ.exists_kernelSum_bdd ha' hab'
+  -- bounds on `lap ψ`
+  have hlap_le : ∀ z, lap ψ z ≤ Real.pi * t₀ * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z - δ / 2 := by
+    intro z
+    rw [hψlap z]
+    have h1 := hdense z
+    have h4 : t₀ * (lap φ z + δ) ≤ Real.pi * t₀ * kernelSum a b Γ z := by
+      have := mul_le_mul_of_nonneg_left h1 ht₀0.le
+      linarith
+    have h5 : (1 - t₀) * lap φ z ≤ (1 - t₀) * M :=
+      mul_le_mul_of_nonneg_left (hM z) (by linarith)
+    nlinarith
+  have hL : ∀ z, |lap ψ z| ≤ M + Real.pi * CB + Real.pi * CK := by
+    intro z
+    rw [hψlap z]
+    have hB0 := hΓ.kernelSum_nonneg ha' hab' z
+    have hK0 := hΓ.kernelSum_nonneg ha hab z
+    have e1 : Real.pi * t₀ * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z ≤ Real.pi * 1 * CB := by
+      gcongr; exact hCB z
+    have e2 : Real.pi * t₀ * kernelSum a b Γ z ≤ Real.pi * 1 * CK := by
+      gcongr; exact hCK z
+    have e3 : 0 ≤ Real.pi * t₀ * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z := by positivity
+    have e4 : 0 ≤ Real.pi * t₀ * kernelSum a b Γ z := by positivity
+    have e5 : 0 ≤ Real.pi * CB := by nlinarith [Real.pi_pos]
+    have e6 := hφ.lap_nonneg z
+    have e7 := hM z
+    rw [abs_le]; constructor <;> nlinarith
+  -- constants
+  set Kc : ℝ := Real.pi * t₀ * ((Real.pi * (ε ^ 2 / 4))⁻¹ *
+    Real.exp (C₁ - t₀ * Real.log (ε ^ 2))) with hKc
+  have hKc0 : 0 < Kc := by positivity
+  have hKc' : Kc = 4 * t₀ * Real.exp C₁ * Real.exp (-(t₀ * Real.log (ε ^ 2))) / ε ^ 2 := by
+    rw [hKc, sub_eq_add_neg, Real.exp_add]
+    field_simp
+  set D : ℝ := Kc * (C₂ * ε ^ 2) with hD
+  have hD0 : 0 < D := by positivity
+  set E : ℝ := Kc * (C₂ * ε ^ 4 * N₁) with hE
+  have hEle : E ≤ δ / 4 := by
+    have hf0 : 0 ≤ ε ^ 2 * Real.exp (-(t₀ * Real.log (ε ^ 2))) := by positivity
+    have hEeq : E = 4 * t₀ * Real.exp C₁ * C₂ * N₁ *
+        (ε ^ 2 * Real.exp (-(t₀ * Real.log (ε ^ 2)))) := by
+      rw [hE, hKc']; field_simp
+    rw [hEeq]
+    calc 4 * t₀ * Real.exp C₁ * C₂ * N₁ * (ε ^ 2 * Real.exp (-(t₀ * Real.log (ε ^ 2))))
+        ≤ 4 * 1 * Real.exp C₁ * C₂ * ((N₁ : ℝ) + 1) * η := by
+          gcongr
+          linarith
+      _ = δ / 4 := by rw [hη]; field_simp; norm_num
+  -- the sampling constants
+  refine ⟨Real.toNNReal (δ / 4 / D), B, Real.toNNReal_pos.2 (by positivity),
+    fun h hh ↦ ⟨?_, hB h hh⟩⟩
+  have hstepB := stepB_main hΓ hh hψC hL hψφ hCε ht₀0.le hε0 hδ hlap_le hCB hψloc
+  have hsum := sum_local_estimate (Γ := Γ) hloc hC₂ hN₁ hφc hh.1 ⟨hε0, hεhalf⟩
+  have hmain : ENNReal.ofReal (δ / 2) * fockNormSq φ h ≤
+      ENNReal.ofReal D * seqNormSq φ Γ h + ENNReal.ofReal E * fockNormSq φ h := by
+    refine hstepB.trans ?_
+    rw [← hKc]
+    calc ENNReal.ofReal Kc * ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε,
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))
+        ≤ ENNReal.ofReal Kc * (ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h +
+            ENNReal.ofReal (C₂ * ε ^ 4 * N₁) * fockNormSq φ h) := by gcongr
+      _ = _ := by
+          rw [mul_add, ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul hKc0.le,
+            ← ENNReal.ofReal_mul hKc0.le]
+  have := absorb_ennreal hh.2.ne hδ hEle hD0 hmain
+  rw [ENNReal.ofReal] at this
+  exact this
 
 end BOC
