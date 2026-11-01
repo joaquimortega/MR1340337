@@ -69,22 +69,23 @@ lemma two_dbar_mul_conj (L : ℂ →L[ℝ] ℂ) (θ : ℝ) :
   simp only [Complex.real_smul, Complex.ofReal_neg]
   linear_combination (- (Real.sin θ : ℂ) * L I) * I_sq
 
-lemma fderiv_eq_zero_of_lt {α : ℂ → ℂ} {w : ℂ} {R : ℝ} (hR : tsupport α ⊆ closedBall w R)
+lemma fderiv_eq_zero_of_closedBall_lt {α : ℂ → ℂ} {w : ℂ} {R : ℝ} (hR : tsupport α ⊆ closedBall w R)
     {ζ : ℂ} (hζ : R < ‖ζ - w‖) : fderiv ℝ α ζ = 0 := by
   have : ζ ∉ tsupport α := fun h => by
     have := hR h; rw [mem_closedBall, dist_eq_norm] at this; linarith
   exact Function.notMem_support.mp (fun h => this (support_fderiv_subset ℝ h))
 
-lemma eq_zero_of_lt {α : ℂ → ℂ} {w : ℂ} {R : ℝ} (hR : tsupport α ⊆ closedBall w R)
+lemma eq_zero_of_closedBall_lt {α : ℂ → ℂ} {w : ℂ} {R : ℝ} (hR : tsupport α ⊆ closedBall w R)
     {ζ : ℂ} (hζ : R < ‖ζ - w‖) : α ζ = 0 := by
   apply image_eq_zero_of_notMem_tsupport
   intro h; have := hR h; rw [mem_closedBall, dist_eq_norm] at this; linarith
 
-lemma norm_polar_sub (w : ℂ) (r θ : ℝ) : ‖(w + (r : ℂ) * unitVec θ) - w‖ = |r| := by
+lemma norm_add_ofReal_mul_unitVec_sub (w : ℂ) (r θ : ℝ) :
+    ‖(w + (r : ℂ) * unitVec θ) - w‖ = |r| := by
   simp [norm_unitVec]
 
 /-- A continuous function on `ℝ × ℝ` vanishing for `|r| > R` is integrable on the polar target. -/
-lemma integrableOn_target_of_continuous {h : ℝ × ℝ → ℂ} (hc : Continuous h) {R : ℝ}
+lemma integrableOn_polarTarget_of_continuous {h : ℝ × ℝ → ℂ} (hc : Continuous h) {R : ℝ}
     (hz : ∀ p : ℝ × ℝ, R < |p.1| → h p = 0) :
     IntegrableOn h (Ioi (0:ℝ) ×ˢ Ioo (-Real.pi) Real.pi) := by
   have hK : IsCompact (Icc (0:ℝ) R ×ˢ Icc (-Real.pi) Real.pi) := isCompact_Icc.prod isCompact_Icc
@@ -100,7 +101,7 @@ lemma integrableOn_target_of_continuous {h : ℝ × ℝ → ℂ} (hc : Continuou
   · linarith
   · linarith
 
-lemma integrableOn_Ioi_of_continuous {h : ℝ → ℂ} (hc : Continuous h) {R : ℝ}
+lemma integrableOn_Ioi_of_continuous_of_eq_zero {h : ℝ → ℂ} (hc : Continuous h) {R : ℝ}
     (hz : ∀ r : ℝ, R < r → h r = 0) : IntegrableOn h (Ioi (0:ℝ)) := by
   refine (hc.continuousOn.integrableOn_compact
     (isCompact_Icc (a := (0:ℝ)) (b := R))).of_forall_sdiff_eq_zero
@@ -131,12 +132,14 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
     exact continuous_const.add
       ((Complex.continuous_ofReal.comp continuous_fst).mul (hcu.comp continuous_snd))
   have h1z : ∀ p : ℝ × ℝ, R < |p.1| → h1 p = 0 := fun p hp => by
-    simp only [h1]; rw [fderiv_eq_zero_of_lt hR (by rwa [norm_polar_sub])]; rfl
+    simp only [h1]
+    rw [fderiv_eq_zero_of_closedBall_lt hR (by rwa [norm_add_ofReal_mul_unitVec_sub])]; rfl
   have h2z : ∀ p : ℝ × ℝ, R < |p.1| → h2 p = 0 := fun p hp => by
-    simp only [h2]; rw [fderiv_eq_zero_of_lt hR (by rwa [norm_polar_sub])]; rfl
+    simp only [h2]
+    rw [fderiv_eq_zero_of_closedBall_lt hR (by rwa [norm_add_ofReal_mul_unitVec_sub])]; rfl
   have hT : polarCoord.target = Ioi (0:ℝ) ×ˢ Ioo (-Real.pi) Real.pi := polarCoord_target
-  have i1 := integrableOn_target_of_continuous h1c h1z
-  have i2 := integrableOn_target_of_continuous h2c h2z
+  have i1 := integrableOn_polarTarget_of_continuous h1c h1z
+  have i2 := integrableOn_polarTarget_of_continuous h2c h2z
   -- Step 1: translation and polar coordinates
   have step1 : ∫ z, dbar α z / (w - z) =
       ∫ p in Ioi (0:ℝ) ×ˢ Ioo (-Real.pi) Real.pi, -(1/2 : ℂ) * (h1 p + I * h2 p) := by
@@ -194,14 +197,15 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
         exact hα.continuous.comp
           (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
       have hint : IntegrableOn (fun r => h1 (r, θ)) (Ioi 0) :=
-        integrableOn_Ioi_of_continuous (h1c.comp (Continuous.prodMk continuous_id continuous_const))
+        integrableOn_Ioi_of_continuous_of_eq_zero
+          (h1c.comp (Continuous.prodMk continuous_id continuous_const))
           (R := R) (fun r hr => h1z _ (lt_of_lt_of_le hr (le_abs_self r)))
       have hlim : Filter.Tendsto (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) Filter.atTop (𝓝 0) := by
         refine tendsto_const_nhds.congr' ?_
         filter_upwards [Filter.eventually_gt_atTop (max R 0)] with r hr
         symm
-        apply eq_zero_of_lt hR
-        rw [norm_polar_sub]
+        apply eq_zero_of_closedBall_lt hR
+        rw [norm_add_ofReal_mul_unitVec_sub]
         exact lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hr (le_abs_self r))
       have := integral_Ioi_of_hasDerivAt_of_tendsto hcf.continuousWithinAt (fun r _ => hderiv r)
         hint hlim
