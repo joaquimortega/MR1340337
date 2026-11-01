@@ -2,6 +2,7 @@ import BerndtssonOrtegaCerda.Uniform.Defs4
 import BerndtssonOrtegaCerda.Uniform.Canonical
 import BerndtssonOrtegaCerda.Plane.Interpolation
 import BerndtssonOrtegaCerda.Plane.Averaged
+import BerndtssonOrtegaCerda.Uniform.Theorem5Aux
 
 /-!
 # M20(a) — Theorem 5: interpolation for `BF_φ`, conditional on Theorem F
