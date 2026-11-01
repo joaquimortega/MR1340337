@@ -408,11 +408,192 @@ theorem disc_thin_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsDi
     (hM : ∀ z ∈ 𝔻, invLap φ z ≤ M) (h : IsDiskThin φ Γ) :
     ∃ t₁ t₂ t₃ t₄ δ : ℝ, 0 < t₁ ∧ t₁ < t₂ ∧ t₂ ≤ t₃ ∧ t₃ < t₄ ∧ t₄ < 1 ∧ 0 < δ ∧
       ∀ z ∈ 𝔻, discKernelSum t₁ t₂ t₃ t₄ Γ z ≤ invLap φ z - δ := by
-  sorry
+  obtain ⟨r, hr, hr1, δ, hδ, h⟩ := h
+  have hr2 : (1 / 4 : ℝ) < r ^ 2 := by nlinarith
+  have hr21 : r ^ 2 < 1 := by nlinarith
+  have hcr := xiConst_pos hr hr1
+  obtain ⟨cr, hcr_def⟩ : ∃ cr, cr = xiConst r := ⟨_, rfl⟩
+  rw [← hcr_def] at hcr
+  have hreal : ∀ z ∈ 𝔻, (∑' w : Γ, xiRaw r (mobius z w)) / cr < invLap φ z - δ ∧
+      0 < invLap φ z - δ := by
+    intro z hz
+    have := h z hz
+    rw [nuConvXi_eq hΓ hr1 (hcr_def ▸ hcr.le) hz, ← hcr_def] at this
+    exact ENNReal.ofReal_lt_ofReal_iff'.1 this
+  have h0D : (0 : ℂ) ∈ 𝔻 := mem_ball_self one_pos
+  have hM0 : 0 < M := by linarith [(hreal 0 h0D).2, hM 0 h0D]
+  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = (1 / 4 : ℝ)⁻¹ / (1 - r ^ 2) ^ 2 := ⟨_, rfl⟩
+  have hC : 0 < C := by rw [hC_def]; exact div_pos (by norm_num) (by nlinarith)
+  obtain ⟨η, hη_def⟩ : ∃ η : ℝ, η = min ((r ^ 2 - 1 / 4) / 2) (cr * δ / (4 * C * (M + δ))) :=
+    ⟨_, rfl⟩
+  have hη : 0 < η := by rw [hη_def]; exact lt_min (by linarith) (by positivity)
+  have hη1 : η ≤ (r ^ 2 - 1 / 4) / 2 := hη_def ▸ min_le_left _ _
+  have hη2 : η * (4 * C * (M + δ)) ≤ cr * δ :=
+    (le_div_iff₀ (by positivity)).1 (hη_def ▸ min_le_right _ _)
+  have h₁ : (0 : ℝ) < 1 / 4 := by norm_num
+  have h₁₂ : (1 / 4 : ℝ) < 1 / 4 + η := by linarith
+  have h₂₃ : 1 / 4 + η ≤ r ^ 2 - η := by linarith
+  have h₃₄ : r ^ 2 - η < r ^ 2 := by linarith
+  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ hr21
+  obtain ⟨c, hc_def⟩ : ∃ c, c = discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) := ⟨_, rfl⟩
+  rw [← hc_def] at hc
+  -- `c_r ≤ c̃ + 2Cη`
+  have hkey : cr ≤ c + 2 * C * η := by
+    have hcont := continuousOn_xiDensity (a := 1 / 4) (b := r ^ 2) h₁ hr21
+    have hii : ∀ u v : ℝ, 1 / 4 ≤ u → u ≤ v → v ≤ r ^ 2 →
+        IntervalIntegrable xiDensity volume u v := fun u v hu huv hv ↦
+      (hcont.mono (Icc_subset_Icc hu hv)).intervalIntegrable_of_Icc huv
+    rw [hcr_def, xiConst_eq hr hr1,
+      ← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 4 + η)
+        (hii _ _ le_rfl h₁₂.le (by linarith)) (hii _ _ h₁₂.le (by linarith) le_rfl),
+      ← intervalIntegral.integral_add_adjacent_intervals (a := 1 / 4 + η) (b := r ^ 2 - η)
+        (c := r ^ 2) (hii _ _ h₁₂.le h₂₃ (by linarith)) (hii _ _ (by linarith) h₃₄.le le_rfl)]
+    have e1 := integral_xiDensity_le (u := 1 / 4) (v := 1 / 4 + η) h₁ hr21 le_rfl h₁₂.le
+      (by linarith)
+    have e3 := integral_xiDensity_le (u := r ^ 2 - η) (v := r ^ 2) h₁ hr21 (by linarith) h₃₄.le
+      le_rfl
+    rw [← hC_def] at e1 e3
+    have e2 : ∫ t in (1 / 4 + η)..(r ^ 2 - η), xiDensity t ≤ c := by
+      rw [hc_def, discConst_eq_integral_Icc h₁ h₁₂ h₃₄ hr21]
+      have hq := (contDiff_discIntegrand (t₂ := 1 / 4 + η) (t₃ := r ^ 2 - η) h₁ h₁₂ h₃₄
+        hr21).continuous
+      calc ∫ t in (1 / 4 + η)..(r ^ 2 - η), xiDensity t
+          = ∫ t in (1 / 4 + η)..(r ^ 2 - η),
+              discIntegrand (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) t := by
+            apply intervalIntegral.integral_congr
+            intro t ht
+            rw [uIcc_of_le h₂₃] at ht
+            rw [discIntegrand, bumpT_eq_one h₁₂ h₃₄ ht.1 ht.2, mul_one]
+        _ ≤ ∫ t in (1 / 4)..(r ^ 2),
+              discIntegrand (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) t :=
+            intervalIntegral.integral_mono_interval h₁₂.le h₂₃ h₃₄.le
+              (ae_of_all _ (discIntegrand_nonneg h₁ h₁₂ h₃₄ hr21)) (hq.intervalIntegrable _ _)
+    have q1 : C * (1 / 4 + η - 1 / 4) = C * η := by ring
+    have q3 : C * (r ^ 2 - (r ^ 2 - η)) = C * η := by ring
+    linarith
+  refine ⟨1 / 4, 1 / 4 + η, r ^ 2 - η, r ^ 2, δ / 2, h₁, h₁₂, h₂₃, h₃₄, hr21, by positivity,
+    fun z hz ↦ ?_⟩
+  obtain ⟨hlt, hpos⟩ := hreal z hz
+  have hLM := hM z hz
+  have hsumK : discKernelSum (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) Γ z ≤
+      (∑' w : Γ, xiRaw r (mobius z w)) / c := by
+    unfold discKernelSum
+    rw [← tsum_div_const]
+    refine Summable.tsum_le_tsum (fun w ↦ ?_)
+      (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) hr21 hz)
+      (summable_comp_mobius (f := fun ζ ↦ xiRaw r ζ / c) hΓ hr1
+        (fun ζ h ↦ norm_lt_of_xiRaw_ne_zero (div_ne_zero_iff.1 h).1) hz)
+    rw [hc_def]
+    exact discKernel_le_xiRaw_div (by linarith) h₁₂ h₃₄ le_rfl le_rfl hr1.le (hc_def ▸ hc) _
+  obtain ⟨S, hS_def⟩ : ∃ S, S = ∑' w : Γ, xiRaw r (mobius z w) := ⟨_, rfl⟩
+  rw [← hS_def] at hsumK hlt
+  obtain ⟨L, hL_def⟩ : ∃ L, L = invLap φ z := ⟨_, rfl⟩
+  rw [← hL_def] at hlt hpos hLM ⊢
+  have hS : S < cr * (L - δ) := by rwa [div_lt_iff₀ hcr, mul_comm] at hlt
+  have hSc : S / c ≤ L - δ / 2 := by
+    rw [div_le_iff₀ hc]
+    have p1 : cr * (L - δ) ≤ (c + 2 * C * η) * (L - δ) :=
+      mul_le_mul_of_nonneg_right hkey hpos.le
+    have p2 : C * η * (L - δ) ≤ C * η * M :=
+      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    have p3 : (cr - 2 * C * η) * δ ≤ c * δ :=
+      mul_le_mul_of_nonneg_right (by linarith) hδ.le
+    have p4 : 0 ≤ C * η * δ := by positivity
+    nlinarith
+  linarith
 theorem disc_dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsDiskSeparated Γ)
     (hM : ∀ z ∈ 𝔻, invLap φ z ≤ M) (h0 : ∀ z ∈ 𝔻, 0 ≤ invLap φ z) (h : IsDiskDense φ Γ) :
     ∃ t₁ t₂ t₃ t₄ δ : ℝ, 0 < t₁ ∧ t₁ < t₂ ∧ t₂ ≤ t₃ ∧ t₃ < t₄ ∧ t₄ < 1 ∧ 0 < δ ∧
       ∀ z ∈ 𝔻, invLap φ z + δ ≤ discKernelSum t₁ t₂ t₃ t₄ Γ z := by
-  sorry
+  obtain ⟨r, hr, hr1, δ, hδ, h⟩ := h
+  have hr2 : (1 / 4 : ℝ) < r ^ 2 := by nlinarith
+  have hr21 : r ^ 2 < 1 := by nlinarith
+  have hcr := xiConst_pos hr hr1
+  obtain ⟨cr, hcr_def⟩ : ∃ cr, cr = xiConst r := ⟨_, rfl⟩
+  rw [← hcr_def] at hcr
+  have hreal : ∀ z ∈ 𝔻, invLap φ z + δ < (∑' w : Γ, xiRaw r (mobius z w)) / cr := by
+    intro z hz
+    have := h z hz
+    rw [nuConvXi_eq hΓ hr1 (hcr_def ▸ hcr.le) hz, ← hcr_def] at this
+    exact (ENNReal.ofReal_lt_ofReal_iff'.1 this).1
+  have h0D : (0 : ℂ) ∈ 𝔻 := mem_ball_self one_pos
+  have hM0 : 0 ≤ M := (h0 0 h0D).trans (hM 0 h0D)
+  -- `xiDensity ≤ C` on `[1/8, (1 + r²)/2]`
+  have hb1 : (1 + r ^ 2) / 2 < 1 := by linarith
+  have ha0 : (0 : ℝ) < 1 / 8 := by norm_num
+  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = (1 / 8 : ℝ)⁻¹ / (1 - (1 + r ^ 2) / 2) ^ 2 := ⟨_, rfl⟩
+  have hC : 0 < C := by rw [hC_def]; exact div_pos (by norm_num) (by nlinarith)
+  obtain ⟨η, hη_def⟩ : ∃ η : ℝ,
+      η = min (min (1 / 8) ((1 - r ^ 2) / 2)) (cr * δ / (4 * C * (M + δ))) := ⟨_, rfl⟩
+  have hη : 0 < η := by
+    rw [hη_def]; exact lt_min (lt_min (by norm_num) (by linarith)) (by positivity)
+  have hη1 : η ≤ 1 / 8 := hη_def ▸ (min_le_left _ _).trans (min_le_left _ _)
+  have hη1' : η ≤ (1 - r ^ 2) / 2 := hη_def ▸ (min_le_left _ _).trans (min_le_right _ _)
+  have hη2 : η * (4 * C * (M + δ)) ≤ cr * δ :=
+    (le_div_iff₀ (by positivity)).1 (hη_def ▸ min_le_right _ _)
+  have h₁ : (0 : ℝ) < 1 / 4 - η := by linarith
+  have h₁₂ : 1 / 4 - η < 1 / 4 := by linarith
+  have h₂₃ : (1 / 4 : ℝ) ≤ r ^ 2 := hr2.le
+  have h₃₄ : r ^ 2 < r ^ 2 + η := by linarith
+  have h₄ : r ^ 2 + η < 1 := by linarith
+  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ h₄
+  obtain ⟨c, hc_def⟩ : ∃ c, c = discConst (1 / 4 - η) (1 / 4) (r ^ 2) (r ^ 2 + η) := ⟨_, rfl⟩
+  rw [← hc_def] at hc
+  -- `c̃ ≤ c_r + 2Cη`
+  have hkey : c ≤ cr + 2 * C * η := by
+    have hcont := continuousOn_xiDensity (a := 1 / 8) (b := (1 + r ^ 2) / 2) ha0 hb1
+    have hii : ∀ u v : ℝ, 1 / 8 ≤ u → u ≤ v → v ≤ (1 + r ^ 2) / 2 →
+        IntervalIntegrable xiDensity volume u v := fun u v hu huv hv ↦
+      (hcont.mono (Icc_subset_Icc hu hv)).intervalIntegrable_of_Icc huv
+    have hq := (contDiff_discIntegrand (t₂ := 1 / 4) (t₃ := r ^ 2) h₁ h₁₂ h₃₄ h₄).continuous
+    have e0 : c ≤ ∫ t in (1 / 4 - η)..(r ^ 2 + η), xiDensity t := by
+      rw [hc_def, discConst_eq_integral_Icc h₁ h₁₂ h₃₄ h₄]
+      exact intervalIntegral.integral_mono_on (by linarith) (hq.intervalIntegrable _ _)
+        (hii _ _ (by linarith) (by linarith) (by linarith))
+        (fun t ht ↦ discIntegrand_le h₁ h₄ ht.1 ht.2)
+    rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 4)
+        (hii _ _ (by linarith) h₁₂.le (by linarith)) (hii _ _ (by linarith) (by linarith)
+          (by linarith)),
+      ← intervalIntegral.integral_add_adjacent_intervals (a := 1 / 4) (b := r ^ 2)
+        (c := r ^ 2 + η) (hii _ _ (by linarith) h₂₃ (by linarith))
+        (hii _ _ (by linarith) h₃₄.le (by linarith)),
+      ← xiConst_eq hr hr1, ← hcr_def] at e0
+    have e1 := integral_xiDensity_le (u := 1 / 4 - η) (v := 1 / 4) ha0 hb1 (by linarith)
+      h₁₂.le (by linarith)
+    have e3 := integral_xiDensity_le (u := r ^ 2) (v := r ^ 2 + η) ha0 hb1 (by linarith)
+      h₃₄.le (by linarith)
+    rw [← hC_def] at e1 e3
+    have q1 : C * (1 / 4 - (1 / 4 - η)) = C * η := by ring
+    have q3 : C * (r ^ 2 + η - r ^ 2) = C * η := by ring
+    linarith
+  refine ⟨1 / 4 - η, 1 / 4, r ^ 2, r ^ 2 + η, δ / 2, h₁, h₁₂, h₂₃, h₃₄, h₄, by positivity,
+    fun z hz ↦ ?_⟩
+  have hlt := hreal z hz
+  have hLM := hM z hz
+  have hL0 := h0 z hz
+  have hsumK : (∑' w : Γ, xiRaw r (mobius z w)) / c ≤
+      discKernelSum (1 / 4 - η) (1 / 4) (r ^ 2) (r ^ 2 + η) Γ z := by
+    unfold discKernelSum
+    rw [← tsum_div_const]
+    refine Summable.tsum_le_tsum (fun w ↦ ?_)
+      (summable_comp_mobius (f := fun ζ ↦ xiRaw r ζ / c) hΓ hr1
+        (fun ζ h ↦ norm_lt_of_xiRaw_ne_zero (div_ne_zero_iff.1 h).1) hz)
+      (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) h₄ hz)
+    rw [hc_def]
+    exact xiRaw_div_le_discKernel h₁ h₁₂ h₂₃ h₃₄ h₄ le_rfl le_rfl _
+  obtain ⟨S, hS_def⟩ : ∃ S, S = ∑' w : Γ, xiRaw r (mobius z w) := ⟨_, rfl⟩
+  rw [← hS_def] at hsumK hlt
+  obtain ⟨L, hL_def⟩ : ∃ L, L = invLap φ z := ⟨_, rfl⟩
+  rw [← hL_def] at hlt hLM hL0 ⊢
+  have hS : cr * (L + δ) < S := by rwa [lt_div_iff₀ hcr, mul_comm] at hlt
+  have hSc : L + δ / 2 ≤ S / c := by
+    rw [le_div_iff₀ hc]
+    have p1 : (L + δ / 2) * c ≤ (L + δ / 2) * (cr + 2 * C * η) :=
+      mul_le_mul_of_nonneg_left hkey (by linarith)
+    have p2 : C * η * (L + δ / 2) ≤ C * η * (M + δ / 2) :=
+      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    have p4 : 0 ≤ C * η * δ := by positivity
+    nlinarith
+  linarith
 
 end BOC
