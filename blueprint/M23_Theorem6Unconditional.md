@@ -1,10 +1,10 @@
 # M23 — Theorem 6 without Theorem G (via the RMI project)
 
-**Status:** done (sorry-free; `#print axioms BOC.theorem6_uncond`: `propext`, `Classical.choice`, `Quot.sound`). It depends on the companion project `../RMI` (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), through `OC.dbar_sup_estimate_C2_uniform` (RMI M11, a corollary of `OC.theorem2_uniform`).
+**Status:** done (sorry-free; `#print axioms BOC.theorem6_uncond`: `propext`, `Classical.choice`, `Quot.sound`). It depends on the companion project `OrtegaCerdaMultipliers` (github.com/joaquimortega/MR1949832) (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), through `OC.dbar_sup_estimate_C2_uniform` (RMI M11, a corollary of `OC.theorem2_uniform`).
 
 **Lean files:**
 - `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean`: `theorem theorem6_uncond`, the statement of `theorem6` without the hypothesis `hG : TheoremG`;
-- `lakefile.toml`: `[[require]] name = "OrtegaCerdaMultipliers"`, `path = "../RMI"` (later the RMI GitHub repository). Same Lean/Mathlib version (v4.35.0); the shared Mathlib is not re-downloaded. Only `Theorem6Unconditional.lean` imports RMI (`OrtegaCerdaMultipliers.Theorem2`); RMI does not import BOC.
+- `lakefile.toml`: `[[require]] name = "OrtegaCerdaMultipliers"`, `git = "https://github.com/joaquimortega/MR1949832.git"`, pinned to commit `4224d14`. Same Lean/Mathlib version (v4.35.0); the shared Mathlib is not re-downloaded. Only `Theorem6Unconditional.lean` imports RMI (`OrtegaCerdaMultipliers.Theorem2`); RMI does not import BOC.
 
 **Depends on:**
 - M22 (`Uniform/Theorem6Aux.lean`): the Blaschke-division finite step;

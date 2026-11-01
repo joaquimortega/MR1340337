@@ -15,7 +15,8 @@ rev = "v4.35.0"
 # The companion project (Ortega-Cerdà 2002): `OC.theorem2_uniform` replaces Theorem G (M23).
 [[require]]
 name = "OrtegaCerdaMultipliers"
-path = "/home/quim/cloud/papers/Lean/RMI"
+git = "https://github.com/joaquimortega/MR1949832.git"
+rev = "4224d148f10bda7b9dd75eab11f0fed7c77663b2"
 
 [[lean_lib]]
 name = "BerndtssonOrtegaCerda"

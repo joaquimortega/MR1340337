@@ -46,10 +46,10 @@ export COMPARATOR_LANDRUN=/path/to/landrun
 export COMPARATOR_LEAN4EXPORT=/path/to/lean4export
 systemd-run --property=RestrictAddressFamilies=~AF_UNIX --user --pipe --wait -E PATH="$PATH" \
   -E COMPARATOR_LANDRUN -E COMPARATOR_LEAN4EXPORT --working-directory "$(pwd)" -- \
-  bash -c 'lake env bash -c "export LEAN_PATH=\"\$PWD/.lake/build/lib/lean:\$LEAN_PATH\"; /path/to/comparator comparator/config.json"'
+  bash -c 'lake env /path/to/comparator comparator/config.json'
 ```
 
-**Why `LEAN_PATH` is prefixed.** The dependency `OrtegaCerdaMultipliers` (`../RMI`) also has root modules named `Challenge` and `Solution`, and `lake env` lists a dependency's `lib/lean` *before* the root package's. Comparator builds the right modules (`lake build Challenge` resolves to this package's library), but `lean4export` finds modules through `LEAN_PATH`. With plain `lake env /path/to/comparator …` it therefore loads RMI's `Challenge.olean` and fails with `PANIC … Constant BOC.hormander not found in environment`. Putting this package's build directory first fixes this. The other modules (`Mathlib`, `BerndtssonOrtegaCerda.*`, `OrtegaCerdaMultipliers.*`) are unaffected. RMI's modules must already be built: the sandboxed `lake build` may only write to this package's `.lake`.
+**The RMI dependency.** `theorem6_uncond` uses the companion project `OrtegaCerdaMultipliers` ([joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832), pinned in `lakefile.toml`). Its own comparator modules are named `OCChallenge`/`OCSolution`, so they do not clash with this package's `Challenge`/`Solution`. Build the project (`lake build`) before running comparator, because the sandboxed run may only write to this package's `.lake/build`.
 
 Expected final output:
 
@@ -59,4 +59,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; RMI at commit `0631e77`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; RMI at commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.

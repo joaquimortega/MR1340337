@@ -104,17 +104,17 @@ sources:
     relationship: "background"
     note: >-
       Not assumed. Formalized in the companion project OrtegaCerdaMultipliers (Lake dependency,
-      ../RMI). Its uniform form OC.theorem2_uniform, through the bridge
+      github.com/joaquimortega/MR1949832). Its uniform form OC.theorem2_uniform, through the bridge
       OC.dbar_sup_estimate_C2_uniform for C² weights with δ ≤ Δ̃ψ₀ ≤ M, replaces Theorem G of [Be2]
       in BOC.theorem6_uncond (blueprint M23). The multiplier method needs no boundary regularity.
     author_endorsement: "n/a"
 
 related_formalizations:
   - id: "https://github.com/joaquimortega/MR1949832"
-    relationship: "other"
+    relationship: "builds-on"
     note: >-
       Companion formalization of Ortega-Cerdà, Multipliers and weighted ∂̄-estimates (2002),
-      library OrtegaCerdaMultipliers, required by path (../RMI) in lakefile.toml. Its
+      library OrtegaCerdaMultipliers, required in lakefile.toml as a git dependency pinned to commit 4224d14. Its
       OC.theorem2_uniform gives Theorem 6 without the external Theorem G (BOC.theorem6_uncond,
       blueprint M23). It does not import this project.
 
@@ -437,7 +437,7 @@ alignment:
       lean: "BOC.theorem6_uncond (and BOC.theorem6 : TheoremG → …)"
       module: "BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean"
       status: "proved"
-      note: "BOC.theorem6_uncond uses OC.theorem2_uniform (Ortega-Cerdà 2002, companion project ../RMI) instead of Theorem G (blueprint M23); BOC.theorem6 keeps Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG (blueprint M22). Blaschke division of the nodes; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
+      note: "BOC.theorem6_uncond uses OC.theorem2_uniform (Ortega-Cerdà 2002, companion project github.com/joaquimortega/MR1949832) instead of Theorem G (blueprint M23); BOC.theorem6 keeps Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG (blueprint M22). Blaschke division of the nodes; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
     - source: "Theorems F and G (quoted on pp. 125–126)"
       lean: "BOC.TheoremF, BOC.TheoremG"
       module: "BerndtssonOrtegaCerda/Defs.lean"

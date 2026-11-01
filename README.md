@@ -13,7 +13,7 @@ All main results of the paper are formalized without `sorry`.
 - Section 4 uses two external results that the paper quotes as black boxes: Theorems F and G of Berndtsson's [Be3] and [Be2].
   - **Theorem F** is proved here in the one-variable form needed (`BOC.theoremF_holds`, blueprint M21).
   - **Theorem G** is not proved. `BOC.theorem6` is proved conditionally on it, stated as an explicit `Prop` hypothesis, never as an axiom. As in its source ([Be2], Duke 1992, Theorem 4), `TheoremG` is stated for `C²` weights. Theorem 6 divides out the nodes with a finite Blaschke product, so it only needs this case (blueprint M22).
-  - **`BOC.theorem6_uncond`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project `OrtegaCerdaMultipliers` (`../RMI`), a Lake dependency of this one.
+  - **`BOC.theorem6_uncond`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project `OrtegaCerdaMultipliers` ([joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832)), a Lake dependency of this one.
 
 All results depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
 
@@ -57,7 +57,9 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.35.0, Mathlib v4.35.0. `lakefile.toml` requires the companion project `OrtegaCerdaMultipliers` by path (`../RMI`, same toolchain and Mathlib). Only `Uniform/Theorem6Unconditional.lean` imports it.
+The dependency `OrtegaCerdaMultipliers` is fetched by Lake from [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832), pinned in `lakefile.toml`. That repository is private, so git needs GitHub credentials that can read it (e.g. `gh auth setup-git`).
+
+Toolchain: Lean v4.35.0, Mathlib v4.35.0. `lakefile.toml` requires the companion project `OrtegaCerdaMultipliers` as a git dependency (same toolchain and Mathlib). Only `Uniform/Theorem6Unconditional.lean` imports it.
 
 ## License
 
