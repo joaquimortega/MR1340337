@@ -8,6 +8,24 @@ This directory is the plan of the Lean 4 / Mathlib formalization. Each module `M
 
 Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and use the journal page numbers.
 
+## 0. Status (2026-11-01)
+
+**All modules M01–M19 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
+
+The ten main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
+- Hörmander's estimate;
+- Theorems 1(a), 1(b), 2(a), 2(b);
+- Theorem E;
+- Theorems 3(a), 3(b), 4(a), 4(b).
+
+M20 (Section 4: Theorems 5, 6) is **not** formalized; see M20.
+
+Some modules were split during implementation, with auxiliary files:
+- `Plane/SamplingAux`, `Plane/InterpolationAux`;
+- `Disc/Local`, `Disc/Theorem3Interp(Aux)`, `Disc/Theorem3Sampling(Aux)`, `Disc/Theorem4Aux`.
+
+The blueprint documents remain the mathematical plan. Where the formal proof took a different route, this is recorded in the module doc ("Implementation note") or in `NOTEBOOK.md` (entries I-xx).
+
 ## 1. What is formalized
 
 | Paper | Content | Lean | Module | Priority |

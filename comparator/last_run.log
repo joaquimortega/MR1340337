@@ -1,0 +1,108 @@
+Building Challenge
+⚠ [9047/9048] Replayed Challenge
+warning: Challenge.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Challenge.lean:240:8: declaration uses `sorry`
+warning: Challenge.lean:250:8: declaration uses `sorry`
+warning: Challenge.lean:254:8: declaration uses `sorry`
+warning: Challenge.lean:258:8: declaration uses `sorry`
+warning: Challenge.lean:262:8: declaration uses `sorry`
+warning: Challenge.lean:266:8: declaration uses `sorry`
+warning: Challenge.lean:277:8: declaration uses `sorry`
+warning: Challenge.lean:281:8: declaration uses `sorry`
+warning: Challenge.lean:285:8: declaration uses `sorry`
+warning: Challenge.lean:289:8: declaration uses `sorry`
+Build completed successfully (9048 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+⚠ [9047/9079] Replayed BerndtssonOrtegaCerda.Defs
+warning: BerndtssonOrtegaCerda/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9048/9079] Replayed BerndtssonOrtegaCerda.Calculus.Wirtinger
+warning: BerndtssonOrtegaCerda/Calculus/Wirtinger.lean:33:53: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Calculus/Wirtinger.lean:143:54: Variable name `hφ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hφ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [9049/9079] Replayed BerndtssonOrtegaCerda.Calculus.Polar
+warning: BerndtssonOrtegaCerda/Calculus/Polar.lean:265:53: Variable name `hR` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hR
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [9052/9079] Replayed BerndtssonOrtegaCerda.Complex.Pompeiu
+warning: BerndtssonOrtegaCerda/Complex/Pompeiu.lean:369:65: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Complex/Pompeiu.lean:453:5: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Complex/Pompeiu.lean:453:44: Variable name `hU` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hU
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [9057/9079] Replayed BerndtssonOrtegaCerda.Potential.Radial
+warning: BerndtssonOrtegaCerda/Potential/Radial.lean:56:29: Variable name `hab` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hab
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Potential/Radial.lean:68:28: Variable name `hab` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hab
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Potential/Radial.lean:110:25: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Potential/Radial.lean:116:24: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BerndtssonOrtegaCerda/Potential/Radial.lean:565:22: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [9058/9079] Replayed BerndtssonOrtegaCerda.Potential.DensityTransfer
+warning: BerndtssonOrtegaCerda/Potential/DensityTransfer.lean:134:50: Variable name `hΓ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hΓ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [9064/9079] Replayed BerndtssonOrtegaCerda.Disc.Geometry
+warning: BerndtssonOrtegaCerda/Disc/Geometry.lean:407:61: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [9078/9079] Built Solution (4.0s)
+Build completed successfully (9079 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!

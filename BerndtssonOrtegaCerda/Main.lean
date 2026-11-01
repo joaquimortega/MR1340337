@@ -12,14 +12,15 @@ import BerndtssonOrtegaCerda.Disc.Theorem4
 Berndtsson, B. and Ortega-Cerdà, J., *On interpolation and sampling in Hilbert spaces of analytic
 functions*, J. reine angew. Math. **464** (1995), 109–128.
 
-This file only re-exports the modules containing the main results:
+This file only re-exports the modules containing the main results. All of them are proved, with no
+`sorry`, and depend only on `propext`, `Classical.choice` and `Quot.sound`:
 
 * `BOC.theorem1a` — Thm 1(a): thin ⇒ interpolating in `F²_φ(ℂ)` (`Plane/Interpolation.lean`, M13);
 * `BOC.theorem1b` — Thm 1(b): dense ⇒ sampling in `F²_φ(ℂ)` (`Plane/Sampling.lean`, M12);
 * `BOC.theorem2a` — Thm 2(a): averaged-thin ⇒ interpolating (`Plane/Averaged.lean`, M14);
 * `BOC.theorem2b` — Thm 2(b): averaged-dense ⇒ sampling (`Plane/Averaged.lean`, M14);
-* `BOC.theorem3a` — Thm 3(a): thin ⇒ interpolating in `F²_φ(𝔻)` (`Disc/Theorem3.lean`, M18);
-* `BOC.theorem3b` — Thm 3(b): dense ⇒ sampling in `F²_φ(𝔻)` (`Disc/Theorem3.lean`, M18);
+* `BOC.theorem3a` — Thm 3(a): thin ⇒ interpolating in `F²_φ(𝔻)` (`Disc/Theorem3Interp.lean`, M18);
+* `BOC.theorem3b` — Thm 3(b): dense ⇒ sampling in `F²_φ(𝔻)` (`Disc/Theorem3Sampling.lean`, M18);
 * `BOC.theorem4a` — Thm 4(a): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theorem4b` — Thm 4(b): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theoremE` — Thm E (Ohsawa's L²-estimate in the disc) (`Disc/Ohsawa.lean`, M16);

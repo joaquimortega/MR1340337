@@ -10,21 +10,17 @@ project:
     "On interpolation and sampling in Hilbert spaces of analytic functions" (J. reine angew. Math.
     464, 1995).
 
-    Setting: weighted Fock spaces F²_φ = {h entire : ∫|h|²e^{-φ} < ∞} with C² weights of bounded
-    Laplacian, and weighted Bergman spaces F²_φ(𝔻) in the unit disc. In both settings the main
-    results are density criteria for sampling and interpolating sequences:
-      - Theorem 1: a uniformly separated sequence that is thin (resp. dense) with respect to Δφ is
-        interpolating (resp. sampling).
-      - Theorem 2: the same with the averaged Laplacian.
-      - Theorems 3 and 4: the disc versions, with the invariant Laplacian and invariant convolution.
+    Plane (Theorems 1 and 2). Let φ be a C² weight on ℂ with bounded Laplacian and let F²_φ be the
+    space of entire h with ∫|h|²e^{-φ} < ∞. A uniformly separated sequence that is thin (resp.
+    dense) with respect to Δφ is interpolating (resp. sampling) for F²_φ (Theorem 1). The same
+    holds for the averaged Laplacian (Theorem 2).
 
-    The proofs use L²-estimates for ∂̄:
-      - Hörmander's estimate on arbitrary open subsets of ℂ;
+    Disc (Theorems 3 and 4). The analogous results for weighted Bergman spaces in the unit disc,
+    with the invariant Laplacian and the invariant convolution.
+
+    Tools. The ∂̄-estimates used in the proofs are also formalized:
+      - Hörmander's L² estimate on arbitrary open subsets of ℂ;
       - Ohsawa's estimate in the disc (the paper's Theorem E, proved as in its Appendix).
-
-    These rest on a self-contained ∂̄ toolkit built on top of Mathlib: Wirtinger calculus, the
-    Cauchy–Pompeiu formula and Cauchy transform, Weyl's lemma for ∂̄, L² removable singularities,
-    and a Hahn–Banach/Riesz duality lemma.
   authors:
     - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
     - "Joaquim Ortega-Cerdà (direction)"
@@ -39,13 +35,24 @@ sources:
       - "Joaquim Ortega-Cerdà"
     id: "J. reine angew. Math. 464 (1995), 109–128; doi:10.1515/crll.1995.464.109"
     type: "article"
-    location: "Sections 2–3 and the Appendix (Theorems 1, 2, 3, 4, E); Section 4 is not formalized"
+    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Appendix (proof of Theorem E). Section 4 (Theorems 5, 6) is not formalized."
     relationship: "formalizes"
     note: >-
-      Faithful statements of Theorems 1–4 and E for C² weights. Several auxiliary constructions
-      are replaced by smoother equivalents; see fidelity.divergences. Errata, gaps and
-      simplifications found in the source are recorded in NOTEBOOK.md.
+      Faithful statements of Theorems 1–4 and E for C² weights. Hörmander's estimate, which the
+      paper cites from [H], is proved in the form needed. Several auxiliary constructions are
+      replaced by smoother equivalents (see fidelity.divergences). Errata, gaps and
+      simplifications found in the source are recorded in NOTEBOOK.md. The formalization was
+      directed by the second author of the paper.
     author_endorsement: "participated"
+  - title: "An introduction to complex analysis in several variables (Hörmander's L² estimate for ∂̄)"
+    authors:
+      - "Lars Hörmander"
+    id: "3rd edition, North-Holland, 1990"
+    type: "book"
+    location: "The one-variable L²-estimate for ∂̄ (cited as [H] on p. 115 of the article)"
+    relationship: "independently-proves"
+    note: "Proved here from scratch for C² weights on open subsets of ℂ (BOC.hormander), via the Bochner–Kodaira identity and Hahn–Banach/Riesz duality."
+    author_endorsement: "n/a"
 
 related_formalizations: []
 
@@ -54,27 +61,243 @@ classification:
   msc2020: ["30H20", "30E05", "32W05", "46E22"]
 
 status:
-  scope: "TO BE FILLED AT THE END"
-  sorry_count: -1
+  scope: >-
+    All results of Sections 2 and 3 and of the Appendix: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b),
+    Theorem E, and Hörmander's estimate. Section 4 (Theorems 5, 6, uniform norms) is not
+    formalized: it relies on external uniform ∂̄-estimates (Theorems F and G of [Be3], [Be2]) for
+    singular plurisubharmonic weights, and its proofs are only sketched (see NOTEBOOK N-20–N-22).
+    The definitions needed to state Theorems 5 and 6 are included in Defs.lean; the disc version
+    uses a corrected data condition (NOTEBOOK N-20).
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
-  main_results: []
+  main_results:
+    - declaration: "BOC.theorem1a"
+      file: "BerndtssonOrtegaCerda/Plane/Interpolation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem1b"
+      file: "BerndtssonOrtegaCerda/Plane/Sampling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem2a"
+      file: "BerndtssonOrtegaCerda/Plane/Averaged.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem2b"
+      file: "BerndtssonOrtegaCerda/Plane/Averaged.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.hormander"
+      file: "BerndtssonOrtegaCerda/Dbar/Hormander.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theoremE"
+      file: "BerndtssonOrtegaCerda/Disc/Ohsawa.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem3a"
+      file: "BerndtssonOrtegaCerda/Disc/Theorem3Interp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem3b"
+      file: "BerndtssonOrtegaCerda/Disc/Theorem3Sampling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem4a"
+      file: "BerndtssonOrtegaCerda/Disc/Theorem4.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem4b"
+      file: "BerndtssonOrtegaCerda/Disc/Theorem4.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
 
 automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-5"]
       framework: "Claude Code"
-      tool_setup: "TO BE FILLED AT THE END"
-      prompting_notes: "TO BE FILLED AT THE END"
-  notes: "TO BE FILLED AT THE END"
+      tool_setup: >-
+        A coordinating Claude Code session delegated work to background subagents (about 25 in
+        total, at most 4–5 at a time, each with full shell access to Lean/Lake and the Mathlib
+        sources).
+
+        Isolation. Each implementation subagent worked on its own git branch, in a separate git
+        worktree that shared the prebuilt Mathlib packages through a symlink. The coordinator
+        merged the branches into main after checking the build and `#print axioms`.
+
+        No Lean-specific plugins or retrieval tools were used. Mathlib was searched with grep, and
+        Lean's `exact?`/`apply?`/`simp?` were used inside proofs.
+
+        Verification: comparator (leanprover/comparator, built locally with landrun and
+        lean4export) was run on the generated Challenge.lean under systemd-run.
+      cost:
+        wall_time: "about 3.5 hours (2026-11-01, 06:45–10:30 CET)"
+        hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
+      prompting_notes: >-
+        The user's only prompt asked for:
+          - a modular blueprint with detailed proofs, Lean statements and explicit dependencies;
+          - a git repository;
+          - independent agent review;
+          - implementation;
+          - a comparator check;
+          - this file;
+          - a notebook of errata.
+
+        Workflow:
+          1. The coordinator wrote the blueprint and Defs.lean.
+          2. One agent produced a compiling scaffold (all statements, proofs `sorry`).
+          3. Four independent agents reviewed it: three checked the mathematics of the blueprint
+             against the PDF, and one audited all 182 Lean statements for falsity or vacuity.
+             Their findings were applied before implementation started.
+          4. Implementation agents received one module each, with these instructions: "replace
+             every sorry; never change a statement; if a statement is false, leave the sorry
+             marked FALSE? and report a counterexample".
+          5. A final script verified that no statement changed between the reviewed scaffold and
+             the finished proofs, apart from one documented bug fix.
+  spend_usd: "not tracked (subscription usage)"
+  notes: >-
+    Statement bugs caught by the process:
+      - The scaffold agent and a referee independently found that the Möbius chain-rule lemma
+        needed "holomorphic near z" rather than "differentiable at z".
+      - The scaffold agent found a false edge case (r < 0) in a volume lemma.
+      - The statement auditor flagged a placeholder hypothesis (True) in Section 4, so that
+        section was removed from the Lean development.
+      - An implementer found an operator-precedence bug in the Bochner–Kodaira identity
+        statement (`∫ z, a + ∫ z, b` parses as `∫ z, (a + ∫ z, b)`); see NOTEBOOK I-07.
+    No other statement needed to change during implementation.
 
 fidelity:
-  divergences: "TO BE FILLED AT THE END"
+  divergences: >-
+    1. Weights are C². Theorems 1–2 in the paper allow any subharmonic φ with bounded Laplacian; we
+       assume φ ∈ C²(ℂ) (structure GoodWeight), which also makes the pointwise density conditions
+       well defined (NOTEBOOK N-11). Theorems 3–4 assume C² in the paper too. Theorem E is
+       stated for C² weights ψ with Δ̃ψ ≥ δ (the paper: subharmonic, Δ̃ψ > δ), with the explicit
+       Appendix constant 2/δ + 4/δ².
+    2. Hörmander's theorem is stated and proved for C² weights on an arbitrary open Ω ⊆ ℂ with any
+       continuous 0 < Λ ≤ Δψ in place of Δψ.
+    3. Definitions use ℝ≥0∞-valued integrals and sums (so non-integrable quantities are ∞, not 0).
+       Sequences are sets Γ ⊆ ℂ (no loss under uniform separation). The paper's Laplacian
+       ∂²/∂z∂z̄ is `lap = ¼ ·` Mathlib's Laplacian.
+    4. Internal constructions (statements unaffected):
+       - The sharp averaging kernels χ_r (plane) and ξ_r (disc) are replaced by smooth radial
+         kernels that are pointwise comparable to them, so all auxiliary weights are C².
+       - The paper's step-function smoothing of ν in the sampling proofs is replaced by smooth
+         bumps.
+       - Potentials of radial kernels are written explicitly through their mass functions,
+         instead of being obtained by convolution with the fundamental solution.
+       - ∂̄ is solved on Ω = ℂ∖Γ (resp. 𝔻∖Γ). The vanishing U(z_j) = 0 comes from Weyl's lemma
+         and an L² removable-singularity theorem, instead of from a singular weight.
+       - The local Riesz decomposition is replaced by a Cauchy-transform construction (blueprint
+         M07).
+       - Theorem 4 uses the invariant convolution with a smooth kernel close to ξ_r.
+    5. Section 4 (Theorems 5, 6) is not formalized. The definition of interpolation for BF_φ(𝔻)
+       in Defs.lean corrects an erratum of the paper (NOTEBOOK N-20: as printed, the property
+       fails for every infinite Γ).
 
 review:
   status: "agent-reviewed"
-  reviewers: []
-  notes: "TO BE FILLED AT THE END"
+  reviewers:
+    - "Independent Claude agents (blueprint referees for the plane, the analytic toolkit, and the disc/§4)"
+    - "Independent Claude agent (Lean statement auditor, 182 statements)"
+  notes: >-
+    Before implementation:
+      - Three referee agents, given the PDF and the blueprint but not the coordinator's
+        conclusions, re-derived the computations of every module. They found no critical
+        mathematical error and about 30 minor issues, all applied.
+      - A fourth agent audited every Lean statement for falsity, vacuity and fidelity to the
+        paper. It found all ten main statements faithful.
 
-alignment: {}
+    After implementation:
+      - All main results were checked with `#print axioms` and with comparator.
+      - A script confirmed that Defs.lean is byte-identical to its first version, and that every
+        reviewed statement is unchanged except the documented precedence fix.
+
+    The paper's second author directed the work. A human line-by-line review of the Lean
+    statements in Challenge.lean is recommended before the formalization is cited.
+
+alignment:
+  namespace: "BOC"
+  statements:
+    - source: "Definitions of F²_φ, sampling, interpolating, uniformly separated, thin/dense (pp. 110–112)"
+      lean: "BOC.MemFock, BOC.IsSampling, BOC.IsInterpolating, BOC.IsSeparated, BOC.IsThin, BOC.IsDenseFor"
+      module: "BerndtssonOrtegaCerda/Defs.lean"
+      status: "proved"
+      note: "definitions; Laplacian convention checked by BOC.lap_const_mul_normSq"
+    - source: "Theorem 1(a)"
+      lean: "BOC.theorem1a"
+      module: "BerndtssonOrtegaCerda/Plane/Interpolation.lean"
+      status: "proved"
+    - source: "Theorem 1(b)"
+      lean: "BOC.theorem1b"
+      module: "BerndtssonOrtegaCerda/Plane/Sampling.lean"
+      status: "proved"
+    - source: "Theorem 2(a), 2(b)"
+      lean: "BOC.theorem2a, BOC.theorem2b"
+      module: "BerndtssonOrtegaCerda/Plane/Averaged.lean"
+      status: "proved"
+    - source: "Hörmander's ∂̄-theorem [H] as used on p. 115; (8)–(9) on p. 126"
+      lean: "BOC.hormander, BOC.apriori_estimate, BOC.apriori_identity"
+      module: "BerndtssonOrtegaCerda/Dbar/Hormander.lean"
+      status: "proved"
+    - source: "Riesz decomposition step (p. 114): |φ − φ(z_j) − 2Re G_j| ≤ C"
+      lean: "BOC.exists_local_holo_approx"
+      module: "BerndtssonOrtegaCerda/Complex/LocalApprox.lean"
+      status: "proved"
+      note: "proved via Cauchy transform + Weyl's lemma instead of Green potentials"
+    - source: "Definitions of F²_φ(𝔻), ρ, Δ̃, ξ_r, ν∗ξ_r, thin/dense in 𝔻 (pp. 117–119)"
+      lean: "BOC.MemBergman, BOC.pseudoHyp, BOC.invLap, BOC.xi, BOC.nuConvXi, BOC.IsDiskThin, BOC.IsDiskDense"
+      module: "BerndtssonOrtegaCerda/Defs.lean"
+      status: "proved"
+      note: "definitions; normalisation checked by BOC.invLap_log_bergman"
+    - source: "Theorem E (Ohsawa) and Appendix"
+      lean: "BOC.theoremE, BOC.ohsawa_on, BOC.ohsawa_apriori"
+      module: "BerndtssonOrtegaCerda/Disc/Ohsawa.lean"
+      status: "proved"
+    - source: "Theorem 3(a)"
+      lean: "BOC.theorem3a"
+      module: "BerndtssonOrtegaCerda/Disc/Theorem3Interp.lean"
+      status: "proved"
+    - source: "Theorem 3(b)"
+      lean: "BOC.theorem3b"
+      module: "BerndtssonOrtegaCerda/Disc/Theorem3Sampling.lean"
+      status: "proved"
+    - source: "Theorem 4(a), 4(b)"
+      lean: "BOC.theorem4a, BOC.theorem4b"
+      module: "BerndtssonOrtegaCerda/Disc/Theorem4.lean"
+      status: "proved"
+    - source: "Theorems 5, 6 (Section 4) and Theorems F, G"
+      lean: ""
+      module: "BerndtssonOrtegaCerda/Uniform/Section4.lean"
+      status: "not-formalized"
+      note: "definitions only (MemBF, IsBFInterpolating, MemDiskBF, IsDiskBFInterpolating); see NOTEBOOK N-20–N-22"
+
+acknowledgements: >-
+  Built on Mathlib. Particularly useful were:
+    - Kebekus et al.'s harmonic-function and circle-average API;
+    - holomorphic primitives on discs;
+    - the Hahn–Banach and Riesz theorems;
+    - the polar-coordinate change of variables;
+    - the fundamental lemma of the calculus of variations.
+  Verification used leanprover/comparator, landrun and lean4export.
