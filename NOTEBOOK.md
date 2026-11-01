@@ -131,6 +131,12 @@ The justification "since `Δ̃(φ(ϕ)) = (Δ̃φ)∘ϕ`" is incomplete. In `(φ�
 
 **Formalization:** we use smooth invariant kernels `K̃` close to `ξ_r` in `L¹(λ)` (blueprint M17, M19). The commutation is then a clean integration by parts.
 
+### N-14c (T, confirmed during formalization) — p. 121: "`Δ̃ψ = Δ̃φ + v − v ∗ ξ_r > δ`"
+The letter `v` (the potential) appears where the measure `ν` is meant. The correct statement is `Δ̃ψ = Δ̃φ + ν − ν∗ξ_r ≥ δ`. Off Γ it reads `Δ̃ψ = Δ̃φ − ν∗ξ_r`.
+
+### N-14d (S, minor) — p. 120: the domain of `G_j`
+`G_j` is required on `ρ(z,z_j) ≤ 2ε₀`, but `ρ < ε₀` suffices for the gluing.
+
 ### N-17b (G, confirmed) — p. 122: "We can choose r and t close enough to one and ε small enough so that `ν_ε ∗ ξ_r > Δ̃φ + δ/2`"
 `r` is fixed by the density hypothesis, so it cannot be chosen. Moreover, smoothing `ν` at scale `ε` loses part of the mass of points with `|φ_z(z_i)|` close to `1/2` or to `r`: `ξ_r` jumps there, by `log 4 / c_r` at `1/2`. So the inequality needs an argument of the kind discussed in N-04. **Formalization:** we smooth the *kernel* (`K̃`, M17) rather than `ν`, and use separate small bumps `β_ε`.
 
@@ -261,4 +267,13 @@ Following the Appendix:
 Remarks:
 - After the substitution, `∂̄α = (1−|z|²)∂̄γ − zγ`. The cross term only needs `|z|² ≤ 1`, so the paper's inequality (10), `Δφ₀ ≥ |∂φ₀|²`, is used only in the trivial form `|z|² ≤ 1`. This is a mild simplification.
 - The Appendix writes `∂/∂z` where the conjugate convention of (9) is meant. This is cosmetic (cf. N-19).
+
+### I-13 (M18a) — Theorem 3(a) fully formalized
+The structure parallels Theorem 1(a):
+- the weight is `φ + Σ_w wFn(φ_w(z))`;
+- the cut-offs `χ(φ_w(z))` glue the local interpolants;
+- Ohsawa's estimate (M16) is applied on `Ω = 𝔻 ∖ Γ`;
+- Weyl's lemma and L² removability give `U(z_j) = 0`.
+
+The local weighted Bergman inequality in the disc needs no change of variables. It works on the Euclidean ball `B(w, s(1−|w|²)/2)`, which lies inside the pseudo-hyperbolic disc, and compares `1 − |z|²` with `1 − |w|²` there.
 
