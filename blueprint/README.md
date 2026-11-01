@@ -121,3 +121,40 @@ Main / Challenge / Solution ◄────────────────�
 * `lap φ = dz (dbar φ) = dbar (dz φ)` for `C²` functions (M01).
 * "test function on `Ω`": `α : ℂ → ℂ`, `ContDiff ℝ ∞ α`, `HasCompactSupport α`, `tsupport α ⊆ Ω`.
 * Constants are explicit where cheap. Elsewhere they are existential (`∃ C, …`), with the dependence stated in the doc.
+
+## 6. Actual module dependencies (generated from the `import` lines of the final Lean files)
+
+The "Depends on" lines in the module docs record the *planned* dependencies. The table below is the actual import graph of the finished development, including the auxiliary files added during implementation. Regenerate it from the `import` lines.
+
+| Lean module | Imports (project modules) | Lines |
+|---|---|---|
+| `Calculus.Polar` | Defs | 323 |
+| `Calculus.Wirtinger` | Defs | 675 |
+| `Complex.LocalApprox` | Defs, Calculus.Wirtinger, Complex.Pompeiu, Complex.Weyl | 201 |
+| `Complex.LocalEstimates` | Defs, Calculus.Polar | 141 |
+| `Complex.Pompeiu` | Defs, Calculus.Wirtinger, Calculus.Polar | 511 |
+| `Complex.Weyl` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Pompeiu | 376 |
+| `Dbar.Duality` | Defs, Calculus.Wirtinger | 370 |
+| `Dbar.Hormander` | Defs, Calculus.Wirtinger, Dbar.Duality | 237 |
+| `Defs` | — (Mathlib only) | 233 |
+| `Disc.Geometry` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated | 693 |
+| `Disc.Local` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry | 144 |
+| `Disc.Ohsawa` | Defs, Calculus.Wirtinger, Dbar.Duality, Dbar.Hormander, Disc.Geometry | 305 |
+| `Disc.Potential` | Defs, Calculus.Wirtinger, Calculus.Polar, Potential.Radial, Disc.Geometry | 599 |
+| `Disc.Theorem3` | Disc.Theorem3Interp, Disc.Theorem3Sampling | 10 |
+| `Disc.Theorem3Interp` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.Weyl, Complex.LocalApprox, Disc.Geometry, Disc.Ohsawa, Disc.Potential, Disc.Local, Disc.Theorem3InterpAux | 74 |
+| `Disc.Theorem3InterpAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.Weyl, Complex.LocalApprox, Potential.Radial, Plane.InterpolationAux, Disc.Geometry, Disc.Ohsawa, Disc.Potential, Disc.Local | 1052 |
+| `Disc.Theorem3Sampling` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Local, Disc.Theorem3SamplingAux | 176 |
+| `Disc.Theorem3SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Disc.Geometry, Disc.Potential, Disc.Local, Plane.SamplingAux, Plane.Sampling | 1392 |
+| `Disc.Theorem4` | Defs, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Theorem3, Disc.Theorem4Aux | 95 |
+| `Disc.Theorem4Aux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Disc.Geometry, Disc.Potential, Disc.Local, Plane.Averaged, Disc.Theorem3SamplingAux | 1078 |
+| `Geometry.Separated` | Defs, Calculus.Polar | 177 |
+| `Main` | Dbar.Hormander, Plane.Sampling, Plane.Interpolation, Plane.Averaged, Disc.Ohsawa, Disc.Theorem3, Disc.Theorem4 | 28 |
+| `Plane.Averaged` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.LocalApprox, Plane.Sampling, Plane.Interpolation | 333 |
+| `Plane.Interpolation` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer, Plane.InterpolationAux | 164 |
+| `Plane.InterpolationAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer | 676 |
+| `Plane.Sampling` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Geometry.Separated, Complex.LocalApprox, Potential.Radial, Potential.DensityTransfer, Plane.SamplingAux | 699 |
+| `Plane.SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Potential.DensityTransfer, Geometry.Separated | 370 |
+| `Potential.DensityTransfer` | Defs, Geometry.Separated, Potential.Radial | 223 |
+| `Potential.Radial` | Defs, Calculus.Wirtinger, Calculus.Polar | 573 |
+| `Uniform.Section4` | Defs | 17 |

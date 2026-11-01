@@ -131,9 +131,6 @@ The justification "since `Δ̃(φ(ϕ)) = (Δ̃φ)∘ϕ`" is incomplete. In `(φ�
 
 **Formalization:** we use smooth invariant kernels `K̃` close to `ξ_r` in `L¹(λ)` (blueprint M17, M19). The commutation is then a clean integration by parts.
 
-### N-14c (T, confirmed during formalization) — p. 121: "`Δ̃ψ = Δ̃φ + v − v ∗ ξ_r > δ`"
-The letter `v` (the potential) appears where the measure `ν` is meant. The correct statement is `Δ̃ψ = Δ̃φ + ν − ν∗ξ_r ≥ δ`. Off Γ it reads `Δ̃ψ = Δ̃φ − ν∗ξ_r`.
-
 ### N-14d (S, minor) — p. 120: the domain of `G_j`
 `G_j` is required on `ρ(z,z_j) ≤ 2ε₀`, but `ρ < ε₀` suffices for the gluing.
 

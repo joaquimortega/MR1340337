@@ -44,14 +44,14 @@ sources:
       simplifications found in the source are recorded in NOTEBOOK.md. The formalization was
       directed by the second author of the paper.
     author_endorsement: "participated"
-  - title: "An introduction to complex analysis in several variables (Hörmander's L² estimate for ∂̄)"
+  - title: "An introduction to complex analysis in several variables"
     authors:
       - "Lars Hörmander"
-    id: "3rd edition, North-Holland, 1990"
+    id: "3rd edition (1990), p. 96; cited as [H] in the article (which lists the publisher as Van Nostrand)"
     type: "book"
-    location: "The one-variable L²-estimate for ∂̄ (cited as [H] on p. 115 of the article)"
-    relationship: "independently-proves"
-    note: "Proved here from scratch for C² weights on open subsets of ℂ (BOC.hormander), via the Bochner–Kodaira identity and Hahn–Banach/Riesz duality."
+    location: "The one-variable L²-estimate for ∂̄, used on p. 115 and recalled as (8) on p. 126 of the article"
+    relationship: "background"
+    note: "Not assumed: proved here for C² weights on open subsets of ℂ (BOC.hormander), following the standard route (a-priori estimate (9) by integration by parts, then Hahn–Banach/Riesz duality)."
     author_endorsement: "n/a"
 
 related_formalizations: []
