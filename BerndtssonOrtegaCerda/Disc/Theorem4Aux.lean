@@ -755,4 +755,67 @@ theorem t4_abs_sub_conv_le (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ
 
 end Bound
 
+/-! ### Comparing averages against two probability weights on `𝔻` -/
+
+section Weights
+
+variable {a b g : ℂ → ℝ} {M : ℝ}
+
+theorem t4_integrableOn_mul_weight (ha : IntegrableOn a 𝔻)
+    (hg : AEStronglyMeasurable g (volume.restrict 𝔻)) (hg0 : ∀ w ∈ 𝔻, 0 ≤ g w)
+    (hgM : ∀ w ∈ 𝔻, g w ≤ M) : IntegrableOn (fun w ↦ g w * a w) 𝔻 :=
+  Integrable.bdd_mul (c := M) ha hg (ae_restrict_of_forall_mem measurableSet_ball fun w hw ↦ by
+    rw [Real.norm_of_nonneg (hg0 w hw)]; exact hgM w hw)
+
+theorem t4_integral_mul_weight_bounds (ha : IntegrableOn a 𝔻) (ha0 : ∀ w ∈ 𝔻, 0 ≤ a w)
+    (hia : ∫ w in 𝔻, a w = 1) (hg : AEStronglyMeasurable g (volume.restrict 𝔻))
+    (hg0 : ∀ w ∈ 𝔻, 0 ≤ g w) (hgM : ∀ w ∈ 𝔻, g w ≤ M) :
+    0 ≤ ∫ w in 𝔻, g w * a w ∧ ∫ w in 𝔻, g w * a w ≤ M := by
+  have hga := t4_integrableOn_mul_weight ha hg hg0 hgM
+  refine ⟨setIntegral_nonneg measurableSet_ball fun w hw ↦ mul_nonneg (hg0 w hw) (ha0 w hw), ?_⟩
+  calc ∫ w in 𝔻, g w * a w ≤ ∫ w in 𝔻, M * a w :=
+        setIntegral_mono_on hga (ha.const_mul M) measurableSet_ball fun w hw ↦
+          mul_le_mul_of_nonneg_right (hgM w hw) (ha0 w hw)
+    _ = M := by rw [integral_const_mul, hia, mul_one]
+
+/-- If `0 ≤ a ≤ L b` with `∫ a = ∫ b = 1`, then averages of `0 ≤ g ≤ M` against `a` and `b`
+differ by at most `M (L - 1)`. -/
+theorem t4_abs_integral_weights_sub_le {L : ℝ} (ha : IntegrableOn a 𝔻) (hb : IntegrableOn b 𝔻)
+    (ha0 : ∀ w ∈ 𝔻, 0 ≤ a w) (hab : ∀ w ∈ 𝔻, a w ≤ L * b w) (hia : ∫ w in 𝔻, a w = 1)
+    (hib : ∫ w in 𝔻, b w = 1) (hg : AEStronglyMeasurable g (volume.restrict 𝔻))
+    (hg0 : ∀ w ∈ 𝔻, 0 ≤ g w) (hgM : ∀ w ∈ 𝔻, g w ≤ M) :
+    |(∫ w in 𝔻, g w * a w) - ∫ w in 𝔻, g w * b w| ≤ M * (L - 1) := by
+  have hL : 1 ≤ L := by
+    calc (1 : ℝ) = ∫ w in 𝔻, a w := hia.symm
+      _ ≤ ∫ w in 𝔻, L * b w := setIntegral_mono_on ha (hb.const_mul L) measurableSet_ball hab
+      _ = L := by rw [integral_const_mul, hib, mul_one]
+  have hb0 : ∀ w ∈ 𝔻, 0 ≤ b w := fun w hw ↦
+    (mul_nonneg_iff_of_pos_left (by linarith : (0 : ℝ) < L)).1 ((ha0 w hw).trans (hab w hw))
+  have hga := t4_integrableOn_mul_weight ha hg hg0 hgM
+  have hgb := t4_integrableOn_mul_weight hb hg hg0 hgM
+  obtain ⟨hIb0, hIbM⟩ := t4_integral_mul_weight_bounds hb hb0 hib hg hg0 hgM
+  have h1 : ∫ w in 𝔻, g w * a w ≤ L * ∫ w in 𝔻, g w * b w := by
+    rw [← integral_const_mul]
+    exact setIntegral_mono_on hga (hgb.const_mul L) measurableSet_ball fun w hw ↦ by
+      calc g w * a w ≤ g w * (L * b w) := mul_le_mul_of_nonneg_left (hab w hw) (hg0 w hw)
+        _ = L * (g w * b w) := by ring
+  have h4 : L * (∫ w in 𝔻, g w * b w) - ∫ w in 𝔻, g w * a w ≤ M * (L - 1) := by
+    rw [← integral_const_mul, ← integral_sub (hgb.const_mul L) hga]
+    calc ∫ w in 𝔻, (L * (g w * b w) - g w * a w)
+        ≤ ∫ w in 𝔻, M * (L * b w - a w) :=
+          setIntegral_mono_on ((hgb.const_mul L).sub hga)
+            (((hb.const_mul L).sub ha).const_mul M) measurableSet_ball fun w hw ↦ by
+            have hd : 0 ≤ L * b w - a w := by linarith [hab w hw]
+            calc L * (g w * b w) - g w * a w = g w * (L * b w - a w) := by ring
+              _ ≤ M * (L * b w - a w) := mul_le_mul_of_nonneg_right (hgM w hw) hd
+      _ = M * (L - 1) := by
+          rw [integral_const_mul, integral_sub (hb.const_mul L) ha, integral_const_mul, hib, hia,
+            mul_one]
+  rw [abs_sub_le_iff]
+  constructor
+  · nlinarith
+  · nlinarith
+
+end Weights
+
 end BOC
