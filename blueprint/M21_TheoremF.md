@@ -86,3 +86,13 @@ The disc analogue of Step 2 fails.
 - With such ε, `∫ e^{η}(1−|z|²)^k dλ` is not `O((1−|z₀|²)^k)`; it loses `(1−|z₀|)^{ε/2−k}` (Forelli–Rudin), with `k = 2` for Hörmander and `k = 1` for Ohsawa.
 - This is the "`Δ̃φ > 4`" restriction mentioned on p. 126 of the paper for the higher-dimensional estimate of [Be3]. The paper avoids it by quoting [Be2] (Theorem G), whose one-variable proof uses a different method.
 - Theorem 6 therefore remains conditional on `TheoremG`.
+
+## Implementation notes (Lean)
+
+The formal proof (`Uniform/TheoremFAux.lean`, `Uniform/TheoremFProof.lean`) follows the plan above, with two simplifications:
+- **Twist.** It uses `η = −2 log(1 + b|z−z₀|²)` with `b = δ/8` instead of `−ε√(1+|z−z₀|²)`.
+  - `e^η = (1 + b|z−z₀|²)^{-2}`, so `∫ e^η = π ∫₀^∞ (1+bt)^{-2} dt` is finite and independent of `z₀`.
+  - `Δη = −2b/(1+bt)² ≥ −δ/4`, `|∂̄η|² = 4b²t/(1+bt)² ≤ b = δ/8`, and `e^η ≥ (1+b)^{-2}` on `B(z₀,1)`.
+- **No lemma E1.** Hörmander's solution `V` is not extended across `S` directly. Instead `V − v` solves `∂̄(V − v) = 0` on `ℂ∖S` and is `L²(|z−s|^{-2})` near each pole (both `V` and `v` are in `L²(e^{-ψ'})`, and `e^{-ψ'} ≳ |z−s|^{-2}`). So `IsWeakDbarSol.of_diff_finset` (M20) applies with right-hand side `0`.
+
+The constant is `C(δ) = √(54 + 64 K₁/π)`, with `K₁ = (1+δ/8)²(8/δ) ∫ e^η` (`tf_K1`).
