@@ -1,3 +1,6 @@
 .lake/
 *.olean
 /build
+
+# The scanned source paper is kept locally only (GDZ terms forbid redistribution).
+1995ReineAngewMath.pdf
