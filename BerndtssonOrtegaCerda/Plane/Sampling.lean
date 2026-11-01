@@ -32,6 +32,105 @@ theorem integral_normSq_exp_mul_lap_nonneg {h : ℂ → ℂ} {ψ : ℂ → ℝ} 
 def samplingWeight (φ : ℂ → ℝ) (Γ : Set ℂ) (a b t ε : ℝ) (z : ℂ) : ℝ :=
   φ z + t * ∑' w : Γ, (sFun a b (‖z - w‖ ^ 2) - sFun (ε ^ 2 / 4) (ε ^ 2) (‖z - w‖ ^ 2))
 
+theorem samplingWeight_eq (φ : ℂ → ℝ) (Γ : Set ℂ) (a b t ε : ℝ) :
+    samplingWeight φ Γ a b t ε = fun z ↦ φ z + t * ∑' w : Γ, sampQ a b ε (z - w) := rfl
+
+section samplingWeightAux
+
+variable {Γ : Set ℂ} {a b ε : ℝ}
+
+theorem sampQ_vanish (ha : 0 < a) (hab : a < b) (hε : 0 < ε) (hεa : ε ^ 2 ≤ a)
+    (z : ℂ) : ∀ w ∈ Γ, w ∉ Metric.ball z (Real.sqrt b) → sampQ a b ε (z - w) = 0 := by
+  intro w _ hw
+  apply sampQ_eq_zero_of_le_norm ha hab hε hεa
+  rw [Metric.mem_ball, not_lt, dist_eq_norm, norm_sub_rev] at hw
+  exact hw
+
+theorem IsSeparated.contDiff_tsum_sampQ (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a < b)
+    (hε : 0 < ε) (hεa : ε ^ 2 ≤ a) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun z ↦ ∑' w : Γ, sampQ a b ε (z - w)) :=
+  hΓ.contDiff_tsum_of_support_subset_ball (fun w z ↦ sampQ a b ε (z - w))
+    (fun w _ ↦ support_sampQ_sub_subset ha hab hε hεa w)
+    (fun _ _ ↦ (contDiff_sampQ ha hab hε).comp (contDiff_id.sub contDiff_const))
+
+theorem IsSeparated.lap_tsum_sampQ (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a < b)
+    (hε : 0 < ε) (hεa : ε ^ 2 ≤ a) (z₀ : ℂ) :
+    lap (fun z ↦ ∑' w : Γ, sampQ a b ε (z - w)) z₀ =
+      Real.pi * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z₀ - Real.pi * kernelSum a b Γ z₀ := by
+  set T := (hΓ.finite_inter_ball z₀ (Real.sqrt b + 1)).toFinset with hT
+  have hev : (fun z ↦ ∑' w : Γ, sampQ a b ε (z - w)) =ᶠ[𝓝 z₀]
+      fun z ↦ ∑ w ∈ T, sampQ a b ε (z - w) :=
+    hΓ.eventually_tsum_eq_sum_of_support_subset_ball (fun w z ↦ sampQ a b ε (z - w))
+      (fun w _ ↦ support_sampQ_sub_subset ha hab hε hεa w) z₀
+  have hQC : ContDiff ℝ 2 (sampQ a b ε) := (contDiff_sampQ ha hab hε).of_le (by simp)
+  rw [lap_congr hev, lap_finset_sum (F := fun w z ↦ sampQ a b ε (z - w)) T (fun w _ ↦ (hQC.comp
+    (contDiff_id.sub contDiff_const)).contDiffAt)]
+  simp_rw [lap_comp_sub (sampQ a b ε), lap_sampQ ha hab hε]
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  have hε2 : 0 < ε ^ 2 := by positivity
+  have hsb : Real.sqrt (ε ^ 2) ≤ Real.sqrt b := Real.sqrt_le_sqrt (by linarith)
+  have hk1 : kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z₀ = ∑ w ∈ T, kernel (ε ^ 2 / 4) (ε ^ 2) (z₀ - w) :=
+    hΓ.tsum_eq_sum_of_support_subset_ball (fun w z ↦ kernel (ε ^ 2 / 4) (ε ^ 2) (z - w))
+      (fun w _ ↦ (support_kernel_sub_subset (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
+        w).trans (Metric.ball_subset_ball hsb)) (Metric.mem_ball_self one_pos)
+  have hk2 : kernelSum a b Γ z₀ = ∑ w ∈ T, kernel a b (z₀ - w) :=
+    hΓ.tsum_eq_sum_of_support_subset_ball (fun w z ↦ kernel a b (z - w))
+      (fun w _ ↦ support_kernel_sub_subset ha hab w) (Metric.mem_ball_self one_pos)
+  rw [hk1, hk2]
+
+/-- Estimate (ii') for the sum: `|∑ Q_ε(z − w) − log ε²| ≤ C_own + N C_far` near `w₀ ∈ Γ`. -/
+theorem IsSeparated.abs_tsum_sampQ_sub_log_le (hΓ : IsSeparated Γ) {εs : ℝ}
+    (hsep : ∀ x ∈ Γ, ∀ y ∈ Γ, x ≠ y → εs ≤ dist x y) (ha : 0 < a) (hab : a < b) {N : ℕ}
+    (hN : ∀ z, (Γ ∩ Metric.ball z (Real.sqrt b)).ncard ≤ N) {Cown Cfar : ℝ}
+    (hown : ∀ ε : ℝ, 0 < ε → ε ^ 2 ≤ a → ∀ z : ℂ, ‖z‖ < ε →
+      |sampQ a b ε z - Real.log (ε ^ 2)| ≤ Cown)
+    (hCfar : 0 ≤ Cfar)
+    (hfar : ∀ ε : ℝ, 0 < ε → ∀ z : ℂ, εs / 2 ≤ ‖z‖ → ε ≤ ‖z‖ → |sampQ a b ε z| ≤ Cfar)
+    (hε : 0 < ε) (hεa : ε ^ 2 ≤ a) (hεs : ε ≤ εs / 2) {w₀ : ℂ} (hw₀ : w₀ ∈ Γ) {z : ℂ}
+    (hz : z ∈ Metric.ball w₀ ε) :
+    |∑' w : Γ, sampQ a b ε (z - w) - Real.log (ε ^ 2)| ≤ Cown + N * Cfar := by
+  have hfin := hΓ.finite_inter_ball z (Real.sqrt b)
+  rw [hΓ.tsum_eq_sum_of_vanish (sampQ_vanish (Γ := Γ) ha hab hε hεa z)]
+  set T := hfin.toFinset with hT
+  have hzw₀ : dist z w₀ < ε := Metric.mem_ball.1 hz
+  have hεsa : ε ≤ Real.sqrt a := Real.le_sqrt_of_sq_le hεa
+  have hsab : Real.sqrt a < Real.sqrt b := Real.sqrt_lt_sqrt ha.le hab
+  have hw₀T : w₀ ∈ T := by
+    rw [hT, Set.Finite.mem_toFinset]
+    refine ⟨hw₀, ?_⟩
+    rw [Metric.mem_ball, dist_comm]
+    linarith
+  rw [← Finset.add_sum_erase T _ hw₀T]
+  have h1 : |sampQ a b ε (z - w₀) - Real.log (ε ^ 2)| ≤ Cown := by
+    apply hown ε hε hεa
+    rw [← dist_eq_norm]; exact hzw₀
+  have h2 : |∑ w ∈ T.erase w₀, sampQ a b ε (z - w)| ≤ N * Cfar := by
+    calc |∑ w ∈ T.erase w₀, sampQ a b ε (z - w)|
+        ≤ ∑ w ∈ T.erase w₀, |sampQ a b ε (z - w)| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ w ∈ T.erase w₀, Cfar := Finset.sum_le_sum fun w hw ↦ by
+          rw [Finset.mem_erase, hT, Set.Finite.mem_toFinset] at hw
+          have hd := hsep w hw.2.1 w₀ hw₀ hw.1
+          have htri := dist_triangle w z w₀
+          have hzw : εs / 2 ≤ ‖z - w‖ := by
+            rw [← dist_eq_norm, dist_comm]; linarith
+          exact hfar ε hε _ hzw (hεs.trans hzw)
+      _ = (T.erase w₀).card * Cfar := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ N * Cfar := by
+          gcongr ?_ * _
+          calc ((T.erase w₀).card : ℝ) ≤ T.card := by
+                exact_mod_cast Finset.card_erase_le
+            _ = (Γ ∩ Metric.ball z (Real.sqrt b)).ncard := by
+                rw [Set.ncard_eq_toFinset_card _ hfin]
+            _ ≤ N := by exact_mod_cast hN z
+  calc |sampQ a b ε (z - w₀) + ∑ w ∈ T.erase w₀, sampQ a b ε (z - w) - Real.log (ε ^ 2)|
+      = |(sampQ a b ε (z - w₀) - Real.log (ε ^ 2)) + ∑ w ∈ T.erase w₀, sampQ a b ε (z - w)| := by
+        ring_nf
+    _ ≤ |sampQ a b ε (z - w₀) - Real.log (ε ^ 2)| + |∑ w ∈ T.erase w₀, sampQ a b ε (z - w)| :=
+        abs_add_le _ _
+    _ ≤ Cown + N * Cfar := add_le_add h1 h2
+
+end samplingWeightAux
+
 theorem samplingWeight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) (hΓ : IsSeparated Γ)
     {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     ∃ ε₁ > 0, ∃ C₁ : ℝ, ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ ε ∈ Set.Ioc (0 : ℝ) ε₁,
@@ -43,7 +142,47 @@ theorem samplingWeight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight 
       (∀ z, lap (samplingWeight φ Γ a b t ε) z =
         lap φ z + Real.pi * t * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z
           - Real.pi * t * kernelSum a b Γ z) := by
-  sorry
+  obtain ⟨εs, hεs0, hsep⟩ := id hΓ
+  obtain ⟨N, hN⟩ := hΓ.exists_ncard_le (Real.sqrt b)
+  obtain ⟨Cown, hCown0, hown⟩ := exists_abs_sampQ_sub_log_le ha hab
+  obtain ⟨Cfar, hCfar0, hfar⟩ := exists_abs_sampQ_far_le ha hab (half_pos hεs0)
+  refine ⟨min (Real.sqrt a) (εs / 2), lt_min (Real.sqrt_pos.2 ha) (half_pos hεs0),
+    Cown + N * Cfar, fun t ht ε hε ↦ ?_⟩
+  obtain ⟨ht0, ht1⟩ := ht
+  obtain ⟨hε0, hε1⟩ := hε
+  have hεa : ε ^ 2 ≤ a := (Real.le_sqrt hε0.le ha.le).1 (hε1.trans (min_le_left _ _))
+  have hεs : ε ≤ εs / 2 := hε1.trans (min_le_right _ _)
+  set S : ℂ → ℝ := fun z ↦ ∑' w : Γ, sampQ a b ε (z - w) with hS
+  have hψ : samplingWeight φ Γ a b t ε = fun z ↦ φ z + t * S z := rfl
+  have hSC : ContDiff ℝ 2 S := (hΓ.contDiff_tsum_sampQ ha hab hε0 hεa).of_le (by simp)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hψ]; exact hφ.contDiff.add (contDiff_const.mul hSC)
+  · intro z
+    rw [hψ]
+    have : S z ≤ 0 := tsum_nonpos fun w ↦ sampQ_nonpos hab hε0 hεa _
+    have : t * S z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht0.le this
+    linarith
+  · obtain ⟨CQ, hCQ0, hCQ⟩ := exists_abs_sampQ_le ha hab hε0 hεa
+    refine ⟨N * CQ, fun z ↦ ?_⟩
+    have hb := hΓ.abs_tsum_le_of_vanish (hN z) hCQ0 (g := fun w ↦ sampQ a b ε (z - w))
+      (sampQ_vanish (Γ := Γ) ha hab hε0 hεa z) (fun w _ ↦ hCQ _)
+    have h1 : -(N * CQ) ≤ S z := (abs_le.1 hb).1
+    have hNC : 0 ≤ (N : ℝ) * CQ := by positivity
+    rw [hψ]
+    nlinarith
+  · intro w hw z hz
+    have hb := hΓ.abs_tsum_sampQ_sub_log_le hsep ha hab hN hown hCfar0 hfar hε0 hεa hεs hw hz
+    rw [hψ]
+    rw [show φ z + t * S z - φ z - t * Real.log (ε ^ 2) = t * (S z - Real.log (ε ^ 2)) by ring,
+      abs_mul, abs_of_pos ht0]
+    have h0 : 0 ≤ |S z - Real.log (ε ^ 2)| := abs_nonneg _
+    calc t * |S z - Real.log (ε ^ 2)| ≤ 1 * |S z - Real.log (ε ^ 2)| := by gcongr
+      _ ≤ Cown + N * Cfar := by rw [one_mul]; exact hb
+  · intro z
+    rw [hψ, lap_add (φ := φ) (ψ := fun z ↦ t * S z) hφ.contDiff.contDiffAt
+      (contDiff_const.mul hSC).contDiffAt, lap_const_mul t hSC.contDiffAt,
+      hΓ.lap_tsum_sampQ ha hab hε0 hεa]
+    ring
 
 theorem volume_ball_eq_ofReal (a : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.ball a r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
