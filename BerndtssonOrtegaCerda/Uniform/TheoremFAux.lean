@@ -296,4 +296,73 @@ theorem tf_lintegral_exp_eta (hb : 0 < b) (z₀ : ℂ) :
 
 end Twist
 
+/-! ### Product rule for weak solutions, and minimality -/
+
+section Weak
+
+/-- **Product rule** for a weak solution on `ℂ` and a smooth function `E`:
+`∂̄(u E) = f E + u ∂̄E`. -/
+theorem tf_isWeakDbarSol_mul {u f E : ℂ → ℂ} (hu : IsWeakDbarSol univ u f)
+    (hE : ContDiff ℝ (⊤ : ℕ∞) E) :
+    IsWeakDbarSol univ (fun z ↦ u z * E z) (fun z ↦ f z * E z + u z * dbar E z) := by
+  have hEc : Continuous E := hE.continuous
+  have hdE : Continuous (dbar E) := (contDiff_dbar (contDiff_two_of_contDiff_top hE)).continuous
+  refine ⟨hu.1.mul_continuousOn hEc.continuousOn isOpen_univ.isLocallyClosed, ?_,
+    fun α hα hc _ ↦ ?_⟩
+  · exact (hu.2.1.mul_continuousOn hEc.continuousOn isOpen_univ.isLocallyClosed).add
+      (hu.1.mul_continuousOn hdE.continuousOn isOpen_univ.isLocallyClosed)
+  set β : ℂ → ℂ := fun z ↦ E z * α z with hβdef
+  have hβ : ContDiff ℝ (⊤ : ℕ∞) β := hE.mul hα
+  have hβc : HasCompactSupport β := hc.mul_left
+  have key := hu.2.2 β hβ hβc (subset_univ _)
+  have hdβ : ∀ z, dbar β z = dbar E z * α z + E z * dbar α z := fun z ↦
+    dbar_mul (hE.differentiable (by simp) z) (hα.differentiable (by simp) z)
+  have hα1 := contDiff_one_of_top hα
+  have i1 : Integrable (fun z ↦ u z * dbar β z) :=
+    integrable_mul_dbar_of_locallyIntegrableOn hu.1 (contDiff_one_of_top hβ) hβc (subset_univ _)
+  have i2 : Integrable (fun z ↦ u z * (dbar E z * α z)) :=
+    integrable_mul_of_locallyIntegrableOn hu.1 (hdE.mul hα1.continuous) hc.mul_left
+      (subset_univ _)
+  have i3 : Integrable (fun z ↦ f z * β z) :=
+    integrable_mul_of_locallyIntegrableOn hu.2.1 hβ.continuous hβc (subset_univ _)
+  calc ∫ z, u z * E z * dbar α z = ∫ z, (u z * dbar β z - u z * (dbar E z * α z)) := by
+        congr 1; ext z; rw [hdβ]; ring
+    _ = (∫ z, u z * dbar β z) - ∫ z, u z * (dbar E z * α z) := integral_sub i1 i2
+    _ = -((∫ z, f z * β z) + ∫ z, u z * (dbar E z * α z)) := by rw [key]; ring
+    _ = -∫ z, (f z * E z + u z * dbar E z) * α z := by
+        rw [← integral_add i3 i2]; congr 2; ext z; simp only [hβdef]; ring
+
+/-- **Minimality** (Pythagoras in `L²(e^{-φ})`): if `v ⊥ H`, then `‖v‖ ≤ ‖v + H‖`. -/
+theorem tf_lintegral_le_of_orth {φ : ℂ → ℝ} (hφ : Measurable φ) {v H : ℂ → ℂ}
+    (hv : AEStronglyMeasurable v volume) (hH : AEStronglyMeasurable H volume)
+    (hvfin : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-φ z)) < ∞)
+    (hHfin : ∫⁻ z, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-φ z)) < ∞)
+    (horth : ∫ z, v z * conj (H z) * ((Real.exp (-φ z) : ℝ) : ℂ) = 0) :
+    ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-φ z)) ≤
+      ∫⁻ z, ENNReal.ofReal (‖v z + H z‖ ^ 2 * Real.exp (-φ z)) := by
+  have hvL : MemLp v 2 (c4_wmeas univ φ) := c4_memLp (Ω := univ) hφ
+    (by rwa [Measure.restrict_univ]) (by rwa [Measure.restrict_univ])
+  have hHL : MemLp H 2 (c4_wmeas univ φ) := c4_memLp (Ω := univ) hφ
+    (by rwa [Measure.restrict_univ]) (by rwa [Measure.restrict_univ])
+  set Lv := hvL.toLp v
+  set LH := hHL.toLp H
+  have hinner : inner ℂ LH Lv = 0 := by
+    rw [c4_inner_eq hφ LH Lv (MemLp.coeFn_toLp hHL) (MemLp.coeFn_toLp hvL),
+      Measure.restrict_univ]
+    exact horth
+  have hsum : (Lv + LH : Lp ℂ 2 (c4_wmeas univ φ)) =ᵐ[c4_wmeas univ φ] fun z ↦ v z + H z := by
+    filter_upwards [Lp.coeFn_add Lv LH, MemLp.coeFn_toLp hvL, MemLp.coeFn_toLp hHL]
+      with z h1 h2 h3
+    rw [h1, Pi.add_apply, h2, h3]
+  have e1 := c4_ofReal_norm_sq hφ Lv (MemLp.coeFn_toLp hvL)
+  have e2 := c4_ofReal_norm_sq hφ (Lv + LH) hsum
+  rw [Measure.restrict_univ] at e1 e2
+  rw [← e1, ← e2]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hp := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) Lv LH
+    (by rw [inner_eq_zero_symm]; exact hinner)
+  nlinarith [mul_self_nonneg ‖LH‖]
+
+end Weak
+
 end BOC
