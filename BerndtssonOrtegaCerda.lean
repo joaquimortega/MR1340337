@@ -30,6 +30,7 @@ import BerndtssonOrtegaCerda.Uniform.Defs4
 import BerndtssonOrtegaCerda.Uniform.Canonical
 import BerndtssonOrtegaCerda.Uniform.Theorem5Aux
 import BerndtssonOrtegaCerda.Uniform.Theorem5
+import BerndtssonOrtegaCerda.Uniform.Theorem6Aux
 import BerndtssonOrtegaCerda.Uniform.Theorem6
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Main
