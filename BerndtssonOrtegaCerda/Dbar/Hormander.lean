@@ -147,18 +147,15 @@ theorem apriori_identity' {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (h
     integral_add hi₁.ofReal hi₂.ofReal, integral_sub hd₁ hd₂, integral_dbar_eq_zero hA₁ hc₁,
     integral_dz_eq_zero hA₂ hc₂, sub_zero, add_zero]
 
+/-- The Bochner–Kodaira identity (BK) of `blueprint/M09_Hormander.md`.  (The scaffold version of
+this statement omitted the parentheses around the first summand, so that it parsed as
+`∫ z, (a z + ∫ z', b z')`; caught by the implementer and corrected here.) -/
 theorem apriori_identity {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
     {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :
     ∫ z, ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) =
-      ∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) +
-        ∫ z, ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z) := by
-  -- FALSE?: as written, `∫ z, a z + ∫ z, b z` parses as `∫ z, (a z + ∫ z', b z')` (the body of
-  -- `∫ z, _` is parsed at precedence 60, so it swallows the `+`).  The right-hand side is then
-  -- the integral over `ℂ` of `T₁ + c` with the constant `c = ∫ |∂γ + γ∂ψ|² e^ψ`, which is `0`
-  -- whenever `c ≠ 0` (not integrable on a space of infinite measure).  Counterexample:
-  -- `Ω = ℂ`, `ψ = 0`, `γ ≠ 0` any test function: LHS `= ∫ |∂̄γ|² > 0`, RHS `= ∫ z, c = 0`.
-  -- Fix: parenthesise the first summand; the corrected statement is `apriori_identity'` above.
-  sorry
+      (∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) +
+        ∫ z, ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z) :=
+  apriori_identity' hΩ hψ hγ hc hs
 
 theorem apriori_estimate {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
     {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :

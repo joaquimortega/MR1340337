@@ -57,7 +57,7 @@ The paper's version has `Δψ` in place of `Λ`, with `ψ` possibly singular. Fo
 theorem apriori_identity {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
     {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :
     ∫ z, ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) =
-      ∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) +
+      (∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) +
         ∫ z, ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z)
 
 theorem apriori_estimate {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
