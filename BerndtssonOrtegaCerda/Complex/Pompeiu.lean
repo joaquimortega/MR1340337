@@ -9,7 +9,7 @@ See `blueprint/M05_Pompeiu.md`.
 -/
 
 open MeasureTheory Metric Set Complex
-open scoped ENNReal NNReal ComplexConjugate Topology
+open scoped ENNReal NNReal ComplexConjugate Topology Convolution
 
 noncomputable section
 
@@ -210,6 +210,144 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
   push_cast
   ring
 
+
+/-! ### Basic properties of `∂̄` on test functions -/
+
+lemma continuous_dbar {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) : Continuous (dbar α) := by
+  have hD := hα.continuous_fderiv one_ne_zero
+  unfold dbar
+  exact continuous_const.mul ((hD.clm_apply continuous_const).add
+    (continuous_const.mul (hD.clm_apply continuous_const)))
+
+lemma support_dbar_subset (α : ℂ → ℂ) : Function.support (dbar α) ⊆ tsupport α := by
+  intro z hz
+  by_contra h
+  apply hz
+  have : fderiv ℝ α z = 0 := Function.notMem_support.mp (fun h' => h (support_fderiv_subset ℝ h'))
+  simp [dbar, this]
+
+lemma tsupport_dbar_subset (α : ℂ → ℂ) : tsupport (dbar α) ⊆ tsupport α :=
+  closure_minimal (support_dbar_subset α) (isClosed_tsupport α)
+
+lemma hasCompactSupport_dbar {α : ℂ → ℂ} (hc : HasCompactSupport α) : HasCompactSupport (dbar α) :=
+  hc.mono' (support_dbar_subset α)
+
+/-! ### The Cauchy transform as a convolution -/
+
+/-- The Cauchy kernel `z ↦ z⁻¹` is locally integrable. -/
+lemma locallyIntegrable_inv_complex : LocallyIntegrable (fun z : ℂ ↦ z⁻¹) := by
+  simpa using locallyIntegrable_inv_sub 0
+
+lemma cauchyTransform_eq_convolution (f : ℂ → ℂ) :
+    cauchyTransform f = fun w ↦ (1 / Real.pi : ℂ) *
+      ((fun z : ℂ ↦ z⁻¹) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] f) w := by
+  ext w
+  rw [cauchyTransform, convolution_def]
+  congr 1
+  rw [← integral_sub_left_eq_self (fun z ↦ f z / (w - z)) volume w]
+  congr 1
+  ext t
+  simp [div_eq_mul_inv, mul_comm]
+
+/-- For `f` continuous with compact support, `z ↦ f z / (w - z)` is integrable. -/
+lemma integrable_div_sub {f : ℂ → ℂ} (hf : Continuous f) (hc : HasCompactSupport f) (w : ℂ) :
+    Integrable (fun z ↦ f z / (w - z)) := by
+  have h := hc.convolutionExists_right (ContinuousLinearMap.mul ℝ ℂ)
+    locallyIntegrable_inv_complex hf w
+  have h2 := (ConvolutionExistsAt.integrable h).comp_sub_left w
+  refine h2.congr (Filter.Eventually.of_forall fun z ↦ ?_)
+  simp [div_eq_mul_inv, mul_comm]
+
+/-! ### A Fubini identity for the Cauchy kernel -/
+
+/-- `∫_K |w - z|⁻¹ dm(w) ≤ 2π + |K|`, uniformly in `z`. -/
+lemma lintegral_inv_norm_sub_le_of_set (K : Set ℂ) (z : ℂ) :
+    ∫⁻ w in K, ENNReal.ofReal ‖w - z‖⁻¹ ≤ ENNReal.ofReal (2 * Real.pi) + volume K := by
+  rw [← lintegral_inter_add_sdiff _ K (measurableSet_ball (x := z) (ε := 1))]
+  gcongr
+  · calc ∫⁻ w in K ∩ ball z 1, ENNReal.ofReal ‖w - z‖⁻¹
+        ≤ ∫⁻ w in ball z 1, ENNReal.ofReal ‖w - z‖⁻¹ := lintegral_mono_set inter_subset_right
+      _ = ENNReal.ofReal (2 * Real.pi) := by
+        rw [lintegral_inv_norm_sub_ball z zero_le_one, mul_one]
+  · calc ∫⁻ w in K \ ball z 1, ENNReal.ofReal ‖w - z‖⁻¹
+        ≤ ∫⁻ w in K \ ball z 1, 1 := by
+          refine setLIntegral_mono measurable_const (fun w hw ↦ ?_)
+          have : 1 ≤ ‖w - z‖ := by
+            have := hw.2; rw [mem_ball, dist_eq_norm, not_lt] at this; exact this
+          rw [ENNReal.ofReal_le_one]
+          exact inv_le_one_of_one_le₀ this
+      _ = volume (K \ ball z 1) := by rw [setLIntegral_const, one_mul]
+      _ ≤ volume K := measure_mono sdiff_subset
+
+/-- The function `(z, w) ↦ f(z) g(w) / (w - z)` is integrable on `ℂ × ℂ` when `f` is integrable and
+`g` is continuous with compact support. -/
+lemma integrable_cauchyKernel_prod {f g : ℂ → ℂ} (hf : Integrable f) (hg : Continuous g)
+    (hgc : HasCompactSupport g) :
+    Integrable (fun p : ℂ × ℂ ↦ f p.1 * g p.2 / (p.2 - p.1)) (volume.prod volume) := by
+  obtain ⟨M, hM⟩ := hg.bounded_above_of_compact_support hgc
+  set K := tsupport g
+  have hK : volume K < ∞ := hgc.isCompact.measure_lt_top
+  refine ⟨?_, ?_⟩
+  · simp_rw [div_eq_mul_inv]
+    refine (hf.aestronglyMeasurable.comp_fst.mul (hg.comp continuous_snd).aestronglyMeasurable).mul
+      ?_
+    exact (measurable_snd.sub measurable_fst).inv.aestronglyMeasurable
+  · have hinner : ∀ z, ∫⁻ w, ‖f z * g w / (w - z)‖ₑ ≤
+        ‖f z‖ₑ * (ENNReal.ofReal M * (ENNReal.ofReal (2 * Real.pi) + volume K)) := by
+      intro z
+      calc ∫⁻ w, ‖f z * g w / (w - z)‖ₑ
+          ≤ ∫⁻ w, ‖f z‖ₑ * K.indicator (fun w ↦ ENNReal.ofReal M * ENNReal.ofReal ‖w - z‖⁻¹) w := by
+            refine lintegral_mono fun w ↦ ?_
+            rw [div_eq_mul_inv, enorm_mul, enorm_mul, mul_assoc]
+            gcongr
+            by_cases hw : w ∈ K
+            · rw [indicator_of_mem hw, ← ofReal_norm, ← ofReal_norm,
+                ← ENNReal.ofReal_mul (norm_nonneg _), norm_inv,
+                ← ENNReal.ofReal_mul (le_trans (norm_nonneg _) (hM w))]
+              exact ENNReal.ofReal_le_ofReal
+                (mul_le_mul_of_nonneg_right (hM w) (inv_nonneg.2 (norm_nonneg _)))
+            · rw [indicator_of_notMem hw, image_eq_zero_of_notMem_tsupport hw, enorm_zero,
+                zero_mul]
+        _ = ‖f z‖ₑ * (ENNReal.ofReal M * ∫⁻ w in K, ENNReal.ofReal ‖w - z‖⁻¹) := by
+            rw [lintegral_const_mul' _ _ enorm_ne_top, lintegral_indicator (isClosed_tsupport g).measurableSet,
+              lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        _ ≤ _ := by gcongr; exact lintegral_inv_norm_sub_le_of_set K z
+    calc ∫⁻ p, ‖f p.1 * g p.2 / (p.2 - p.1)‖ₑ ∂(volume.prod volume)
+        ≤ ∫⁻ z, ∫⁻ w, ‖f z * g w / (w - z)‖ₑ := lintegral_prod_le _
+      _ ≤ ∫⁻ z, ‖f z‖ₑ * (ENNReal.ofReal M * (ENNReal.ofReal (2 * Real.pi) + volume K)) :=
+          lintegral_mono hinner
+      _ = (∫⁻ z, ‖f z‖ₑ) * (ENNReal.ofReal M * (ENNReal.ofReal (2 * Real.pi) + volume K)) :=
+          lintegral_mul_const' _ _ (by
+            exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+              (ENNReal.add_ne_top.mpr ⟨ENNReal.ofReal_ne_top, hK.ne⟩))
+      _ < ∞ := ENNReal.mul_lt_top hf.2 (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+          (ENNReal.add_lt_top.mpr ⟨ENNReal.ofReal_lt_top, hK⟩))
+
+/-- Antisymmetry of the Cauchy transform: `∫ g C[f] = -∫ f C[g]`. -/
+lemma integral_mul_cauchyTransform_comm {f g : ℂ → ℂ} (hf : Integrable f) (hg : Continuous g)
+    (hgc : HasCompactSupport g) :
+    ∫ w, g w * cauchyTransform f w = -∫ z, f z * cauchyTransform g z := by
+  have hint := integrable_cauchyKernel_prod hf hg hgc
+  simp only [cauchyTransform]
+  have eL : ∀ w, g w * ((1 / Real.pi : ℂ) * ∫ z, f z / (w - z)) =
+      (1 / Real.pi : ℂ) * ∫ z, f z * g w / (w - z) := by
+    intro w
+    rw [mul_left_comm, ← integral_const_mul (g w)]
+    congr 2
+    ext z
+    ring
+  have eR : ∀ z, f z * ((1 / Real.pi : ℂ) * ∫ w, g w / (z - w)) =
+      -((1 / Real.pi : ℂ) * ∫ w, f z * g w / (w - z)) := by
+    intro z
+    rw [mul_left_comm, ← integral_const_mul (f z), ← mul_neg, ← integral_neg]
+    congr 2
+    ext w
+    rw [← neg_sub z w, div_neg]
+    ring
+  simp_rw [eL, eR, integral_neg, integral_const_mul, neg_neg]
+  congr 1
+  exact (integral_integral_swap (f := fun z w ↦ f z * g w / (w - z)) hint).symm
+
 theorem pompeiu {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : HasCompactSupport α) (w : ℂ) :
     cauchyTransform (dbar α) w = α w := by
   rw [cauchyTransform, integral_dbar_div_eq hα hc w]
@@ -218,31 +356,148 @@ theorem pompeiu {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : HasCompactSup
 
 theorem continuous_cauchyTransform {f : ℂ → ℂ} (hf : Continuous f) (hc : HasCompactSupport f) :
     Continuous (cauchyTransform f) := by
-  sorry
+  rw [cauchyTransform_eq_convolution]
+  exact continuous_const.mul (hc.continuous_convolution_right _ locallyIntegrable_inv_complex hf)
 
 theorem norm_cauchyTransform_le {f : ℂ → ℂ} {M R : ℝ} {c w : ℂ} (hf : Continuous f)
     (hM : ∀ z, ‖f z‖ ≤ M) (hsupp : tsupport f ⊆ Metric.closedBall c R)
     (hw : w ∈ Metric.closedBall c R) :
     ‖cauchyTransform f w‖ ≤ 4 * M * R := by
-  sorry
+  have hM0 : 0 ≤ M := le_trans (norm_nonneg _) (hM 0)
+  have hR0 : 0 ≤ R := le_trans dist_nonneg (mem_closedBall.mp hw)
+  have hlint : ∫⁻ z, ENNReal.ofReal ‖f z / (w - z)‖ ≤ ENNReal.ofReal (M * (4 * Real.pi * R)) := by
+    calc ∫⁻ z, ENNReal.ofReal ‖f z / (w - z)‖
+        ≤ ∫⁻ z, (closedBall c R).indicator
+            (fun z ↦ ENNReal.ofReal M * ENNReal.ofReal ‖z - w‖⁻¹) z := by
+          refine lintegral_mono fun z ↦ ?_
+          by_cases hz : z ∈ closedBall c R
+          · rw [indicator_of_mem hz, ← ENNReal.ofReal_mul hM0, norm_div, div_eq_mul_inv,
+              norm_sub_rev w z]
+            exact ENNReal.ofReal_le_ofReal
+              (mul_le_mul_of_nonneg_right (hM z) (inv_nonneg.2 (norm_nonneg _)))
+          · have : f z = 0 := image_eq_zero_of_notMem_tsupport (fun h ↦ hz (hsupp h))
+            simp [this]
+      _ = ENNReal.ofReal M * ∫⁻ z in closedBall c R, ENNReal.ofReal ‖z - w‖⁻¹ := by
+          rw [lintegral_indicator measurableSet_closedBall,
+            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      _ ≤ ENNReal.ofReal M * ENNReal.ofReal (4 * Real.pi * R) := by
+          gcongr; exact lintegral_inv_norm_sub_le hw
+      _ = ENNReal.ofReal (M * (4 * Real.pi * R)) := (ENNReal.ofReal_mul hM0).symm
+  have h1 : ‖∫ z, f z / (w - z)‖ ≤ M * (4 * Real.pi * R) :=
+    (norm_integral_le_lintegral_norm _).trans
+      (ENNReal.toReal_le_of_le_ofReal (by positivity) hlint)
+  rw [cauchyTransform, norm_mul]
+  have hpi : ‖(1 / Real.pi : ℂ)‖ = 1 / Real.pi := by
+    rw [norm_div, norm_one, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
+  rw [hpi]
+  calc 1 / Real.pi * ‖∫ z, f z / (w - z)‖ ≤ 1 / Real.pi * (M * (4 * Real.pi * R)) := by
+        gcongr
+    _ = 4 * M * R := by field_simp
 
 theorem isWeakDbarSol_cauchyTransform {f : ℂ → ℂ} (hf : Continuous f)
     (hc : HasCompactSupport f) :
     IsWeakDbarSol Set.univ (cauchyTransform f) f := by
-  sorry
+  refine ⟨(continuous_cauchyTransform hf hc).locallyIntegrable.locallyIntegrableOn _,
+    hf.locallyIntegrable.locallyIntegrableOn _, fun α hα hαc _ ↦ ?_⟩
+  have hα1 : ContDiff ℝ 1 α := hα.of_le (by exact_mod_cast le_top)
+  have := integral_mul_cauchyTransform_comm (hf.integrable_of_hasCompactSupport hc)
+    (continuous_dbar hα1) (hasCompactSupport_dbar hαc)
+  simp_rw [mul_comm (cauchyTransform f _), this, pompeiu hα1 hαc]
 
 theorem contDiff_cauchyTransform {β : ℂ → ℂ} (hβ : ContDiff ℝ (⊤ : ℕ∞) β)
     (hc : HasCompactSupport β) :
     ContDiff ℝ (⊤ : ℕ∞) (cauchyTransform β) := by
-  sorry
+  rw [cauchyTransform_eq_convolution]
+  exact contDiff_const.mul (hc.contDiff_convolution_right _ locallyIntegrable_inv_complex hβ)
+
+/-- Directional derivatives of the Cauchy transform of a `C¹` function with compact support. -/
+lemma fderiv_cauchyTransform_apply {β : ℂ → ℂ} (hβ : ContDiff ℝ 1 β) (hc : HasCompactSupport β)
+    (w v : ℂ) :
+    fderiv ℝ (cauchyTransform β) w v = cauchyTransform (fun z ↦ fderiv ℝ β z v) w := by
+  have hd := hc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℂ)
+    locallyIntegrable_inv_complex hβ w
+  have hd2 := hd.const_mul (1 / Real.pi : ℂ)
+  rw [← cauchyTransform_eq_convolution] at hd2
+  rw [hd2.fderiv, FunLike.coe_smul, Pi.smul_apply,
+    convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ) locallyIntegrable_inv_complex (hc.fderiv ℝ)
+      (hβ.continuous_fderiv one_ne_zero) w v, cauchyTransform_eq_convolution]
+  rfl
 
 theorem dbar_cauchyTransform {β : ℂ → ℂ} (hβ : ContDiff ℝ (⊤ : ℕ∞) β) (hc : HasCompactSupport β)
     (w : ℂ) : dbar (cauchyTransform β) w = β w := by
-  sorry
+  have hβ1 : ContDiff ℝ 1 β := hβ.of_le (by exact_mod_cast le_top)
+  have hD := hβ1.continuous_fderiv one_ne_zero
+  have hDc := hc.fderiv ℝ
+  have hcs : ∀ v : ℂ, HasCompactSupport (fun z ↦ fderiv ℝ β z v) := fun v ↦
+    hDc.mono' (fun z hz ↦ subset_tsupport _ (fun h ↦ hz (by simp [h])))
+  have i1 := integrable_div_sub (hD.clm_apply continuous_const) (hcs 1) w
+  have iI := integrable_div_sub (hD.clm_apply continuous_const) (hcs I) w
+  rw [← pompeiu hβ1 hc w]
+  simp only [dbar, fderiv_cauchyTransform_apply hβ1 hc, cauchyTransform]
+  have e : ∀ z, 1 / 2 * (fderiv ℝ β z 1 + I * fderiv ℝ β z I) / (w - z) =
+      (1 / 2 : ℂ) * (fderiv ℝ β z 1 / (w - z)) + (1 / 2 * I) * (fderiv ℝ β z I / (w - z)) :=
+    fun z ↦ by ring
+  simp_rw [e]
+  rw [integral_add (i1.const_mul _) (iI.const_mul _), integral_const_mul, integral_const_mul]
+  ring
 
 theorem differentiableOn_cauchyTransform {f : ℂ → ℂ} (hf : Integrable f)
     (hc : HasCompactSupport f) {U : Set ℂ} (hU : IsOpen U) (hdisj : Disjoint (tsupport f) U) :
     DifferentiableOn ℂ (cauchyTransform f) U := by
-  sorry
+  intro w hw
+  apply DifferentiableAt.differentiableWithinAt
+  have hwS : w ∉ tsupport f := fun h ↦ Set.disjoint_left.mp hdisj h hw
+  obtain ⟨ε, hε, hεS⟩ : ∃ ε > 0, ball w ε ⊆ (tsupport f)ᶜ :=
+    Metric.isOpen_iff.mp (isClosed_tsupport f).isOpen_compl w hwS
+  have hfar : ∀ z, f z ≠ 0 → ∀ x ∈ ball w (ε / 2), ε / 2 ≤ ‖x - z‖ := by
+    intro z hz x hx
+    have hzS : z ∈ tsupport f := subset_tsupport f hz
+    have h1 : ε ≤ ‖w - z‖ := by
+      by_contra h
+      exact hεS (by rw [mem_ball, dist_eq_norm, norm_sub_rev]; linarith) hzS
+    have h2 : ‖x - w‖ < ε / 2 := by rw [← dist_eq_norm]; exact hx
+    have : ‖w - z‖ ≤ ‖w - x‖ + ‖x - z‖ := norm_sub_le_norm_sub_add_norm_sub w x z
+    rw [norm_sub_rev w x] at this
+    linarith
+  have hε2 : 0 < ε / 2 := half_pos hε
+  set F : ℂ → ℂ → ℂ := fun x z ↦ f z * (x - z)⁻¹
+  set F' : ℂ → ℂ → ℂ := fun x z ↦ -(f z * ((x - z) ^ 2)⁻¹)
+  have hmeas : ∀ x, AEStronglyMeasurable (F x) volume := fun x ↦
+    hf.aestronglyMeasurable.mul (measurable_const.sub measurable_id).inv.aestronglyMeasurable
+  have hbound : ∀ z, ∀ x ∈ ball w (ε / 2), ‖F' x z‖ ≤ ‖f z‖ * ((ε / 2) ^ 2)⁻¹ := by
+    intro z x hx
+    by_cases hz : f z = 0
+    · simp [F', hz]
+    · have := hfar z hz x hx
+      simp only [F', norm_neg, norm_mul, norm_inv, norm_pow]
+      gcongr
+  have hFint : Integrable (F w) := by
+    refine (hf.norm.mul_const (ε / 2)⁻¹).mono' (hmeas w) (Filter.Eventually.of_forall fun z ↦ ?_)
+    by_cases hz : f z = 0
+    · simp [F, hz]
+    · have := hfar z hz w (mem_ball_self hε2)
+      simp only [F, norm_mul, norm_inv]
+      gcongr
+  have hderiv : ∀ z, ∀ x ∈ ball w (ε / 2), HasDerivAt (fun x ↦ F x z) (F' x z) x := by
+    intro z x hx
+    by_cases hz : f z = 0
+    · simp only [F, F', hz, zero_mul, neg_zero]
+      exact hasDerivAt_const x 0
+    · have hxz : x - z ≠ 0 := by
+        intro h; have := hfar z hz x hx; rw [h, norm_zero] at this; linarith
+      have := (((hasDerivAt_id x).sub_const z).inv hxz).const_mul (f z)
+      convert this using 1
+      · ext y; simp only [F, Pi.inv_apply, id]
+      · simp only [F', id]; ring
+  have hF'meas : AEStronglyMeasurable (F' w) volume :=
+    (hf.aestronglyMeasurable.mul
+      ((measurable_const.sub measurable_id).pow_const 2).inv.aestronglyMeasurable).neg
+  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (ball_mem_nhds w hε2)
+    (Filter.Eventually.of_forall hmeas) hFint hF'meas
+    (Filter.Eventually.of_forall hbound) (hf.norm.mul_const _) (Filter.Eventually.of_forall hderiv)
+  have hC : cauchyTransform f = fun x ↦ (1 / Real.pi : ℂ) * ∫ z, F x z := by
+    ext x; simp [cauchyTransform, F, div_eq_mul_inv]
+  rw [hC]
+  exact (key.2.const_mul _).differentiableAt
 
 end BOC
