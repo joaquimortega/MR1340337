@@ -277,3 +277,17 @@ The structure parallels Theorem 1(a):
 
 The local weighted Bergman inequality in the disc needs no change of variables. It works on the Euclidean ball `B(w, s(1−|w|²)/2)`, which lies inside the pseudo-hyperbolic disc, and compares `1 − |z|²` with `1 − |w|²` there.
 
+### I-14 (M18b) — Theorem 3(b) fully formalized; a simpler cut-off argument than p. 122–123
+Confirms N-15: the factor `1/(1−|z|²)` is essential.
+
+N-16 simplifies. Use the radial cut-off `α_s(z) = (1−|z|²) χ((1−|z|²)/s) = s·B((1−|z|²)/s)`, with `B(x) = xχ(x)`. Then
+`Δα_s = −B'(x) + |z|² B''(x)/s`, where `x = (1−|z|²)/s`.
+Only the one-sided bound `Δα_s ≤ K/(1−|z|²) · 1_{1−|z|² ≤ s}` on `𝔻` is needed. The negative term `−g·U` is handled by its sign, and no separate gradient estimate for the cut-off is required.
+
+Constraints the proof places on `ε`:
+- `ε² ≤ t₁` (the inner radius of the smooth kernel), so that `ψ ≤ φ`;
+- `ε ≤ ε_s/2`, where `ε_s` is the separation constant, for (7);
+- `ε ≤ 1/16`, for the local estimate.
+
+The constant in (7) is uniform in `t ∈ (0,1)` and `ε`, as the absorption requires (cf. N-09).
+
