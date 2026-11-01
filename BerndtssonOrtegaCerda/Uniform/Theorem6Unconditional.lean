@@ -4,7 +4,8 @@ import OrtegaCerdaMultipliers.Theorem2
 /-!
 # M23 — Theorem 6 without Theorem G (via the RMI project)
 
-See `blueprint/M23_Theorem6Unconditional.md`.  All names carry the prefix `t6u_`.
+See `blueprint/M23_Theorem6Unconditional.md`.  Auxiliary lemmas carry the prefix `t6u_`; the bridge
+lemmas to RMI end in `_oc`.
 
 M22 (`Theorem6Aux.lean`) used Theorem G (Duke 1992, Theorem 4, stated as `TheoremG`) only to
 obtain, for the smooth weights `ψ₀ = ψ₀(S)` with `δ ≤ Δ̃ψ₀ ≤ M` uniformly in the finite set
