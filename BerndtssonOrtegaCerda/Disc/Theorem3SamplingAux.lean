@@ -526,4 +526,281 @@ theorem t3b_stepA {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableOn �
   rw [setIntegral_congr_fun hDm hid] at hlim
   linarith
 
+/-! ### Sums over disc-separated sets -/
+
+theorem t3b_tsum_eq_sum {Γ : Set ℂ} {T : Finset ℂ} (hT : ↑T ⊆ Γ) {g : ℂ → ℝ}
+    (hg : ∀ w ∈ Γ, w ∉ T → g w = 0) : ∑' w : Γ, g w = ∑ w ∈ T, g w := by
+  rw [tsum_subtype Γ g, tsum_eq_sum (s := T)]
+  · exact Finset.sum_congr rfl fun w hw ↦ indicator_of_mem (hT hw) _
+  · intro w hw
+    by_cases hwΓ : w ∈ Γ
+    · rw [indicator_of_mem hwΓ]; exact hg w hwΓ hw
+    · exact indicator_of_notMem hwΓ _
+
+theorem t3b_tsum_eq_sum_pseudoBall {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1)
+    {z : ℂ} (hz : z ∈ 𝔻) {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, R ≤ pseudoHyp z w → g w = 0) :
+    ∑' w : Γ, g w = ∑ w ∈ (hΓ.finite_pseudoBall hR z hz).toFinset, g w :=
+  t3b_tsum_eq_sum (fun _ hw ↦ ((Set.Finite.mem_toFinset _).1 hw).1) fun w hwΓ hwT ↦
+    hg w hwΓ (not_lt.1 fun h ↦ hwT ((Set.Finite.mem_toFinset _).2 ⟨hwΓ, h⟩))
+
+theorem t3b_summable {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1) {z : ℂ}
+    (hz : z ∈ 𝔻) {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, R ≤ pseudoHyp z w → g w = 0) :
+    Summable (fun w : Γ ↦ g w) := by
+  apply summable_of_hasFiniteSupport
+  refine ((hΓ.finite_pseudoBall hR z hz).preimage Subtype.val_injective.injOn).subset ?_
+  intro w hw
+  rw [Function.mem_support] at hw
+  exact ⟨w.2, by_contra fun h ↦ hw (hg w w.2 (not_lt.1 h))⟩
+
+theorem t3b_abs_tsum_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1) {N : ℕ}
+    (hN : ∀ z ∈ 𝔻, {w ∈ Γ | pseudoHyp z w < R}.ncard ≤ N) {z : ℂ} (hz : z ∈ 𝔻) {C : ℝ}
+    (hC : 0 ≤ C) {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, R ≤ pseudoHyp z w → g w = 0)
+    (hgC : ∀ w ∈ Γ, |g w| ≤ C) : |∑' w : Γ, g w| ≤ N * C := by
+  rw [t3b_tsum_eq_sum_pseudoBall hΓ hR hz hg]
+  have hfin := hΓ.finite_pseudoBall hR z hz
+  calc |∑ w ∈ hfin.toFinset, g w| ≤ ∑ w ∈ hfin.toFinset, |g w| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ w ∈ hfin.toFinset, C := Finset.sum_le_sum fun w hw ↦ by
+        rw [Set.Finite.mem_toFinset] at hw; exact hgC w hw.1
+    _ = hfin.toFinset.card * C := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ N * C := by
+        gcongr
+        rw [← Set.ncard_eq_toFinset_card _ hfin]
+        exact_mod_cast hN z hz
+
+/-- Near `z₀ ∈ 𝔻`, a sum over `Γ` of terms vanishing when `ρ(w, z) ≥ R` is a fixed finite sum. -/
+theorem t3b_eventually_tsum_eq_sum {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1)
+    {F : ℂ → ℂ → ℝ} (hF : ∀ w ∈ Γ, ∀ z ∈ 𝔻, R ≤ pseudoHyp w z → F w z = 0) {z₀ : ℂ}
+    (hz₀ : z₀ ∈ 𝔻) :
+    ∃ T : Finset ℂ, ↑T ⊆ Γ ∧ (∀ w ∈ Γ, w ∉ T → R ≤ pseudoHyp w z₀) ∧
+      ∀ᶠ z in 𝓝 z₀, z ∈ 𝔻 ∧ ∑' w : Γ, F w z = ∑ w ∈ T, F w z := by
+  set R₀ := max R 0 with hR₀def
+  have hR₀ : R₀ < 1 := max_lt hR one_pos
+  set η := (1 - R₀) / 2 with hηdef
+  have hη : 0 < η := by rw [hηdef]; linarith
+  have hR' : R₀ + η < 1 := by rw [hηdef]; linarith
+  have hfin := hΓ.finite_pseudoBall hR' z₀ hz₀
+  have hfar : ∀ w ∈ Γ, w ∉ hfin.toFinset → R₀ + η ≤ pseudoHyp z₀ w := fun w hwΓ hwT ↦
+    not_lt.1 fun h ↦ hwT ((Set.Finite.mem_toFinset _).2 ⟨hwΓ, h⟩)
+  have hRR : R ≤ R₀ := le_max_left R 0
+  refine ⟨hfin.toFinset, fun w hw ↦ ((Set.Finite.mem_toFinset _).1 hw).1,
+    fun w hwΓ hwT ↦ ?_, ?_⟩
+  · have := hfar w hwΓ hwT
+    rw [pseudoHyp_comm]; linarith
+  have hc : Tendsto (fun z ↦ pseudoHyp z₀ z) (𝓝 z₀) (𝓝 0) := by
+    have h := (differentiableAt_mobius hz₀ hz₀).continuousAt.norm
+    rw [ContinuousAt, mobius_self, norm_zero] at h
+    exact h
+  filter_upwards [hc.eventually (gt_mem_nhds hη), isOpen_ball.mem_nhds hz₀] with z hz hzD
+  refine ⟨hzD, t3b_tsum_eq_sum (fun w hw ↦ ((Set.Finite.mem_toFinset _).1 hw).1)
+    fun w hwΓ hwT ↦ hF w hwΓ z hzD ?_⟩
+  have h1 := hfar w hwΓ hwT
+  have h2 := pseudoHyp_triangle hz₀ hzD (hΓ.1 hwΓ)
+  rw [pseudoHyp_comm w z]
+  linarith
+
+theorem t3b_continuousOn_tsum {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1)
+    {f : ℂ → ℝ} (hf : Continuous f) (hfR : ∀ ζ, R ≤ ‖ζ‖ → f ζ = 0) :
+    ContinuousOn (fun z ↦ ∑' w : Γ, f (mobius w z)) 𝔻 := by
+  intro z₀ hz₀
+  obtain ⟨T, hT, -, hev⟩ := t3b_eventually_tsum_eq_sum hΓ hR (F := fun w z ↦ f (mobius w z))
+    (fun w _ z _ h ↦ hfR _ h) hz₀
+  have : ContinuousAt (fun z ↦ ∑ w ∈ T, f (mobius w z)) z₀ :=
+    tendsto_finsetSum T fun w hw ↦
+      hf.continuousAt.comp (differentiableAt_mobius (hΓ.1 (hT hw)) hz₀).continuousAt
+  exact (this.congr (hev.mono fun z hz ↦ hz.2.symm)).continuousWithinAt
+
+/-! ### The sampling weight -/
+
+/-- `Q(ζ) = S_p(|ζ|²) − S_ε(|ζ|²)`, with `S_ε = sFun (ε²/4) ε²`. -/
+def t3bQ (p : ℝ → ℝ) (b ε : ℝ) (ζ : ℂ) : ℝ :=
+  sFn p b (‖ζ‖ ^ 2) - sFun (ε ^ 2 / 4) (ε ^ 2) (‖ζ‖ ^ 2)
+
+/-- The sampling weight `ψ(z) = φ(z) + t ∑_w Q(φ_w(z))` (blueprint M17.3). -/
+def t3bWeight (φ : ℂ → ℝ) (Γ : Set ℂ) (p : ℝ → ℝ) (b t ε : ℝ) (z : ℂ) : ℝ :=
+  φ z + t * ∑' w : Γ, t3bQ p b ε (mobius w z)
+
+/-- The small bump `β_ε(ζ) = (1 - |ζ|²)² p_ε(|ζ|²)`, `p_ε = planeProfile (ε²/4) ε²`. -/
+def t3bBeta (ε : ℝ) (ζ : ℂ) : ℝ :=
+  (1 - ‖ζ‖ ^ 2) ^ 2 * planeProfile (ε ^ 2 / 4) (ε ^ 2) (‖ζ‖ ^ 2)
+
+/-- `κ(ζ) = (1 - |ζ|²)² p(|ζ|²)`. -/
+def t3bKappa (p : ℝ → ℝ) (ζ : ℂ) : ℝ := (1 - ‖ζ‖ ^ 2) ^ 2 * p (‖ζ‖ ^ 2)
+
+section weight
+
+variable {p : ℝ → ℝ} {b ε : ℝ}
+
+theorem contDiff_t3bQ (hp : IsProfile p b) (hε : 0 < ε) : ContDiff ℝ (⊤ : ℕ∞) (t3bQ p b ε) :=
+  (hp.contDiff_sFn.comp (contDiff_norm_sq ℝ)).sub
+    ((contDiff_sFun (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)).comp (contDiff_norm_sq ℝ))
+
+theorem t3bQ_eq_zero (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) {ζ : ℂ}
+    (hζ : b ≤ ‖ζ‖ ^ 2) : t3bQ p b ε ζ = 0 := by
+  rw [t3bQ, hp.sFn_of_ge hζ,
+    sFun_of_ge (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε) (hεb.trans hζ), sub_self]
+
+theorem sqrt_le_norm_iff_sq {b : ℝ} (hb : 0 ≤ b) {ζ : ℂ} (hζ : Real.sqrt b ≤ ‖ζ‖) :
+    b ≤ ‖ζ‖ ^ 2 :=
+  calc b = Real.sqrt b ^ 2 := (Real.sq_sqrt hb).symm
+    _ ≤ ‖ζ‖ ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hζ 2
+
+theorem t3bQ_eq_zero_of_le_norm (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) {ζ : ℂ}
+    (hζ : Real.sqrt b ≤ ‖ζ‖) : t3bQ p b ε ζ = 0 :=
+  t3bQ_eq_zero hp hε hεb (sqrt_le_norm_iff_sq hp.pos.le hζ)
+
+theorem gFn_le_gFn_planeProfile (hp : IsProfile p b) {t₁ : ℝ} (hp0 : ∀ t ≤ t₁, p t = 0)
+    (hε : 0 < ε) (hεt : ε ^ 2 ≤ t₁) {τ : ℝ} (hτ : 0 ≤ τ) :
+    gFn p τ ≤ gFn (planeProfile (ε ^ 2 / 4) (ε ^ 2)) τ := by
+  have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
+  rcases lt_or_ge τ (ε ^ 2) with h | h
+  · have : gFn p τ = 0 := by
+      unfold gFn
+      rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ))]
+      · simp
+      intro u hu
+      rw [uIcc_of_le zero_le_one] at hu
+      apply hp0
+      calc τ * u ≤ τ * 1 := mul_le_mul_of_nonneg_left hu.2 hτ
+        _ ≤ t₁ := by linarith
+    rw [this]; exact hpp.gFn_nonneg hτ
+  · rw [hpp.gFn_of_ge h]
+    exact hp.gFn_le_inv (lt_of_lt_of_le (by positivity) h)
+
+theorem t3bQ_nonpos (hp : IsProfile p b) {t₁ : ℝ} (hp0 : ∀ t ≤ t₁, p t = 0) (hε : 0 < ε)
+    (hεt : ε ^ 2 ≤ t₁) (ζ : ℂ) : t3bQ p b ε ζ ≤ 0 := by
+  have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
+  exact sub_nonpos.2 (sFn_le_sFn_of_gFn_le hpp hp
+    (fun τ hτ ↦ gFn_le_gFn_planeProfile hp hp0 hε hεt hτ) (by positivity))
+
+theorem exists_abs_t3bQ_le (hp : IsProfile p b) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ζ, |t3bQ p b ε ζ| ≤ C := by
+  obtain ⟨C₁, hC₁⟩ := hp.exists_abs_sFn_le b
+  obtain ⟨C₂, hC₂⟩ := exists_abs_sFun_le (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε) b
+  have hC₁0 : 0 ≤ C₁ := (abs_nonneg _).trans (hC₁ 0 ⟨le_rfl, hp.pos.le⟩)
+  have hC₂0 : 0 ≤ C₂ := (abs_nonneg _).trans (hC₂ 0 ⟨le_rfl, hp.pos.le⟩)
+  refine ⟨C₁ + C₂, by positivity, fun ζ ↦ ?_⟩
+  rcases le_or_gt b (‖ζ‖ ^ 2) with hz | hz
+  · rw [t3bQ_eq_zero hp hε hεb hz, abs_zero]; positivity
+  · have hmem : ‖ζ‖ ^ 2 ∈ Set.Icc (0 : ℝ) b := ⟨by positivity, hz.le⟩
+    exact (abs_sub _ _).trans (add_le_add (hC₁ _ hmem) (hC₂ _ hmem))
+
+/-- The own term: `|Q(ζ) − log ε²| ≤ C` on `|ζ| < ε`, with `C` independent of `ε`. -/
+theorem exists_abs_t3bQ_sub_log_le (hp : IsProfile p b) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ε ^ 2 ≤ b → ∀ ζ : ℂ, ‖ζ‖ < ε →
+      |t3bQ p b ε ζ - Real.log (ε ^ 2)| ≤ C := by
+  obtain ⟨C₁, hC₁⟩ := hp.exists_abs_sFn_le b
+  obtain ⟨C₂, hC₂⟩ := exists_abs_sFun_le (a := 1 / 4) (b := 1) (by norm_num) (by norm_num) 1
+  have hC₁0 : 0 ≤ C₁ := (abs_nonneg _).trans (hC₁ 0 ⟨le_rfl, hp.pos.le⟩)
+  have hC₂0 : 0 ≤ C₂ := (abs_nonneg _).trans (hC₂ 0 ⟨le_rfl, by norm_num⟩)
+  refine ⟨C₁ + C₂, by positivity, fun ε hε hεb ζ hz ↦ ?_⟩
+  have hscale := sFun_scale (a := 1 / 4) (b := 1) (by norm_num) (by norm_num) hε (‖ζ‖ ^ 2)
+  rw [show ε ^ 2 * (1 / 4) = ε ^ 2 / 4 by ring, mul_one] at hscale
+  have hε2 : 0 < ε ^ 2 := by positivity
+  have hz2 : ‖ζ‖ ^ 2 < ε ^ 2 := by gcongr
+  have e : t3bQ p b ε ζ - Real.log (ε ^ 2) =
+      sFn p b (‖ζ‖ ^ 2) - sFun (1 / 4) 1 (‖ζ‖ ^ 2 / ε ^ 2) := by
+    rw [t3bQ, hscale]; ring
+  rw [e]
+  have hm1 : ‖ζ‖ ^ 2 ∈ Set.Icc (0 : ℝ) b := ⟨by positivity, by linarith⟩
+  have hm2 : ‖ζ‖ ^ 2 / ε ^ 2 ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by positivity, (div_le_one hε2).2 hz2.le⟩
+  exact (abs_sub _ _).trans (add_le_add (hC₁ _ hm1) (hC₂ _ hm2))
+
+/-- Far terms: `|Q(ζ)| ≤ C` for `|ζ| ≥ max(η, ε)`, with `C` independent of `ε`. -/
+theorem exists_abs_t3bQ_far_le (hp : IsProfile p b) {η : ℝ} (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ∀ ζ : ℂ, η ≤ ‖ζ‖ → ε ≤ ‖ζ‖ → |t3bQ p b ε ζ| ≤ C := by
+  obtain ⟨C, hC⟩ := hp.exists_wFn_ge hη
+  refine ⟨max C 0, le_max_right _ _, fun ε hε ζ hηζ hεζ ↦ ?_⟩
+  have hz2 : ε ^ 2 ≤ ‖ζ‖ ^ 2 := by gcongr
+  have e : t3bQ p b ε ζ = wFn p b ζ := by
+    rw [t3bQ, sFun_of_ge (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε) hz2, wFn]; ring
+  rw [e]
+  have hz0 : ζ ≠ 0 := by
+    intro h; rw [h, norm_zero] at hηζ; linarith
+  have h1 := hp.wFn_nonpos hz0
+  have h2 := hC ζ hηζ
+  rw [abs_of_nonpos h1]
+  have := le_max_left C 0
+  linarith
+
+theorem invLap_t3bQ_comp_mobius (hp : IsProfile p b) (hε : 0 < ε) {w z : ℂ} (hw : w ∈ 𝔻)
+    (hz : z ∈ 𝔻) :
+    invLap (fun ζ ↦ t3bQ p b ε (mobius w ζ)) z =
+      t3bBeta ε (mobius w z) - t3bKappa p (mobius w z) := by
+  have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
+  have hm : ContDiffAt ℝ 2 (mobius w) z := contDiffAt_mobius hw hz
+  have h1 : ContDiffAt ℝ 2 (fun ζ ↦ sFn p b (‖mobius w ζ‖ ^ 2)) z :=
+    (((hp.contDiff_sFn.comp (contDiff_norm_sq ℝ)).of_le (by simp)).contDiffAt (x := mobius w z)
+      ).comp z hm
+  have h2 : ContDiffAt ℝ 2
+      (fun ζ ↦ sFn (planeProfile (ε ^ 2 / 4) (ε ^ 2)) (ε ^ 2) (‖mobius w ζ‖ ^ 2)) z :=
+    (((hpp.contDiff_sFn.comp (contDiff_norm_sq ℝ)).of_le (by simp)).contDiffAt
+      (x := mobius w z)).comp z hm
+  have e : invLap (fun ζ ↦ t3bQ p b ε (mobius w ζ)) z =
+      invLap (fun ζ ↦ sFn p b (‖mobius w ζ‖ ^ 2)) z -
+        invLap (fun ζ ↦ sFn (planeProfile (ε ^ 2 / 4) (ε ^ 2)) (ε ^ 2) (‖mobius w ζ‖ ^ 2)) z := by
+    unfold invLap
+    rw [← mul_sub, ← lap_sub h1 h2]
+    rfl
+  rw [e, invLap_sFn_comp_mobius hp hw hz, invLap_sFn_comp_mobius hpp hw hz, t3bBeta, t3bKappa]
+  ring
+
+theorem t3bBeta_eq_zero (hε : 0 < ε) {ζ : ℂ} (hζ : ε ≤ ‖ζ‖) : t3bBeta ε ζ = 0 := by
+  have hpp := isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)
+  rw [t3bBeta, hpp.vanish _ (pow_le_pow_left₀ hε.le hζ 2), mul_zero]
+
+theorem t3bKappa_eq_zero (hp : IsProfile p b) {ζ : ℂ} (hζ : Real.sqrt b ≤ ‖ζ‖) :
+    t3bKappa p ζ = 0 := by
+  rw [t3bKappa, hp.vanish _ (sqrt_le_norm_iff_sq hp.pos.le hζ), mul_zero]
+
+theorem t3bBeta_nonneg (hε : 0 < ε) (ζ : ℂ) : 0 ≤ t3bBeta ε ζ :=
+  mul_nonneg (sq_nonneg _)
+    ((isProfile_planeProfile (eps_sq_div_four_pos hε) (eps_sq_div_four_lt hε)).nonneg _)
+
+theorem t3bKappa_nonneg (hp : IsProfile p b) (ζ : ℂ) : 0 ≤ t3bKappa p ζ :=
+  mul_nonneg (sq_nonneg _) (hp.nonneg _)
+
+theorem t3bBeta_le (hε : 0 < ε) {ζ : ℂ} (hζ : ‖ζ‖ ≤ 1) : t3bBeta ε ζ ≤ 4 / ε ^ 2 := by
+  have ha := eps_sq_div_four_pos hε
+  have hab := eps_sq_div_four_lt hε
+  have hpp := isProfile_planeProfile ha hab
+  have h1 : planeProfile (ε ^ 2 / 4) (ε ^ 2) (‖ζ‖ ^ 2) ≤ 4 / ε ^ 2 := by
+    have hk := kernel_le ha hab ζ
+    rw [kernel] at hk
+    have hpi := Real.pi_pos
+    have : planeProfile (ε ^ 2 / 4) (ε ^ 2) (‖ζ‖ ^ 2) ≤ Real.pi * (Real.pi * (ε ^ 2 / 4))⁻¹ := by
+      rwa [div_le_iff₀ hpi, mul_comm] at hk
+    calc _ ≤ Real.pi * (Real.pi * (ε ^ 2 / 4))⁻¹ := this
+      _ = 4 / ε ^ 2 := by field_simp
+  have h2 : (1 - ‖ζ‖ ^ 2) ^ 2 ≤ 1 := by
+    have : 0 ≤ ‖ζ‖ ^ 2 := by positivity
+    have : ‖ζ‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg ζ]
+    nlinarith
+  calc t3bBeta ε ζ ≤ 1 * (4 / ε ^ 2) :=
+        mul_le_mul h2 h1 (hpp.nonneg _) zero_le_one
+    _ = 4 / ε ^ 2 := one_mul _
+
+theorem exists_t3bKappa_le (hp : IsProfile p b) : ∃ P : ℝ, 0 ≤ P ∧ ∀ ζ : ℂ, ‖ζ‖ ≤ 1 →
+    t3bKappa p ζ ≤ P := by
+  obtain ⟨P, hP⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    hp.continuous.continuousOn
+  have hP0 : 0 ≤ P := (norm_nonneg _).trans (hP 0 ⟨le_rfl, zero_le_one⟩)
+  refine ⟨P, hP0, fun ζ hζ ↦ ?_⟩
+  have h0 : 0 ≤ ‖ζ‖ ^ 2 := by positivity
+  have h1 : ‖ζ‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg ζ]
+  have h2 : (1 - ‖ζ‖ ^ 2) ^ 2 ≤ 1 := by nlinarith
+  have h3 : p (‖ζ‖ ^ 2) ≤ P := by
+    have := hP _ ⟨h0, h1⟩
+    rw [Real.norm_of_nonneg (hp.nonneg _)] at this
+    exact this
+  calc t3bKappa p ζ ≤ 1 * P := mul_le_mul h2 h3 (hp.nonneg _) zero_le_one
+    _ = P := one_mul _
+
+theorem continuous_t3bBeta (hε : 0 < ε) : Continuous (t3bBeta ε) :=
+  ((continuous_const.sub (continuous_norm.pow 2)).pow 2).mul
+    ((isProfile_planeProfile (eps_sq_div_four_pos hε)
+      (eps_sq_div_four_lt hε)).continuous.comp (continuous_norm.pow 2))
+
+end weight
+
 end BOC
