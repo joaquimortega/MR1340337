@@ -818,4 +818,168 @@ theorem t4_abs_integral_weights_sub_le {L : ℝ} (ha : IntegrableOn a 𝔻) (hb 
 
 end Weights
 
+/-! ### The smooth kernel `discKernel` of M17 -/
+
+/-- The profile `κ(t) = log(1/t) θ(t) / c̃` of `discKernel`. -/
+def t4_discκ (t₁ t₂ t₃ t₄ : ℝ) (t : ℝ) : ℝ :=
+  Real.log (1 / t) * bumpT t₁ t₂ t₃ t₄ t / discConst t₁ t₂ t₃ t₄
+
+section DiscKernel
+
+variable {t₁ t₂ t₃ t₄ : ℝ}
+
+theorem t4_discKernel_eq : discKernel t₁ t₂ t₃ t₄ = t4_rad (t4_discκ t₁ t₂ t₃ t₄) := rfl
+
+theorem t4_contDiff_discκ (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1) :
+    ContDiff ℝ 2 (t4_discκ t₁ t₂ t₃ t₄) := by
+  have e : t4_discκ t₁ t₂ t₃ t₄ =
+      fun t ↦ discIntegrand t₁ t₂ t₃ t₄ t * (1 - t) ^ 2 / discConst t₁ t₂ t₃ t₄ := by
+    funext t
+    unfold t4_discκ discIntegrand xiDensity
+    by_cases ht : t = 1
+    · subst ht; simp
+    · have : (1 - t) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.2 (Ne.symm ht))
+      field_simp
+  rw [e]
+  exact (((contDiff_discIntegrand h₁ h₁₂ h₃₄ h₄).of_le (WithTop.coe_le_coe.2 le_top)).mul
+    (by fun_prop)).div_const _
+
+theorem t4_discκ_eq_zero (h₃₄ : t₃ < t₄) {t : ℝ} (ht : t₄ ≤ t) :
+    t4_discκ t₁ t₂ t₃ t₄ t = 0 := by
+  rw [t4_discκ, bumpT_eq_zero_of_ge h₃₄ ht, mul_zero, zero_div]
+
+theorem t4_discκ_nonneg (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃) (h₃₄ : t₃ < t₄)
+    (h₄ : t₄ < 1) (t : ℝ) : 0 ≤ t4_discκ t₁ t₂ t₃ t₄ t :=
+  div_nonneg (log_mul_bumpT_nonneg h₁ h₁₂ h₃₄ h₄ t) (discConst_pos h₁ h₁₂ h₂₃ h₃₄ h₄).le
+
+/-- `∫_𝔻 K̃ dλ = 1`. -/
+theorem t4_integral_discKernel (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃) (h₃₄ : t₃ < t₄)
+    (h₄ : t₄ < 1) : ∫ w in 𝔻, discKernel t₁ t₂ t₃ t₄ w * invDensity w = 1 := by
+  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ h₄
+  obtain ⟨F, hF⟩ : ∃ F : ℝ → ℝ,
+      F = fun t ↦ discIntegrand t₁ t₂ t₃ t₄ t / (discConst t₁ t₂ t₃ t₄ * Real.pi) := ⟨_, rfl⟩
+  have hpt : ∀ w : ℂ, discKernel t₁ t₂ t₃ t₄ w * invDensity w = F (‖w - 0‖ ^ 2) := by
+    intro w
+    simp only [hF, sub_zero]
+    unfold discKernel invDensity discIntegrand xiDensity
+    simp only [div_eq_mul_inv, mul_inv]
+    ring
+  have hcont : Continuous (discIntegrand t₁ t₂ t₃ t₄) :=
+    (contDiff_discIntegrand h₁ h₁₂ h₃₄ h₄).continuous
+  have hcs : HasCompactSupport (discIntegrand t₁ t₂ t₃ t₄) :=
+    HasCompactSupport.intro (isCompact_Icc (a := t₁) (b := t₄)) fun t ht ↦ by
+      rw [mem_Icc, not_and_or, not_le, not_le] at ht
+      rcases ht with ht | ht
+      · exact discIntegrand_eq_zero_of_le h₁₂ ht.le
+      · exact discIntegrand_eq_zero_of_ge h₃₄ ht.le
+  have hFint : IntegrableOn F (Ioi 0) := by
+    rw [hF]; exact ((hcont.integrable_of_hasCompactSupport hcs).div_const _).integrableOn
+  have hsupp : ∀ w ∉ 𝔻, discKernel t₁ t₂ t₃ t₄ w * invDensity w = 0 := by
+    intro w hw
+    rw [mem_disc_iff_norm_lt_one, not_lt] at hw
+    have : t₄ ≤ ‖w‖ ^ 2 := by nlinarith
+    rw [discKernel, bumpT_eq_zero_of_ge h₃₄ this]; simp
+  have hI : ∫ t in Ioi (0 : ℝ), discIntegrand t₁ t₂ t₃ t₄ t = discConst t₁ t₂ t₃ t₄ := by
+    rw [discConst_eq_integral, intervalIntegral.integral_of_le zero_le_one]
+    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
+      Ioc_subset_Ioi_self fun t ht ↦ discIntegrand_eq_zero_of_ge h₃₄ ?_
+    have h1 := ht.1
+    have h2 := ht.2
+    rw [mem_Ioi] at h1
+    rw [mem_Ioc, not_and_or, not_lt, not_le] at h2
+    rcases h2 with h | h
+    · exact absurd h1 (not_lt.2 h)
+    · linarith
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hsupp,
+    show (fun w ↦ discKernel t₁ t₂ t₃ t₄ w * invDensity w) = fun w ↦ F (‖w - 0‖ ^ 2) from
+      funext hpt, integral_comp_normSq_sub 0 hFint, hF, integral_div, hI]
+  field_simp
+
+/-- `∫_𝔻 ξ_r dλ = 1`. -/
+theorem t4_integral_xi {r : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) :
+    ∫ w in 𝔻, xi r w * invDensity w = 1 := by
+  have hc := xiConst_pos hr hr1
+  have : (fun w ↦ xi r w * invDensity w) = fun w ↦ xiRaw r w * invDensity w / xiConst r := by
+    funext w; unfold xi; ring
+  rw [this, integral_div]
+  exact div_self hc.ne'
+
+/-- `c_r ≤ c̃ + 2Cη` for the inner approximation (extracted from the proof of
+`disc_thin_kernel`). -/
+theorem t4_xiConst_le {r η : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) (hη : 0 < η)
+    (hη1 : η ≤ (r ^ 2 - 1 / 4) / 2) :
+    xiConst r ≤ discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) +
+      2 * ((1 / 4 : ℝ)⁻¹ / (1 - r ^ 2) ^ 2) * η := by
+  have hr21 : r ^ 2 < 1 := by nlinarith
+  have h₁ : (0 : ℝ) < 1 / 4 := by norm_num
+  have h₁₂ : (1 / 4 : ℝ) < 1 / 4 + η := by linarith
+  have h₂₃ : 1 / 4 + η ≤ r ^ 2 - η := by linarith
+  have h₃₄ : r ^ 2 - η < r ^ 2 := by linarith
+  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = (1 / 4 : ℝ)⁻¹ / (1 - r ^ 2) ^ 2 := ⟨_, rfl⟩
+  rw [← hC_def]
+  obtain ⟨c, hc_def⟩ : ∃ c, c = discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) := ⟨_, rfl⟩
+  rw [← hc_def]
+  have hcont := continuousOn_xiDensity (a := 1 / 4) (b := r ^ 2) h₁ hr21
+  have hii : ∀ u v : ℝ, 1 / 4 ≤ u → u ≤ v → v ≤ r ^ 2 →
+      IntervalIntegrable xiDensity volume u v := fun u v hu huv hv ↦
+    (hcont.mono (Icc_subset_Icc hu hv)).intervalIntegrable_of_Icc huv
+  rw [xiConst_eq hr hr1,
+    ← intervalIntegral.integral_add_adjacent_intervals (b := 1 / 4 + η)
+      (hii _ _ le_rfl h₁₂.le (by linarith)) (hii _ _ h₁₂.le (by linarith) le_rfl),
+    ← intervalIntegral.integral_add_adjacent_intervals (a := 1 / 4 + η) (b := r ^ 2 - η)
+      (c := r ^ 2) (hii _ _ h₁₂.le h₂₃ (by linarith)) (hii _ _ (by linarith) h₃₄.le le_rfl)]
+  have e1 := integral_xiDensity_le (u := 1 / 4) (v := 1 / 4 + η) h₁ hr21 le_rfl h₁₂.le
+    (by linarith)
+  have e3 := integral_xiDensity_le (u := r ^ 2 - η) (v := r ^ 2) h₁ hr21 (by linarith) h₃₄.le
+    le_rfl
+  rw [← hC_def] at e1 e3
+  have e2 : ∫ t in (1 / 4 + η)..(r ^ 2 - η), xiDensity t ≤ c := by
+    rw [hc_def, discConst_eq_integral_Icc h₁ h₁₂ h₃₄ hr21]
+    have hq := (contDiff_discIntegrand (t₂ := 1 / 4 + η) (t₃ := r ^ 2 - η) h₁ h₁₂ h₃₄
+      hr21).continuous
+    calc ∫ t in (1 / 4 + η)..(r ^ 2 - η), xiDensity t
+        = ∫ t in (1 / 4 + η)..(r ^ 2 - η),
+            discIntegrand (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) t := by
+          apply intervalIntegral.integral_congr
+          intro t ht
+          rw [uIcc_of_le h₂₃] at ht
+          rw [discIntegrand, bumpT_eq_one h₁₂ h₃₄ ht.1 ht.2, mul_one]
+      _ ≤ ∫ t in (1 / 4)..(r ^ 2),
+            discIntegrand (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) t :=
+          intervalIntegral.integral_mono_interval h₁₂.le h₂₃ h₃₄.le
+            (ae_of_all _ (discIntegrand_nonneg h₁ h₁₂ h₃₄ hr21)) (hq.intervalIntegrable _ _)
+  have q1 : C * (1 / 4 + η - 1 / 4) = C * η := by ring
+  have q3 : C * (r ^ 2 - (r ^ 2 - η)) = C * η := by ring
+  linarith
+
+/-- The smooth kernel can be chosen with `c_r / c̃ ≤ 1 + ε`. -/
+theorem t4_exists_eta {r ε : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) (hε : 0 < ε) :
+    ∃ η : ℝ, 0 < η ∧ η ≤ (r ^ 2 - 1 / 4) / 2 ∧
+      xiConst r / discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) ≤ 1 + ε := by
+  have hr2 : (1 / 4 : ℝ) < r ^ 2 := by nlinarith
+  have hr21 : r ^ 2 < 1 := by nlinarith
+  have hcr := xiConst_pos hr hr1
+  set C := (1 / 4 : ℝ)⁻¹ / (1 - r ^ 2) ^ 2 with hC_def
+  have hC : 0 < C := div_pos (by norm_num) (by nlinarith)
+  set η := min ((r ^ 2 - 1 / 4) / 2) (min (xiConst r / (4 * C)) (ε * xiConst r / (4 * C)))
+    with hη_def
+  have hη : 0 < η := lt_min (by linarith) (lt_min (by positivity) (by positivity))
+  have hη1 : η ≤ (r ^ 2 - 1 / 4) / 2 := min_le_left _ _
+  have hη2 : η ≤ xiConst r / (4 * C) := (min_le_right _ _).trans (min_le_left _ _)
+  have hη3 : η ≤ ε * xiConst r / (4 * C) := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨η, hη, hη1, ?_⟩
+  have hkey := t4_xiConst_le hr hr1 hη hη1
+  rw [← hC_def] at hkey
+  set c := discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2)
+  have h2 : 2 * C * η ≤ xiConst r / 2 := by
+    have := (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * C)).1 hη2; nlinarith
+  have h3 : 2 * C * η ≤ ε * xiConst r / 2 := by
+    have := (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * C)).1 hη3; nlinarith
+  have hc : xiConst r / 2 ≤ c := by linarith
+  have hcpos : 0 < c := by linarith
+  rw [div_le_iff₀ hcpos]
+  nlinarith
+
+end DiscKernel
+
 end BOC
