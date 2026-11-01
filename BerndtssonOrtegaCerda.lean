@@ -23,6 +23,7 @@ import BerndtssonOrtegaCerda.Disc.Theorem3InterpAux
 import BerndtssonOrtegaCerda.Disc.Theorem3Interp
 import BerndtssonOrtegaCerda.Disc.Theorem3Sampling
 import BerndtssonOrtegaCerda.Disc.Theorem3
+import BerndtssonOrtegaCerda.Disc.Theorem4Aux
 import BerndtssonOrtegaCerda.Disc.Theorem4
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Main
