@@ -339,3 +339,17 @@ Fixed by requiring `Δψ₀ > 0`, which makes `η > 0`. Otherwise `theorem6` wou
 
 The paper's "harmonic replacement" step for Theorem 5 (p. 125, N-22.2) turns out to be exact rather than a limit argument. Twisting by `e^{-P}` with `P` a *polynomial* (a Taylor polynomial of the local holomorphic approximation of φ) keeps the weight in the class and leaves `|f|e^{-ψ/2}` and `Δψ₀` unchanged. A countable family of centres then gives the a.e. bound. So N-22.2 is resolved.
 
+### I-17 (M20) — Theorem 5 formalized, conditional on Theorem F
+The structure is that of N-22, resolved:
+1. **Reduce** the averaged hypothesis to the pointwise one via `φ_r`, as in Theorem 2 (fixing N-22.4).
+2. **For each finite `S ⊆ Γ`**, construct:
+   - the glued interpolant `f_S`;
+   - the weight `ψ_S = φ + Σ_{w∈S} wFun(z−w)`, which has log poles with coefficient 1 (cf. the `ψ = φ + πv` slip in N-22.4);
+   - the canonical solution: Hörmander on `ℂ∖S`, then removability of `S`, then orthogonal projection.
+3. **Apply Theorem F** to the twisted solution `u_S e^{-P_a}`, where the twist is by a Taylor *polynomial* `P_a` of the local holomorphic approximation of φ. A countable family of centres `a` gives the a.e. bound `|u_S| e^{-φ/2} ≤ C·D`.
+4. **Conclude** with a normal-family limit along `Finset Γ`.
+
+Two points the paper leaves implicit:
+- At the poles, Lean's junk value of `ψ_S` can exceed `φ` by the bounded constant `|sFun(0)|`.
+- All constants must be chosen once for the whole Γ, before `S` varies. The proof compares sums over `S` with sums over Γ, which is possible because all the potentials are `≤ 0`.
+
