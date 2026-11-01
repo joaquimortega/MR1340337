@@ -234,11 +234,143 @@ theorem differentiableOn_of_isWeakDbarSol_zero {Ω : Set ℂ} (hΩ : IsOpen Ω) 
   have heq := Measure.eqOn_open_of_ae_eq hae hΩ hc hH.continuousOn
   exact hH.congr (fun z hz ↦ heq hz)
 
+/-! ### Removable singularities under an L² condition -/
+
+/-- The pointwise bound `π |u(z)|² ≤ 9 ∫_{B(a,R)} |u|²/|w-a|²` for `0 < |z - a| < R/3`. -/
+lemma pi_mul_norm_sq_le_of_lintegral_div_normSq {u : ℂ → ℂ} {a : ℂ} {R : ℝ}
+    (hu : DifferentiableOn ℂ u (Metric.ball a R \ {a}))
+    (hL2 : ∫⁻ z in Metric.ball a R, ENNReal.ofReal (‖u z‖ ^ 2 / ‖z - a‖ ^ 2) < ∞)
+    {z : ℂ} (hz : z ∈ ball a (R / 3)) (hza : z ≠ a) :
+    Real.pi * ‖u z‖ ^ 2 ≤
+      9 * (∫⁻ w in Metric.ball a R, ENNReal.ofReal (‖u w‖ ^ 2 / ‖w - a‖ ^ 2)).toReal := by
+  set I := ∫⁻ w in Metric.ball a R, ENNReal.ofReal (‖u w‖ ^ 2 / ‖w - a‖ ^ 2) with hI
+  set d := ‖z - a‖ with hd_def
+  have hd : 0 < d := norm_pos_iff.mpr (sub_ne_zero.mpr hza)
+  have hdR : d < R / 3 := by rw [hd_def, ← dist_eq_norm]; exact hz
+  have hfar : ∀ w ∈ ball z (d / 2), d / 2 < ‖w - a‖ ∧ ‖w - a‖ < 3 * d / 2 := by
+    intro w hw
+    have hw' : ‖w - z‖ < d / 2 := by rw [← dist_eq_norm]; exact hw
+    have t1 : ‖z - a‖ ≤ ‖z - w‖ + ‖w - a‖ := norm_sub_le_norm_sub_add_norm_sub z w a
+    have t2 : ‖w - a‖ ≤ ‖w - z‖ + ‖z - a‖ := norm_sub_le_norm_sub_add_norm_sub w z a
+    rw [norm_sub_rev z w] at t1
+    constructor <;> linarith
+  have hsub : ball z (d / 2) ⊆ Metric.ball a R \ {a} := by
+    intro w hw
+    obtain ⟨h1, h2⟩ := hfar w hw
+    refine ⟨?_, ?_⟩
+    · rw [mem_ball, dist_eq_norm]; linarith
+    · intro hwa
+      rw [mem_singleton_iff] at hwa
+      rw [hwa, sub_self, norm_zero] at h1
+      linarith
+  have h1 := norm_sq_le_lintegral_ball (half_pos hd) (hu.mono hsub)
+  have h2 : ∫⁻ w in ball z (d / 2), ENNReal.ofReal (‖u w‖ ^ 2) ≤
+      ENNReal.ofReal (9 * d ^ 2 / 4) * I := by
+    calc ∫⁻ w in ball z (d / 2), ENNReal.ofReal (‖u w‖ ^ 2)
+        ≤ ∫⁻ w in ball z (d / 2),
+            ENNReal.ofReal (9 * d ^ 2 / 4) * ENNReal.ofReal (‖u w‖ ^ 2 / ‖w - a‖ ^ 2) := by
+          refine lintegral_mono_ae ((ae_restrict_iff' measurableSet_ball).mpr
+            (Filter.Eventually.of_forall fun w hw ↦ ?_))
+          obtain ⟨hw1, hw2⟩ := hfar w hw
+          have hpos : 0 < ‖w - a‖ := by linarith
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          apply ENNReal.ofReal_le_ofReal
+          have hsq : ‖w - a‖ ^ 2 ≤ 9 * d ^ 2 / 4 := by nlinarith
+          calc ‖u w‖ ^ 2 = ‖u w‖ ^ 2 / ‖w - a‖ ^ 2 * ‖w - a‖ ^ 2 := by field_simp
+            _ ≤ ‖u w‖ ^ 2 / ‖w - a‖ ^ 2 * (9 * d ^ 2 / 4) := by gcongr
+            _ = _ := by ring
+      _ = ENNReal.ofReal (9 * d ^ 2 / 4) *
+            ∫⁻ w in ball z (d / 2), ENNReal.ofReal (‖u w‖ ^ 2 / ‖w - a‖ ^ 2) :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ ENNReal.ofReal (9 * d ^ 2 / 4) * I := by
+          gcongr
+          exact lintegral_mono_set (fun w hw ↦ (hsub hw).1)
+  have h3 : ENNReal.ofReal (Real.pi * (d / 2) ^ 2 * ‖u z‖ ^ 2) ≤
+      ENNReal.ofReal (9 * d ^ 2 / 4 * I.toReal) := by
+    calc ENNReal.ofReal (Real.pi * (d / 2) ^ 2 * ‖u z‖ ^ 2)
+        ≤ ENNReal.ofReal (9 * d ^ 2 / 4) * I := h1.trans h2
+      _ = ENNReal.ofReal (9 * d ^ 2 / 4 * I.toReal) := by
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hL2.ne]
+  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h3
+  have h4 : d ^ 2 / 4 * (Real.pi * ‖u z‖ ^ 2) ≤ d ^ 2 / 4 * (9 * I.toReal) := by
+    nlinarith
+  exact le_of_mul_le_mul_left h4 (by positivity)
+
 theorem removable_of_lintegral_div_normSq {u : ℂ → ℂ} {a : ℂ} {R : ℝ} (hR : 0 < R)
     (hu : DifferentiableOn ℂ u (Metric.ball a R \ {a}))
     (hL2 : ∫⁻ z in Metric.ball a R, ENNReal.ofReal (‖u z‖ ^ 2 / ‖z - a‖ ^ 2) < ∞) :
     ∃ U : ℂ → ℂ, DifferentiableOn ℂ U (Metric.ball a R) ∧ U a = 0 ∧
       ∀ z ∈ Metric.ball a R \ {a}, U z = u z := by
-  sorry
+  set I := ∫⁻ z in Metric.ball a R, ENNReal.ofReal (‖u z‖ ^ 2 / ‖z - a‖ ^ 2) with hI
+  have hR3 : 0 < R / 3 := by positivity
+  have hbdd : BddAbove (norm ∘ u '' (ball a (R / 3) \ {a})) := by
+    refine ⟨1 + 9 * I.toReal / Real.pi, ?_⟩
+    rintro _ ⟨z, ⟨hz, hza⟩, rfl⟩
+    have hb := pi_mul_norm_sq_le_of_lintegral_div_normSq hu hL2 hz hza
+    have hb' : ‖u z‖ ^ 2 ≤ 9 * I.toReal / Real.pi := by
+      rw [le_div_iff₀ Real.pi_pos]; linarith
+    simp only [Function.comp_apply]
+    nlinarith [norm_nonneg (u z)]
+  have hsmall := Complex.differentiableOn_update_limUnder_of_bddAbove (ball_mem_nhds a hR3)
+    (hu.mono (sdiff_subset_sdiff_left (ball_subset_ball (by linarith)))) hbdd
+  set L := (𝓝[≠] a).limUnder u with hL
+  set U := Function.update u a L with hU
+  have hUu : ∀ z ∈ Metric.ball a R \ {a}, U z = u z := fun z hz ↦
+    Function.update_of_ne hz.2 _ _
+  have hUd : DifferentiableOn ℂ U (Metric.ball a R) := by
+    intro z hz
+    apply DifferentiableAt.differentiableWithinAt
+    by_cases hza : z = a
+    · subst hza
+      exact hsmall.differentiableAt (ball_mem_nhds z hR3)
+    · have hopen : IsOpen (Metric.ball a R \ {a}) := isOpen_ball.sdiff isClosed_singleton
+      have hmem : z ∈ Metric.ball a R \ {a} := ⟨hz, hza⟩
+      have hdu : DifferentiableAt ℂ u z := hu.differentiableAt (hopen.mem_nhds hmem)
+      refine hdu.congr_of_eventuallyEq ?_
+      filter_upwards [hopen.mem_nhds hmem] with w hw using hUu w hw
+  refine ⟨U, hUd, ?_, hUu⟩
+  -- `U a = 0`, otherwise `∫ |u|²/|z-a|² = ∞`
+  by_contra hne
+  have hUa : U a = L := Function.update_self _ _ _
+  have hLne : L ≠ 0 := hUa ▸ hne
+  have hLpos : 0 < ‖L‖ := norm_pos_iff.mpr hLne
+  have hcont : ContinuousAt U a := (hUd.differentiableAt (ball_mem_nhds a hR)).continuousAt
+  obtain ⟨δ, hδ, hδU⟩ := Metric.continuousAt_iff.mp hcont (‖L‖ / 2) (half_pos hLpos)
+  set ρ := min δ R with hρ
+  have hρpos : 0 < ρ := lt_min hδ hR
+  have hlow : ∀ z ∈ ball a ρ,
+      ENNReal.ofReal (‖L‖ ^ 2 / 4 * ‖z - a‖⁻¹ ^ 2) ≤ ENNReal.ofReal (‖u z‖ ^ 2 / ‖z - a‖ ^ 2) := by
+    intro z hz
+    by_cases hza : z = a
+    · subst hza; simp
+    apply ENNReal.ofReal_le_ofReal
+    have hzR : z ∈ Metric.ball a R := ball_subset_ball (min_le_right _ _) hz
+    have hzδ : dist z a < δ := lt_of_lt_of_le hz (min_le_left _ _)
+    have h1 := hδU hzδ
+    rw [hUa, dist_eq_norm] at h1
+    have h2 : ‖L‖ / 2 ≤ ‖u z‖ := by
+      rw [← hUu z ⟨hzR, hza⟩]
+      have := norm_sub_norm_le L (U z)
+      rw [norm_sub_rev] at this
+      linarith
+    have h3 : ‖L‖ ^ 2 / 4 ≤ ‖u z‖ ^ 2 := by nlinarith
+    rw [div_eq_mul_inv (‖u z‖ ^ 2), ← inv_pow]
+    gcongr
+  have htop := lintegral_inv_normSq_sub_ball_eq_top a hρpos
+  have hinf : ∫⁻ z in ball a ρ, ENNReal.ofReal (‖L‖ ^ 2 / 4 * ‖z - a‖⁻¹ ^ 2) = ∞ := by
+    have e : ∀ z : ℂ, ENNReal.ofReal (‖L‖ ^ 2 / 4 * ‖z - a‖⁻¹ ^ 2) =
+        ENNReal.ofReal (‖L‖ ^ 2 / 4) * ENNReal.ofReal (‖z - a‖⁻¹ ^ 2) := fun z ↦
+      ENNReal.ofReal_mul (by positivity)
+    simp_rw [e]
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, htop]
+    exact ENNReal.mul_top (by simp; positivity)
+  have : ∞ ≤ I := by
+    rw [← hinf]
+    calc ∫⁻ z in ball a ρ, ENNReal.ofReal (‖L‖ ^ 2 / 4 * ‖z - a‖⁻¹ ^ 2)
+        ≤ ∫⁻ z in ball a ρ, ENNReal.ofReal (‖u z‖ ^ 2 / ‖z - a‖ ^ 2) :=
+          lintegral_mono_ae ((ae_restrict_iff' measurableSet_ball).mpr
+            (Filter.Eventually.of_forall hlow))
+      _ ≤ I := lintegral_mono_set (ball_subset_ball (min_le_right _ _))
+  exact absurd hL2 (not_lt.mpr this)
 
 end BOC
