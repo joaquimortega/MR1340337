@@ -26,20 +26,29 @@ variable {Γ : Set ℂ} {ε : ℝ}
 
 theorem pairwiseDisjoint_ball_of_sep (hε : ∀ a ∈ Γ, ∀ b ∈ Γ, a ≠ b → ε ≤ dist a b) :
     Γ.PairwiseDisjoint (fun a ↦ Metric.ball a (ε / 2))
+
 theorem IsSeparated.finite_inter_ball (hΓ : IsSeparated Γ) (z : ℂ) (R : ℝ) :
     (Γ ∩ Metric.ball z R).Finite
+
 theorem IsSeparated.exists_ncard_le (hΓ : IsSeparated Γ) (R : ℝ) :
     ∃ N : ℕ, ∀ z : ℂ, (Γ ∩ Metric.ball z R).ncard ≤ N
+
 theorem IsSeparated.countable (hΓ : IsSeparated Γ) : Γ.Countable
+
 theorem IsSeparated.volume_eq_zero (hΓ : IsSeparated Γ) : volume Γ = 0
+
 theorem IsSeparated.isClosed (hΓ : IsSeparated Γ) : IsClosed Γ
+
 theorem IsSeparated.mono {Γ' : Set ℂ} (hΓ : IsSeparated Γ) (h : Γ' ⊆ Γ) : IsSeparated Γ'
+
 theorem IsSeparated.exists_tsum_lintegral_ball_le (hΓ : IsSeparated Γ) (R : ℝ) :
     ∃ N : ℕ, ∀ F : ℂ → ℝ≥0∞, Measurable F →
       ∑' a : Γ, ∫⁻ z in Metric.ball (a : ℂ) R, F z ≤ (N : ℝ≥0∞) * ∫⁻ z, F z
+
 theorem tsum_lintegral_ball_le_of_sep (hε0 : 0 < ε)
     (hε : ∀ a ∈ Γ, ∀ b ∈ Γ, a ≠ b → ε ≤ dist a b) (F : ℂ → ℝ≥0∞) (hF : Measurable F) :
     ∑' a : Γ, ∫⁻ z in Metric.ball (a : ℂ) (ε / 2), F z ≤ ∫⁻ z, F z
+
 theorem IsSeparated.locallyFinite_ball (hΓ : IsSeparated Γ) (R : ℝ) :
     LocallyFinite (fun a : Γ ↦ Metric.ball (a : ℂ) R)
 ```

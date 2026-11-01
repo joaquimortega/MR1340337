@@ -86,10 +86,12 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
     (hw : ContinuousOn w Ω) (hw0 : ∀ z ∈ Ω, 0 < w z)
     (hK : ContinuousOn K Ω) (hK0 : ∀ z ∈ Ω, 0 < K z)
     (hAP : ∀ γ : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) γ → HasCompactSupport γ → tsupport γ ⊆ Ω →
-      ∫⁻ z in Ω, ENNReal.ofReal (‖γ z‖ ^ 2 / K z) ≤ ∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / w z))
+      ∫⁻ z in Ω, ENNReal.ofReal (‖γ z‖ ^ 2 / K z) ≤
+        ∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / w z))
     {g : ℂ → ℂ} (hg : AEStronglyMeasurable g (volume.restrict Ω))
     (hgK : ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * K z) < ∞) :
     ∃ U : ℂ → ℂ,
-      ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * w z) ≤ ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * K z) ∧
+      ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * w z) ≤
+        ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * K z) ∧
       IsWeakDbarSol Ω U g
 ```

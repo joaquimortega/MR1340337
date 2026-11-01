@@ -23,7 +23,8 @@ Parameters: `1/4 ≤ t₁ < t₂ ≤ t₃ < t₄ < 1`.
 ```lean
 /-- Smooth bump in `t = |w|²`: `0` outside `(t₁, t₄)`, `1` on `[t₂, t₃]`, values in `[0,1]`. -/
 def bumpT (t₁ t₂ t₃ t₄ t : ℝ) : ℝ :=
-  Real.smoothTransition ((t - t₁) / (t₂ - t₁)) * (1 - Real.smoothTransition ((t - t₃) / (t₄ - t₃)))
+  Real.smoothTransition ((t - t₁) / (t₂ - t₁)) *
+    (1 - Real.smoothTransition ((t - t₃) / (t₄ - t₃)))
 /-- `c̃ = ∫_𝔻 log(1/|w|²) θ(|w|²) dλ(w) = ∫₀¹ log(1/t) θ(t)/(1−t)² dt`. -/
 def discConst (t₁ t₂ t₃ t₄ : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..1, Real.log (1 / t) * bumpT t₁ t₂ t₃ t₄ t / (1 - t) ^ 2

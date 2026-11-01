@@ -82,57 +82,102 @@ Consequences:
 ```lean
 theorem fderiv_apply_eq_dz_dbar {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (w : ℂ) :
     fderiv ℝ f z w = dz f z * w + dbar f z * conj w
+
 theorem differentiableAt_iff_dbar_eq_zero {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     DifferentiableAt ℂ f z ↔ dbar f z = 0
+
 theorem dbar_eq_zero_of_differentiableAt {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z) :
     dbar f z = 0
+
 theorem dz_eq_deriv {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z) : dz f z = deriv f z
-theorem dbar_add {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z) :
+
+theorem dbar_add {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
     dbar (fun w ↦ f w + g w) z = dbar f z + dbar g z
-theorem dbar_sub ... ; theorem dz_add ... ; theorem dz_sub ...
-theorem dbar_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z) :
+
+theorem dbar_sub {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    dbar (fun w ↦ f w - g w) z = dbar f z - dbar g z
+
+theorem dz_add {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    dz (fun w ↦ f w + g w) z = dz f z + dz g z
+
+theorem dz_sub {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    dz (fun w ↦ f w - g w) z = dz f z - dz g z
+
+theorem dbar_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
     dbar (fun w ↦ f w * g w) z = dbar f z * g z + f z * dbar g z
-theorem dz_mul ... (same shape)
+
+theorem dz_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z)
+    (hg : DifferentiableAt ℝ g z) :
+    dz (fun w ↦ f w * g w) z = dz f z * g z + f z * dz g z
+
 theorem dbar_const_mul (c : ℂ) {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     dbar (fun w ↦ c * f w) z = c * dbar f z
+
 theorem dbar_conj {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     dbar (fun w ↦ conj (f w)) z = conj (dz f z)
+
 theorem dz_conj {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     dz (fun w ↦ conj (f w)) z = conj (dbar f z)
+
 theorem dbar_cplx_eq_conj_dz (φ : ℂ → ℝ) (z : ℂ) : dbar (cplx φ) z = conj (dz (cplx φ) z)
+
 theorem dbar_cexp {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     dbar (fun w ↦ Complex.exp (f w)) z = Complex.exp (f z) * dbar f z
+
 theorem fderiv_real_eq_two_re_dz {φ : ℂ → ℝ} {z : ℂ} (hφ : DifferentiableAt ℝ φ z) (w : ℂ) :
     fderiv ℝ φ z w = 2 * (dz (cplx φ) z * w).re
+
 theorem dbar_comp_sub (f : ℂ → ℂ) (a z : ℂ) : dbar (fun w ↦ f (w - a)) z = dbar f (z - a)
+
 theorem dz_comp_sub (f : ℂ → ℂ) (a z : ℂ) : dz (fun w ↦ f (w - a)) z = dz f (z - a)
+
 theorem lap_comp_sub (φ : ℂ → ℝ) (a z : ℂ) : lap (fun w ↦ φ (w - a)) z = lap φ (z - a)
+
 theorem lap_add {φ ψ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) (hψ : ContDiffAt ℝ 2 ψ z) :
     lap (fun w ↦ φ w + ψ w) z = lap φ z + lap ψ z
+
 theorem lap_const_mul (c : ℝ) {φ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) :
     lap (fun w ↦ c * φ w) z = c * lap φ z
+
 theorem lap_congr {φ ψ : ℂ → ℝ} {z : ℂ} (h : φ =ᶠ[𝓝 z] ψ) : lap φ z = lap ψ z
+
 theorem continuousOn_lap {φ : ℂ → ℝ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hφ : ContDiffOn ℝ 2 φ Ω) :
     ContinuousOn (lap φ) Ω
+
 theorem dz_dbar_cplx {φ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) :
     dz (dbar (cplx φ)) z = (lap φ z : ℂ)
+
 theorem dbar_dz_cplx {φ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) :
     dbar (dz (cplx φ)) z = (lap φ z : ℂ)
+
 theorem lap_comp_normSq {F : ℝ → ℝ} {z : ℂ} (hF : ContDiffAt ℝ 2 F (‖z‖ ^ 2)) :
     lap (fun w ↦ F (‖w‖ ^ 2)) z = deriv F (‖z‖ ^ 2) + ‖z‖ ^ 2 * deriv (deriv F) (‖z‖ ^ 2)
+
 theorem lap_log_normSq {z : ℂ} (hz : z ≠ 0) : lap (fun w ↦ Real.log (‖w‖ ^ 2)) z = 0
+
 theorem lap_const_mul_normSq (α : ℝ) (z : ℂ) : lap (fun w ↦ α * ‖w‖ ^ 2) z = α
+
 theorem integral_dbar_eq_zero {A : ℂ → ℂ} (hA : ContDiff ℝ 1 A) (hc : HasCompactSupport A) :
     ∫ z, dbar A z = 0
+
 theorem integral_dz_eq_zero {A : ℂ → ℂ} (hA : ContDiff ℝ 1 A) (hc : HasCompactSupport A) :
     ∫ z, dz A z = 0
+
 theorem integral_mul_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {u α : ℂ → ℂ} (hu : ContDiffOn ℝ 1 u Ω)
     (hα : ContDiff ℝ 1 α) (hc : HasCompactSupport α) (hs : tsupport α ⊆ Ω) :
     ∫ z, u z * dbar α z = -∫ z, dbar u z * α z
+
 theorem isWeakDbarSol_of_contDiffOn {Ω : Set ℂ} (hΩ : IsOpen Ω) {u : ℂ → ℂ}
     (hu : ContDiffOn ℝ 1 u Ω) : IsWeakDbarSol Ω u (dbar u)
+
 theorem integral_mul_lap {g U : ℂ → ℝ} (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g)
     (hU : ContDiff ℝ 2 U) : ∫ z, g z * lap U z = ∫ z, lap g z * U z
+
 theorem lap_normSq_mul_exp {h : ℂ → ℂ} {ψ : ℂ → ℝ} {z : ℂ} (hh : Differentiable ℂ h)
     (hψ : ContDiffAt ℝ 2 ψ z) :
     lap (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w)) z =

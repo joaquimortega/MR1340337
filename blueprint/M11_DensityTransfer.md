@@ -44,10 +44,12 @@ def kernelSum (a b : ℝ) (Γ : Set ℂ) (z : ℂ) : ℝ := ∑' w : Γ, kernel 
 ```lean
 theorem IsSeparated.kernelSum_eq_sum {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
     (hab : a < b) (z : ℂ) :
-    kernelSum a b Γ z = ∑ w ∈ (hΓ.finite_inter_ball z (Real.sqrt b)).toFinset, kernel a b (z - w)
+    kernelSum a b Γ z =
+      ∑ w ∈ (hΓ.finite_inter_ball z (Real.sqrt b)).toFinset, kernel a b (z - w)
 theorem IsSeparated.contDiff_kernelSum {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
     (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (kernelSum a b Γ)
-theorem IsSeparated.kernelSum_nonneg ... : 0 ≤ kernelSum a b Γ z
+theorem IsSeparated.kernelSum_nonneg {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
+    (hab : a < b) (z : ℂ) : 0 ≤ kernelSum a b Γ z
 theorem IsSeparated.kernelSum_le_ncard {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
     (hab : a < b) (z : ℂ) :
     kernelSum a b Γ z ≤ (Real.pi * a)⁻¹ * (Γ ∩ Metric.ball z (Real.sqrt b)).ncard

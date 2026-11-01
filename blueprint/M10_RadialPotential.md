@@ -116,7 +116,8 @@ theorem profMass_le (ha : 0 < a) (hab : a < b) : profMass a b ≤ b
 
 theorem contDiff_kernel (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (kernel a b)
 theorem kernel_nonneg (ha : 0 < a) (hab : a < b) (z : ℂ) : 0 ≤ kernel a b z
-theorem kernel_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) : kernel a b z = 0
+theorem kernel_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) :
+    kernel a b z = 0
 theorem integral_kernel (ha : 0 < a) (hab : a < b) : ∫ z, kernel a b z = 1
 theorem kernel_le_indicator (ha : 0 < a) (hab : a < b) (z : ℂ) :
     kernel a b z ≤ (Real.pi * a)⁻¹ * (Metric.ball (0 : ℂ) (Real.sqrt b)).indicator 1 z
@@ -125,7 +126,8 @@ theorem indicator_le_kernel (ha : 0 < a) (hab : a < b) (z : ℂ) :
 theorem kernel_le (ha : 0 < a) (hab : a < b) (z : ℂ) : kernel a b z ≤ (Real.pi * a)⁻¹
 
 -- generic profile API
-theorem IsProfile.contDiff_gFn {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) : ContDiff ℝ (⊤ : ℕ∞) (gFn p)
+theorem IsProfile.contDiff_gFn {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
+    ContDiff ℝ (⊤ : ℕ∞) (gFn p)
 theorem IsProfile.gFn_of_ge {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {t : ℝ} (ht : b ≤ t) :
     gFn p t = t⁻¹
 theorem IsProfile.contDiff_sFn {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
@@ -145,21 +147,25 @@ theorem IsProfile.exists_abs_sFn_le {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile 
 theorem IsProfile.exists_wFn_ge {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {η : ℝ} (hη : 0 < η) :
     ∃ C : ℝ, ∀ z : ℂ, η ≤ ‖z‖ → -C ≤ wFn p b z
 theorem sFn_le_sFn_of_gFn_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (h₁ : IsProfile p₁ b₁)
-    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, gFn p₂ τ ≤ gFn p₁ τ) (t : ℝ) : sFn p₂ b₂ t ≤ sFn p₁ b₁ t
+    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, gFn p₂ τ ≤ gFn p₁ τ) (t : ℝ) :
+    sFn p₂ b₂ t ≤ sFn p₁ b₁ t
 -- plane instance
 theorem isProfile_planeProfile (ha : 0 < a) (hab : a < b) : IsProfile (planeProfile a b) b
 theorem contDiff_gFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (gFun a b)
 theorem gFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) : gFun a b t = t⁻¹
 theorem contDiff_sFun (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (sFun a b)
-theorem sFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) : sFun a b t = -Real.log t
+theorem sFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) :
+    sFun a b t = -Real.log t
 theorem lap_sFun_normSq (ha : 0 < a) (hab : a < b) (z : ℂ) :
     lap (fun w ↦ sFun a b (‖w‖ ^ 2)) z = -Real.pi * kernel a b z
 theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) :
     ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) b, |sFun a b t| ≤ C
 
-theorem contDiffOn_wFun (ha : 0 < a) (hab : a < b) : ContDiffOn ℝ (⊤ : ℕ∞) (wFun a b) {0}ᶜ
+theorem contDiffOn_wFun (ha : 0 < a) (hab : a < b) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (wFun a b) {0}ᶜ
 theorem wFun_nonpos (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) : wFun a b z ≤ 0
-theorem wFun_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) : wFun a b z = 0
+theorem wFun_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) :
+    wFun a b z = 0
 theorem lap_wFun (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) :
     lap (wFun a b) z = -Real.pi * kernel a b z
 theorem exists_wFun_ge (ha : 0 < a) (hab : a < b) {η : ℝ} (hη : 0 < η) :

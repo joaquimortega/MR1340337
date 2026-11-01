@@ -95,7 +95,11 @@ For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` densit
 - p. 121: "If the sequence `z_j` satisfies the hypothesis in Theorem 4(a)" should read "Theorem 3(a)". At this point the paper is proving Theorem 3, whose hypothesis is thinness with respect to `Δ̃φ`.
 - p. 122: "The hypothesis on ν from Theorem 4(b)" should read "Theorem 3(b)".
 
-### N-14 (T, minor) — p. 121: `∂g(φ_{z_j}(z))` should be `∂̄g(φ_{z_j}(z))`.
+### N-14 (cosmetic, confirmed by referee) — p. 121: `∂g(φ_{z_j}(z))`
+One would expect `∂̄g(φ_{z_j}(z))`. Since the cut-off `g` is real, `|∂g| = |∂̄g|`, so the inequality is correct as written. This is notation only.
+
+### N-14b (T, confirmed) — p. 121: "Since `∂̄f` vanishes when `ρ(z, z_j) < ε₀`"
+This should be `ε₀/2`: `g ≡ 1` only on `|·| < ε₀/2`, so `∂̄f` is supported in `ε₀/2 ≤ ρ(z,z_j) ≤ ε₀`. The plane analogue on p. 115 correctly says `Δ(z_j, ε₀/2)`.
 
 ### N-15 (T, confirmed) — p. 123, first display
 "`δ/2 ∫ |h|² e^{-φ}/(1−|z|²) dm ≤ δ/2 ∫ |h|² e^{-ψ} dm ≤ ∫ |h|² e^{-ψ} dν_ε`". The middle term lacks the factor `1/(1−|z|²)`. Without it the first inequality is false in general, since `1/(1−|z|²)` is unbounded. The correct chain is
@@ -107,12 +111,20 @@ The cut-offs `g_r` need, besides "`Δ̃g_r` uniformly bounded", the gradient bou
 `Δ((1−|z|²)g) = −g − 2Re(z̄ ∂̄g) + (1−|z|²)Δg`
 together with `U ∈ L¹(dm/(1−|z|²))`. The first term is `≤ 0`; the other two tend to 0 by dominated convergence. A natural choice is `g_r(z) = χ((1−|z|²)/(1−r²))`.
 
-### N-17 (G, confirmed) — p. 120: `Δ̃(φ∗ξ_r) = (Δ̃φ)∗ξ_r`
-The justification "since `Δ̃(φ(ϕ)) = (Δ̃φ)∘ϕ`" is incomplete. In `(φ∗ξ_r)(z) = ∫ ξ_r(φ_z(ζ))φ(ζ)dλ(ζ)`, the map `z ↦ φ_z(ζ)` is not holomorphic in `z`. One needs:
-- `|φ_z(ζ)| = |φ_ζ(z)|`, to differentiate the kernel in `z`;
-- self-adjointness of `Δ̃` with respect to `dλ`.
+### N-17 (G, confirmed; corrected after review) — p. 120: `Δ̃(φ∗ξ_r) = (Δ̃φ)∗ξ_r`
+The justification "since `Δ̃(φ(ϕ)) = (Δ̃φ)∘ϕ`" is incomplete. In `(φ∗ξ_r)(z) = ∫ ξ_r(φ_z(ζ))φ(ζ)dλ(ζ)`, the map `z ↦ φ_z(ζ)` is not holomorphic in `z`. One needs either:
+- to write `(φ∗ξ_r)(z) = ∫ ξ_r(η) φ(φ_z η) dλ(η)` and use that `(z,η) ↦ φ_z(η)` is real-analytic, together with an averaging argument over rotations; or
+- `|φ_z(ζ)| = |φ_ζ(z)|` and self-adjointness of `Δ̃` with respect to `dλ`, as in our M19, for smooth kernels.
 
-Moreover, with the discontinuous `ξ_r`, the function `φ∗ξ_r` need not be `C²`, which Theorem 3 requires. **Formalization:** smooth invariant kernels (blueprint M17, M19).
+(An earlier version of this entry also claimed that `φ∗ξ_r` need not be `C²`. That is **wrong**, as the M15–M20 referee pointed out: the first representation shows `φ∗ξ_r ∈ C²(𝔻)` whenever `φ ∈ C²(𝔻)`.)
+
+**Formalization:** we use smooth invariant kernels `K̃` close to `ξ_r` in `L¹(λ)` (blueprint M17, M19). The commutation is then a clean integration by parts.
+
+### N-17b (G, confirmed) — p. 122: "We can choose r and t close enough to one and ε small enough so that `ν_ε ∗ ξ_r > Δ̃φ + δ/2`"
+`r` is fixed by the density hypothesis, so it cannot be chosen. Moreover, smoothing `ν` at scale `ε` loses part of the mass of points with `|φ_z(z_i)|` close to `1/2` or to `r`: `ξ_r` jumps there, by `log 4 / c_r` at `1/2`. So the inequality needs an argument of the kind discussed in N-04. **Formalization:** we smooth the *kernel* (`K̃`, M17) rather than `ν`, and use separate small bumps `β_ε`.
+
+### N-17c (T, minor) — p. 123: "`sup_{|z − z_j| < ε}`"
+This should be `sup_{ρ(z,z_j) < ε}`.
 
 ### N-18 (G, minor) — p. 119: the parameter r
 `ξ_r` is defined only for `1/2 < r < 1`. The definitions of thin/dense in the disc implicitly require `r > 1/2`.
@@ -126,7 +138,7 @@ Moreover, with the discontinuous `ξ_r`, the function `φ∗ξ_r` need not be `C
 
 ## Section 4 (uniform norms)
 
-### N-20 (E, confirmed) — p. 125: definition of interpolation for `BF_φ(𝔻)`
+### N-20 (E, confirmed; also checked by an independent referee) — p. 125: definition of interpolation for `BF_φ(𝔻)`
 The paper defines:
 - `BF_φ(𝔻) = {f ∈ H(𝔻) : sup_𝔻 |f(z)|² e^{-φ} ≤ C}`;
 - Γ interpolating if "for any sequence `{c_j}` such that `sup |c_j|² e^{-φ(z_j)} (1 − |z_j|²) ≤ C` there is `f ∈ BF_φ` with `f(z_j) = c_j`".
@@ -135,15 +147,22 @@ As written, the property fails for every infinite Γ:
 - Take `c_j := e^{φ(z_j)/2}(1−|z_j|²)^{-1/2}`. It satisfies the data condition.
 - But any `f` with `f(z_j) = c_j` has `|f(z_j)|² e^{-φ(z_j)} = (1−|z_j|²)^{-1}`, which is unbounded since `|z_j| → 1`.
 
-The factor `(1−|z_j|²)` must be dropped: data condition `sup|c_j|²e^{-φ(z_j)} ≤ C`. With this correction, for `φ = α log 1/(1−|z|²)` Theorem 6 reads: `D⁺ < α` implies interpolation in the growth space `sup |f|²(1−|z|²)^α < ∞`. That is Seip's sharp sufficient condition, in the paper's normalization of `D⁺`. **Formalization:** `IsDiskBFInterpolating` uses the corrected condition.
+(If Γ has an accumulation point inside `𝔻`, interpolation fails anyway, by the identity theorem.)
+
+The factor `(1−|z_j|²)` must be dropped: data condition `sup|c_j|²e^{-φ(z_j)} ≤ C`. The referee confirmed this choice in three ways:
+- The Theorem G argument, with `η ≍ 1/(1−|z|²)` and `|∂̄f| ≲ |c_j| e^{(φ−φ(z_j))/2}/(1−|z_j|²)`, produces exactly this data condition.
+- The sharpness check below holds.
+- The alternative fix (putting `(1−|z|²)` into the `BF` norm) amounts to the statement for `φ + log 1/(1−|z|²)`. That is true but not sharp. With this correction, for `φ = α log 1/(1−|z|²)` Theorem 6 reads: `D⁺ < α` implies interpolation in the growth space `sup |f|²(1−|z|²)^α < ∞`. That is Seip's sharp sufficient condition, in the paper's normalization of `D⁺`. **Formalization:** `IsDiskBFInterpolating` uses the corrected condition.
 
 ### N-21 (T, minor) — p. 125: mixed exponents
 "`sup |u|² e^{-φ} ≤ C sup |∂̄f|² e^{-ψ/2} ≤ C sup |c_j|² e^{-φ}`" mixes `e^{-ψ}` and `e^{-ψ/2}`. Presumably it means `sup|u|e^{-φ/2} ≤ C sup|∂̄f|e^{-ψ/2} ≤ C sup|c_j|e^{-φ(z_j)/2}`, consistent with Theorem F.
 
 ### N-22 (G, confirmed) — p. 125: gaps in the proof of Theorem 5
-1. Theorem F is applied to the singular weight `ψ = φ + v`. That needs F for plurisubharmonic weights with log poles, and canonical solutions in `L²(e^{-ψ})` for such weights.
+1. Theorem F is applied to the singular weight `ψ = φ + v`. Theorem F as quoted is for arbitrary plurisubharmonic `ψ`, log poles included, so this is *not* a gap in the paper. It is a limitation of our formalization, whose ∂̄-machinery handles only weights that are `C²` off a discrete set.
 2. "It is even enough to assume that h is harmonic in `Δ_z`, since any such h can be approximated by functions that are globally defined": the approximation must be uniform enough to pass to the limit in the canonical solution. This is not argued.
 3. "By a normal family argument": for sup norms this needs Montel's theorem (Arzelà–Ascoli with Cauchy estimates), together with the observation that the constants do not depend on the number of points.
+
+4. The proof of Theorem 5 uses the pointwise bound `Δψ = Δφ + ν − ν∗χ_r ≥ δ + ν` (p. 124), i.e. the hypothesis of Theorem 1(a). Theorem 5, however, assumes the *averaged* hypothesis of Theorem 2(a). The reduction `φ → φ∗χ_r` (as in the proof of Theorem 2) is left implicit. The same holds for Theorem 6 versus Theorem 4(a). The factor `π` is again missing in `Δψ` (cf. N-02).
 
 Section 4 is a sketch. **Formalization:** conditional statements only, as a stretch goal (blueprint M20).
 

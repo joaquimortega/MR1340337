@@ -95,6 +95,7 @@ Mirror of M12.
 /-- **Theorem 3(a).** -/
 theorem theorem3a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (ht : IsDiskThin φ Γ) : IsDiskInterpolating φ Γ
+
 /-- **Theorem 3(b).** -/
 theorem theorem3b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDense φ Γ) : IsDiskSampling φ Γ

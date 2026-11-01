@@ -20,11 +20,11 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 | Thm E (Ohsawa) + Appendix | weighted `∂̄` on the disc | `BOC.theoremE` | M16 | P3 |
 | Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
-| Thm 5, 6 (§4) | uniform norms, conditional on Thms F, G of [Be2], [Be3] | `BOC.theorem5_of_F`, `BOC.theorem6_of_G` | M20 | P5 (stretch) |
+| Thm 5, 6 (§4) | uniform norms, conditional on Thm F [Be3] and Thm G [Be2] | `BOC.theorem5_of_F`, `BOC.theorem6_of_G` | M20 | P5 (stretch) |
 
 Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. M00 contains sanity lemmas showing that our density notions specialize correctly for `φ = α|z|²`.
 
-Theorems F and G are external results (Berndtsson, Duke 1992 and J. Geom. Anal.). They are not proved here. If §4 is attempted, F and G enter as explicit `Prop` hypotheses of the §4 theorems, never as `axiom`s. That way `comparator`'s `permitted_axioms` stays `[propext, Quot.sound, Classical.choice]`.
+Theorems F and G are external results: F is from [Be3] (Berndtsson, J. Geom. Anal.), G from [Be2] (Berndtsson, Duke Math. J. 66, 1992). They are not proved here. If §4 is attempted, F and G enter as explicit `Prop` hypotheses of the §4 theorems, never as `axiom`s. That way `comparator`'s `permitted_axioms` stays `[propext, Quot.sound, Classical.choice]`.
 
 ## 2. Global design decisions
 

@@ -43,8 +43,8 @@ theorem goodWeight_phiAvg {φ : ℂ → ℝ} (hφ : GoodWeight φ) {r : ℝ} (hr
     GoodWeight (phiAvg φ r)
 theorem abs_phiAvg_sub_le {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {M : ℝ} (hM : ∀ z, |lap φ z| ≤ M)
     {r : ℝ} (hr : 0 < r) (z : ℂ) : |phiAvg φ r z - φ z| ≤ 128 * M * r ^ 2
-theorem isSampling_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} {K : ℝ} (hK : ∀ z, |φ z - φ' z| ≤ K)
-    (h : IsSampling φ' Γ) : IsSampling φ Γ
+theorem isSampling_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} {K : ℝ}
+    (hK : ∀ z, |φ z - φ' z| ≤ K) (h : IsSampling φ' Γ) : IsSampling φ Γ
 theorem isInterpolating_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} {K : ℝ}
     (hK : ∀ z, |φ z - φ' z| ≤ K) (h : IsInterpolating φ' Γ) : IsInterpolating φ Γ
 /-- **Theorem 2(a).** -/

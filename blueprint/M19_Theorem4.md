@@ -42,7 +42,8 @@ def invConv (f : ℂ → ℝ) (K : ℂ → ℝ) (z : ℂ) : ℝ :=
 theorem isDiskSampling_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} {K : ℝ}
     (hK : ∀ z ∈ 𝔻, |φ z - φ' z| ≤ K) (h : IsDiskSampling φ' Γ) : IsDiskSampling φ Γ
 theorem isDiskInterpolating_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} {K : ℝ}
-    (hK : ∀ z ∈ 𝔻, |φ z - φ' z| ≤ K) (h : IsDiskInterpolating φ' Γ) : IsDiskInterpolating φ Γ
+    (hK : ∀ z ∈ 𝔻, |φ z - φ' z| ≤ K) (h : IsDiskInterpolating φ' Γ) :
+    IsDiskInterpolating φ Γ
 /-- **Theorem 4(a).** -/
 theorem theorem4a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (ht : IsDiskThinAvg φ Γ) : IsDiskInterpolating φ Γ
