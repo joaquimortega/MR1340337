@@ -291,3 +291,14 @@ Constraints the proof places on `ε`:
 
 The constant in (7) is uniform in `t ∈ (0,1)` and `ε`, as the absorption requires (cf. N-09).
 
+### I-15 (M19) — Theorem 4 fully formalized; the gap of N-17 made precise
+We use `φ' = φ ∗ K̃`, with `K̃` the smooth kernel of M17. Its closeness to `ξ_r` needs no limit argument:
+- `0 ≤ K̃ ≤ xiRaw_r / c̃`, and both kernels have λ-mass 1;
+- hence `|f∗K̃ − f∗ξ_r| ≤ M(c_r/c̃ − 1)` for `0 ≤ f ≤ M`.
+
+The identity `Δ̃(φ∗K) = (Δ̃φ)∗K` (paper p. 120) needs two steps the paper omits:
+1. **Differentiating in `z` under the integral.** `z ↦ φ_z(ζ)` is not holomorphic in `z`. One first uses radiality, `K(φ_z ζ) = K(φ_ζ z)`, so that `Δ̃_z [K(φ_ζ z)] = (Δ̃K)(φ_ζ z)` by Möbius invariance. Dominating the derivatives requires joint `C²` regularity in `(z, ζ)` and compact support of `K` in 𝔻.
+2. **Self-adjointness of `Δ̃` with respect to `dλ`.** This is Green's identity, which moves `Δ̃` from the kernel onto `φ`. It needs `K∘φ_z` compactly supported in 𝔻 and `φ ∈ C²`.
+
+For the paper's discontinuous `ξ_r`, step 2 would also need an approximation argument; smoothing the kernel avoids it.
+

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Interpolation and sampling in weighted Fock and Bergman spaces (Berndtsson–Ortega-Cerdà 1995)"
+  description: >-
+    A Lean 4 / Mathlib formalization of the main results of B. Berndtsson and J. Ortega-Cerdà,
+    "On interpolation and sampling in Hilbert spaces of analytic functions" (J. reine angew. Math.
+    464, 1995).
+
+    Setting: weighted Fock spaces F²_φ = {h entire : ∫|h|²e^{-φ} < ∞} with C² weights of bounded
+    Laplacian, and weighted Bergman spaces F²_φ(𝔻) in the unit disc. In both settings the main
+    results are density criteria for sampling and interpolating sequences:
+      - Theorem 1: a uniformly separated sequence that is thin (resp. dense) with respect to Δφ is
+        interpolating (resp. sampling).
+      - Theorem 2: the same with the averaged Laplacian.
+      - Theorems 3 and 4: the disc versions, with the invariant Laplacian and invariant convolution.
+
+    The proofs use L²-estimates for ∂̄:
+      - Hörmander's estimate on arbitrary open subsets of ℂ;
+      - Ohsawa's estimate in the disc (the paper's Theorem E, proved as in its Appendix).
+
+    These rest on a self-contained ∂̄ toolkit built on top of Mathlib: Wirtinger calculus, the
+    Cauchy–Pompeiu formula and Cauchy transform, Weyl's lemma for ∂̄, L² removable singularities,
+    and a Hahn–Banach/Riesz duality lemma.
+  authors:
+    - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On interpolation and sampling in Hilbert spaces of analytic functions"
+    authors:
+      - "Bo Berndtsson"
+      - "Joaquim Ortega-Cerdà"
+    id: "J. reine angew. Math. 464 (1995), 109–128; doi:10.1515/crll.1995.464.109"
+    type: "article"
+    location: "Sections 2–3 and the Appendix (Theorems 1, 2, 3, 4, E); Section 4 is not formalized"
+    relationship: "formalizes"
+    note: >-
+      Faithful statements of Theorems 1–4 and E for C² weights. Several auxiliary constructions
+      are replaced by smoother equivalents; see fidelity.divergences. Errata, gaps and
+      simplifications found in the source are recorded in NOTEBOOK.md.
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.CV", "math.FA"]
+  msc2020: ["30H20", "30E05", "32W05", "46E22"]
+
+status:
+  scope: "TO BE FILLED AT THE END"
+  sorry_count: -1
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "TO BE FILLED AT THE END"
+      prompting_notes: "TO BE FILLED AT THE END"
+  notes: "TO BE FILLED AT THE END"
+
+fidelity:
+  divergences: "TO BE FILLED AT THE END"
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: "TO BE FILLED AT THE END"
+
+alignment: {}
