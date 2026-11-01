@@ -253,3 +253,12 @@ The final interpolating function is assembled as follows:
 
 `h` is holomorphic across each `z_j` because `f − H` has a removable singularity with value 0 there (L² removability, M06).
 
+### I-12 (M16) — Theorem E fully formalized
+Following the Appendix:
+- Apply the a-priori estimate (9) to `Φ = ψ + φ₀` and `α = γ(1 − |z|²)`.
+- Then use M08's duality with `w = e^{-ψ}/(1−|z|²)` and `K = C_δ e^{-ψ}(1−|z|²)`, where `C_δ = 2/δ + 4/δ²`.
+
+Remarks:
+- After the substitution, `∂̄α = (1−|z|²)∂̄γ − zγ`. The cross term only needs `|z|² ≤ 1`, so the paper's inequality (10), `Δφ₀ ≥ |∂φ₀|²`, is used only in the trivial form `|z|² ≤ 1`. This is a mild simplification.
+- The Appendix writes `∂/∂z` where the conjugate convention of (9) is meant. This is cosmetic (cf. N-19).
+
