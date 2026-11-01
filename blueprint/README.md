@@ -20,7 +20,7 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 | Thm E (Ohsawa) + Appendix | weighted `∂̄` on the disc | `BOC.theoremE` | M16 | P3 |
 | Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
-| Thm 5, 6 (§4) | uniform norms, conditional on Thm F [Be3] and Thm G [Be2] | `BOC.theorem5_of_F`, `BOC.theorem6_of_G` | M20 | P5 (stretch) |
+| Thm 5, 6 (§4) | uniform norms, resting on Thm F [Be3] and Thm G [Be2] | — (not formalized; definitions only, see M20) | M20 | — |
 
 Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. Sanity lemmas (`lap_const_mul_normSq` in M01, `invLap_log_bergman` in M15) check the Laplacian normalisation for the model weights `α|z|²` and `α log 1/(1−|z|²)`.
 

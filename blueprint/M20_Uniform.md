@@ -35,22 +35,6 @@ The argument also uses:
    - Then exhaust Γ, using Arzelà–Ascoli on compacts.
 3. **Theorem 6 (conditional, corrected statement).** Uses `IsDiskBFInterpolating` with the **corrected** data condition (see NOTEBOOK).
 
-## Lean statements (scaffold)
+## Lean status
 
-```lean
-/-- Hypothesis-form of Theorem F ([Be3], uniform estimates for the canonical solution of `∂̄`),
-as used in the proof of Theorem 5 (to be refined).
-
-**PLACEHOLDER.**  This is currently defined as `True`, so it carries no information and
-`theorem5_of_F` below is, as stated, an *unconditional* claim of Theorem 5.  It must be replaced
-by the precise formulation (quantifying over the weights `ψ = φ + v` produced by the
-construction of M13, with `lap ψ ≥ δ` off `Γ`, and asserting
-`sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}` for the canonical solution) before §4 is attempted;
-see `blueprint/M20_Uniform.md`. -/
-def TheoremF_plane : Prop := True
-
-theorem theorem5_of_F (hF : TheoremF_plane) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
-    (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ
-```
-
-(In the scaffold `TheoremF_plane` is left as an explicit `def … : Prop` with a precise docstring. It is **not** part of the comparator challenge unless §4 is completed.)
+**Not formalized.** The scaffold first contained a placeholder `def TheoremF_plane : Prop := True` together with a `sorry`'d `theorem5_of_F`. The independent statement audit flagged this as misleading: a `True` hypothesis makes the "conditional" theorem an unconditional claim. The placeholder was removed. `Uniform/Section4.lean` now only documents the situation. The definitions `MemBF`, `IsBFInterpolating`, `MemDiskBF` and `IsDiskBFInterpolating` (corrected, N-20) remain in `Defs.lean`.
