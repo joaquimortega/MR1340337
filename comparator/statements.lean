@@ -57,6 +57,14 @@ sequence satisfying the hypothesis of Theorem 2(a) is interpolating for `BF_φ`.
 theorem theorem5 (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
     (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
 
+/-- **Theorem F** of [Be3], in the generality used for Theorem 5 (one variable, weights
+`ψ₀ + ∑ log|z - s|²` with `ψ₀ ∈ C²`, `Δψ₀ ≥ δ`): proved in the project (blueprint M21). -/
+theorem theoremF_holds : TheoremF := sorry
+
+/-- **Theorem 5** (unconditional): `theorem5` combined with `theoremF_holds`. -/
+theorem theorem5_uncond (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
+    (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
+
 /-- **Theorem 6** (conditional on Theorem G of [Be2], stated as `TheoremG`): a separated sequence
 in the disc satisfying the hypothesis of Theorem 4(a) is interpolating for `BF_φ(𝔻)` (corrected
 definition, NOTEBOOK N-20). -/

@@ -19,9 +19,12 @@ project:
     with the invariant Laplacian and the invariant convolution.
 
     Uniform norms (Theorems 5 and 6). The analogous interpolation results for spaces with sup
-    norms, BF_φ and BF_φ(𝔻), are proved conditionally on the two external results the paper quotes
-    and uses as black boxes: Theorems F and G of Berndtsson [Be3], [Be2]. These are stated as
-    explicit Prop hypotheses, never as axioms.
+    norms, BF_φ and BF_φ(𝔻). The paper uses two external results as black boxes: Theorems F and G
+    of Berndtsson [Be3], [Be2].
+      - Theorem F is proved here, in the one-variable form needed (blueprint M21), so Theorem 5 is
+        unconditional.
+      - Theorem G is not proved. Theorem 6 is proved conditionally on it, stated as an explicit
+        Prop hypothesis, never as an axiom.
 
     Tools. The ∂̄-estimates used in the proofs are also formalized:
       - Hörmander's L² estimate on arbitrary open subsets of ℂ;
@@ -44,7 +47,7 @@ sources:
       - "Joaquim Ortega-Cerdà"
     id: "J. reine angew. Math. 464 (1995), 109–128; doi:10.1515/crll.1995.464.109"
     type: "article"
-    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorems 5, 6, conditional on Theorems F, G), Appendix (proof of Theorem E)"
+    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorem 5; Theorem 6 conditional on Theorem G), Appendix (proof of Theorem E)"
     relationship: "formalizes"
     note: >-
       Faithful statements of Theorems 1–4 and E for C² weights. Hörmander's estimate, which the
@@ -65,11 +68,15 @@ sources:
   - title: "Uniform estimates with weights for the ∂̄-equation"
     authors:
       - "Bo Berndtsson"
-    id: "J. Geom. Anal. (cited as [Be3], 'to appear', in the article)"
+    id: "J. Geom. Anal. 7 (1997), no. 2 (cited as [Be3], 'to appear', in the article)"
     type: "article"
-    location: "Theorem F as quoted on p. 125 of the article"
+    location: "Theorem F as quoted on p. 125 of the article; the twisting idea of Theorem 4 of [Be3]"
     relationship: "background"
-    note: "Not proved. Used as an explicit hypothesis (BOC.TheoremF) of BOC.theorem5, in a form implied by the quoted statement."
+    note: >-
+      Not assumed. The one-variable case needed for Theorem 5 (weights ψ₀ + Σ log|z−s|², Δψ₀ ≥ δ,
+      smooth compactly supported data) is proved as BOC.theoremF_holds (blueprint M21). The proof
+      twists Hörmander's estimate by the weight −2 log(1 + b|z−z₀|²) and then uses a local
+      mean-value argument.
     author_endorsement: "n/a"
   - title: "Weighted estimates for ∂̄ in C"
     authors:
@@ -91,11 +98,11 @@ status:
   scope: >-
     All results of the article.
       - Proved unconditionally: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b), Theorem E (with its
-        Appendix proof), and Hörmander's estimate.
-      - Proved conditionally: Theorems 5 and 6 (Section 4, uniform norms), on the external
-        Theorems F [Be3] and G [Be2]. These are stated as explicit Prop hypotheses
-        (BOC.TheoremF, BOC.TheoremG), formulated so that they are implied by the statements
-        quoted in the article.
+        Appendix proof), Hörmander's estimate, Theorem F of [Be3] in the one-variable form needed
+        (BOC.theoremF_holds), and Theorem 5 (BOC.theorem5_uncond).
+      - Proved conditionally: Theorem 6 (uniform norms in the disc), on the external Theorem G of
+        [Be2]. It is stated as an explicit Prop hypothesis (BOC.TheoremG), formulated so that it is
+        implied by the statement it comes from.
       - Theorem 6 uses a corrected definition of interpolation for BF_φ(𝔻): as printed, the
         property fails for every infinite Γ (NOTEBOOK N-20).
   sorry_count: 0
@@ -168,8 +175,20 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies:
-        - statement: "Theorem F (sup-norm estimate for the L²-minimal solution of ∂̄ with psh weights, i∂∂̄ψ > δ), restricted to weights with finitely many log poles and smooth compactly supported data; formalized as the hypothesis BOC.TheoremF"
+        - statement: "Theorem F (sup-norm estimate for the L²-minimal solution of ∂̄ with psh weights, i∂∂̄ψ > δ), restricted to weights with finitely many log poles and smooth compactly supported data; formalized as the hypothesis BOC.TheoremF (discharged by BOC.theoremF_holds, see BOC.theorem5_uncond)"
           source: "Uniform estimates with weights for the ∂̄-equation"
+    - declaration: "BOC.theoremF_holds"
+      file: "BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem5_uncond"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem5Unconditional.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "BOC.theorem6"
       file: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
       sorry_count: 0
@@ -260,10 +279,12 @@ fidelity:
        - The local Riesz decomposition is replaced by a Cauchy-transform construction (blueprint
          M07).
        - Theorem 4 uses the invariant convolution with a smooth kernel close to ξ_r.
-    5. Section 4 is formalized conditionally.
-       - Theorems F and G enter as Prop hypotheses. They are restricted to weights with finitely
-         many log poles and to smooth compactly supported data, with pointwise premises and
-         a.e. conclusions. In G, strict subharmonicity Δψ₀ > 0 is also required.
+    5. Section 4: Theorem 5 is unconditional; Theorem 6 is conditional on Theorem G.
+       - Theorems F and G enter as Prop hypotheses of BOC.theorem5 and BOC.theorem6. TheoremF is
+         then proved (BOC.theoremF_holds, blueprint M21), giving BOC.theorem5_uncond.
+       - Both Props are restricted to smooth compactly supported data, with pointwise premises
+         and a.e. conclusions. F allows weights with finitely many log poles. In G, strict
+         subharmonicity Δψ₀ > 0 is also required.
        - Each restriction only weakens the hypothesis, so each Prop is implied by the theorem as
          quoted in the paper (blueprint M20).
        - The definition of interpolation for BF_φ(𝔻) corrects an erratum of the paper (NOTEBOOK
@@ -356,10 +377,15 @@ alignment:
       module: "BerndtssonOrtegaCerda/Disc/Theorem4.lean"
       status: "proved"
     - source: "Theorem 5 (Section 4)"
-      lean: "BOC.theorem5"
-      module: "BerndtssonOrtegaCerda/Uniform/Theorem5.lean"
-      status: "literature-dependency"
-      note: "proved, with Theorem F of [Be3] as the explicit hypothesis BOC.TheoremF"
+      lean: "BOC.theorem5_uncond (and BOC.theorem5 : TheoremF → …)"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem5Unconditional.lean"
+      status: "proved"
+      note: "BOC.theorem5 assumes TheoremF; BOC.theorem5_uncond discharges it with BOC.theoremF_holds"
+    - source: "Theorem F of [Be3] (quoted on p. 125), one-variable case"
+      lean: "BOC.theoremF_holds"
+      module: "BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean"
+      status: "proved"
+      note: "blueprint M21"
     - source: "Theorem 6 (Section 4)"
       lean: "BOC.theorem6"
       module: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
@@ -369,7 +395,7 @@ alignment:
       lean: "BOC.TheoremF, BOC.TheoremG"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "literature-dependency"
-      note: "Prop formulations implied by the quoted statements; see blueprint M20 §1"
+      note: "Prop formulations implied by the quoted statements; see blueprint M20 §1. TheoremF is proved (BOC.theoremF_holds, M21); TheoremG remains a hypothesis."
     - source: "Canonical solutions, normal families (implicit in Section 4)"
       lean: "BOC.exists_canonicalSol, BOC.IsCanonicalSol.twist, BOC.IsWeakDbarSol.of_diff_finset, BOC.exists_holomorphic_clusterPt"
       module: "BerndtssonOrtegaCerda/Uniform/Canonical.lean"

@@ -368,3 +368,16 @@ Points the paper leaves implicit:
 - The lower bound `ψ_S ≥ φ − C` on the support of `∂̄f_S` must be uniform in `S`. This needs counting points in pseudo-discs.
 - The a.e. bound from Theorem G becomes a bound everywhere only through continuity of `|h|e^{-φ/2}`.
 
+
+### I-19 (M21) — Theorem F proved for the weights of Theorem 5; Theorem 5 is unconditional
+The `TheoremF` hypothesis of `theorem5` is now proved: `theoremF_holds : TheoremF` (`Uniform/TheoremFProof.lean`, blueprint M21). Hence `theorem5_uncond`, which uses only the standard axioms.
+
+In one variable, with weights `ψ = ψ₀ + Σ_{s∈S} log|z−s|²` (`ψ₀ ∈ C²`, `Δψ₀ ≥ δ`), Theorem F has a short proof that uses only tools already in the project:
+1. **Twist.** Use the `L¹` twist `e^{η} = (1 + b|z−z₀|²)^{-2}`, `b = δ/8`. Then `Δη ≥ −δ/4` and `|∂̄η|² ≤ δ/8`.
+2. **Comparison.** Compare the canonical solution `u` of `∂̄u = f` in `L²(e^{-ψ})` with Hörmander's solution for the weight `ψ + η`. The poles of `S` are removed by `of_diff_finset`, applied to the difference.
+3. **Minimality and absorption.** Minimality of `u` gives `∫|u|²e^{η−ψ} ≤ (8/δ)∫|f|²e^{η−ψ}` after absorbing the `u∂̄η` term. This is the idea behind Theorem 4 of [Be3]: Hörmander's estimate for the canonical solution with a twisted weight.
+4. **Local bound.** Since `∫e^{η} < ∞` independently of `z₀`, this gives a local `L²` bound on `B(z₀,1)`. A Cauchy transform plus the mean-value property then turns it into a pointwise bound.
+
+The paper quotes F in `n` variables for arbitrary psh weights, which is much more than Theorem 5 needs.
+
+The same argument does **not** give Theorem G in the disc. Twists compatible with `Δψ ≍ δ(1−|z|²)^{-2}` must have hyperbolic slope `≲ √δ`, and then the weighted integral of `e^{η}` over 𝔻 is not `O((1−|z₀|)^k)` (blueprint M21, last section). This is presumably why the paper quotes [Be2] for G, whose proof uses the ∂̄-Neumann kernel instead.

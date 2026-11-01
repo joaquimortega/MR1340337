@@ -13,6 +13,8 @@
     "BOC.theorem4a",
     "BOC.theorem4b",
     "BOC.theorem5",
+    "BOC.theoremF_holds",
+    "BOC.theorem5_uncond",
     "BOC.theorem6"
   ],
   "permitted_axioms": [
