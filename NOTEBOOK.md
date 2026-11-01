@@ -299,3 +299,12 @@ The identity `Δ̃(φ∗K) = (Δ̃φ)∗K` (paper p. 120) needs two steps the pa
 
 For the paper's discontinuous `ξ_r`, step 2 would also need an approximation argument; smoothing the kernel avoids it.
 
+### I-16 (M20) — Formalizing the external Theorems F and G as hypotheses
+Theorems 5 and 6 are formalized *conditionally* on `Prop` versions of Theorems F ([Be3]) and G ([Be2]). These versions were designed to be implied by the statements quoted in the paper. They restrict to weights with finitely many log poles and to smooth compactly supported data, and they require pointwise premises but give only a.e. conclusions.
+
+An independent review found that the first version of `TheoremG` was **false**. With `Δψ₀ ≡ 0` allowed, `η ≡ 0`, so the premise `|f|e^{-ψ/2} ≤ B·η` holds with `B < 0`. This forces `C ≤ 0`, which the canonical solution `z̄` of `∂̄u = 1` (for the weight `−log(1−|z|²)`) contradicts. The paper's `sup(|f|/η)e^{-ψ/2}` is always `≥ 0`, so the paper's G does not imply that version.
+
+Fixed by requiring `Δψ₀ > 0`, which makes `η > 0`. Otherwise `theorem6` would have been vacuously true. (Formalization lesson, not a paper issue.)
+
+The paper's "harmonic replacement" step for Theorem 5 (p. 125, N-22.2) turns out to be exact rather than a limit argument. Twisting by `e^{-P}` with `P` a *polynomial* (a Taylor polynomial of the local holomorphic approximation of φ) keeps the weight in the class and leaves `|f|e^{-ψ/2}` and `Δψ₀` unchanged. A countable family of centres then gives the a.e. bound. So N-22.2 is resolved.
+
