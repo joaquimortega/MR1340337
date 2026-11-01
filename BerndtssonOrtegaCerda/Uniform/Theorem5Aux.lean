@@ -600,4 +600,92 @@ theorem t5_exists_H {φ : ℂ → ℝ} (hφ : GoodWeight φ) {a b δ ε₀ : ℝ
 
 end Finite
 
+/-! ## Steps 1–2 assembled, and the passage between squared and unsquared bounds -/
+
+section Assemble
+
+/-- **Steps 1–2**: for every finite `S ⊆ Γ` there is an entire `H_S` interpolating `c` on `S`, with
+`|H_S| e^{-φ/2} ≤ C` for a constant `C` independent of `S`. -/
+theorem t5_exists_finite (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ) {Γ : Set ℂ}
+    (hΓ : IsSeparated Γ) (ht : IsThin φ Γ) {c : ℂ → ℂ} {D : ℝ} (hD : 0 ≤ D)
+    (hc : ∀ w ∈ Γ, ‖c w‖ * Real.exp (-φ w / 2) ≤ D) :
+    ∃ C : ℝ, ∀ S : Finset ℂ, ↑S ⊆ Γ → ∃ H : ℂ → ℂ, Differentiable ℂ H ∧
+      (∀ w ∈ S, H w = c w) ∧ ∀ z, ‖H z‖ * Real.exp (-φ z / 2) ≤ C := by
+  obtain ⟨M, hM⟩ := hφ.lap_bdd
+  obtain ⟨a, b, δ, ha, hab, hδ, hker⟩ := thin_kernel hΓ hM ht
+  obtain ⟨εs, hεs, hsepε⟩ := id hΓ
+  set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
+  have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
+  have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w := fun v hv w hw hne ↦
+    le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
+  -- All constants are chosen before `S`.
+  obtain ⟨-, -, -, -, ⟨C₂, hC₂⟩⟩ := interpWeight_spec hφ hΓ ha hab hε₀ hsep
+  choose G hGd hG0 hGb using fun w : ℂ ↦
+    exists_local_holo_approx (φ := φ) (a := w) (R := ε₀) (R' := 2 * ε₀) (M := M) hε₀
+      (by linarith) hφ.contDiff.contDiffOn
+      (fun z _ ↦ by rw [abs_of_nonneg (hφ.lap_nonneg z)]; exact hM z)
+  obtain ⟨χc, hχs, hχ1, hχ0, hχb, Cχ, hCχ⟩ := exists_cutoff hε₀
+  obtain ⟨CU, hCU⟩ := t5_uniform_bound hF hφ hδ
+  set K := 16 * M * ε₀ * (2 * ε₀)
+  set B := Cχ * Real.exp (K / 2) * D * Real.exp (C₂ / 2)
+  refine ⟨Real.exp (K / 2) * D + CU * B * Real.exp (|sFun a b 0| / 2), fun S hS ↦ ?_⟩
+  have hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w :=
+    fun v hv w hw ↦ hsep v (hS hv) w (hS hw)
+  set f := glue ↑S χc G c with hf_def
+  have hfs : ContDiff ℝ (⊤ : ℕ∞) f := contDiff_glue hε₀ hsepS hχs hχ0 hGd
+  have hfB := t5_dbar_glue_le hΓ ha hab hε₀ hsep hC₂ hχs hχ1 hχ0 hCχ hGd hGb hD hc hS
+  have hfR : ∀ z, dbar f z ≠ 0 → z ∈ closedBall 0 (ε₀ + ∑ w ∈ S, ‖w‖) :=
+    fun z hz ↦ t5_dbar_glue_support hε₀ hsepS hχ1 hχ0 hGd hz
+  obtain ⟨u, H, hu, hHd, hHc, hae⟩ := t5_exists_H hφ ha hab hδ hε₀ hsepS
+    (t5_lap_psi0_ge hφ.contDiff hΓ ha hab hker hS) hfs
+    (fun w hw ↦ differentiableOn_glue hε₀ hsepS hχ1 hχ0 hGd hw) hfB hfR c
+    (fun w hw ↦ glue_apply_of_mem hε₀ hsepS hχ1 hχ0 hG0 hw)
+  have hgc : HasCompactSupport (dbar f) :=
+    HasCompactSupport.intro (isCompact_closedBall 0 _) fun z hz ↦ by
+      by_contra h
+      exact hz (hfR z h)
+  have hub := hCU (t5Psi0 φ a b S) S |sFun a b 0| B (t5_contDiff_psi0 hφ.contDiff ha hab S)
+    (t5_lap_psi0_ge hφ.contDiff hΓ ha hab hker hS) (t5_logPoleWeight_le φ ha hab S) (dbar f) u
+    (t5_contDiff_dbar_top hfs) hgc hfB hu
+  refine ⟨H, hHd, hHc, t5_le_of_ae_le ?_ ?_⟩
+  · exact hHd.continuous.norm.mul (hφ.contDiff.continuous.neg.div_const 2).rexp
+  · filter_upwards [hub, hae] with z h1 h2
+    rw [← h2]
+    have h3 := t5_glue_le hε₀ hsep hχ0 hχb hGb hD hc hS z
+    calc ‖f z - u z‖ * Real.exp (-φ z / 2)
+        ≤ (‖f z‖ + ‖u z‖) * Real.exp (-φ z / 2) :=
+          mul_le_mul_of_nonneg_right (norm_sub_le _ _) (Real.exp_pos _).le
+      _ = ‖f z‖ * Real.exp (-φ z / 2) + ‖u z‖ * Real.exp (-φ z / 2) := by ring
+      _ ≤ _ := add_le_add h3 h1
+
+theorem t5_le_sqrt_of_sq_le {x p A : ℝ} (hx : 0 ≤ x) (h : x ^ 2 * Real.exp (-p) ≤ A) :
+    x * Real.exp (-p / 2) ≤ Real.sqrt A := by
+  rw [Real.le_sqrt (by positivity) (le_trans (by positivity) h)]
+  calc (x * Real.exp (-p / 2)) ^ 2 = x ^ 2 * Real.exp (-p) := by
+        rw [mul_pow, sq (Real.exp _), ← Real.exp_add]
+        ring_nf
+    _ ≤ A := h
+
+theorem t5_le_mul_exp_of_mul_exp_le {x p C : ℝ} (h : x * Real.exp (-p / 2) ≤ C) :
+    x ≤ C * Real.exp (p / 2) := by
+  have e : x = x * Real.exp (-p / 2) * Real.exp (p / 2) := by
+    rw [mul_assoc, ← Real.exp_add]
+    ring_nf
+    rw [Real.exp_zero, mul_one]
+  rw [e]
+  exact mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+
+theorem t5_sq_mul_exp_le {x p C : ℝ} (hx : 0 ≤ x) (h : x ≤ C * Real.exp (p / 2)) :
+    x ^ 2 * Real.exp (-p) ≤ C ^ 2 := by
+  have h2 : x ^ 2 ≤ (C * Real.exp (p / 2)) ^ 2 := pow_le_pow_left₀ hx h 2
+  have e : (C * Real.exp (p / 2)) ^ 2 * Real.exp (-p) = C ^ 2 := by
+    rw [mul_pow, sq (Real.exp _), mul_assoc, ← Real.exp_add, ← Real.exp_add]
+    ring_nf
+    rw [Real.exp_zero, mul_one]
+  calc x ^ 2 * Real.exp (-p) ≤ (C * Real.exp (p / 2)) ^ 2 * Real.exp (-p) :=
+        mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
+    _ = C ^ 2 := e
+
+end Assemble
+
 end BOC
