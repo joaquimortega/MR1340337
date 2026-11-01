@@ -195,4 +195,29 @@ All potentials of radial kernels can be written explicitly through the mass func
 
 ## Log of issues found *during* the Lean implementation
 
-(To be filled in as modules are completed.)
+These are observations made by the implementers while proving the modules. They concern the proofs written for the formalization, not errors in the paper. Some suggest simplifications of the standard arguments.
+
+### I-01 (M01) — Unused regularity
+The decomposition `Df(z)w = ∂f·w + ∂̄f·w̄` and `Dφ(z)w = 2Re(∂φ·w)` hold for *every* `f`. When `f` is not differentiable, `fderiv = 0` and both sides vanish. Many Wirtinger identities therefore need no hypotheses.
+
+### I-02 (M05) — The Cauchy transform is antisymmetric without separated supports
+For integrable `f` and continuous compactly supported `g`: `∫ g·C[f] = −∫ f·C[g]`. The proof uses the uniform bound `∫_K |w−z|⁻¹ dm(w) ≤ 2π + m(K)`, valid for all `z`. This single Fubini lemma gives both:
+- the weak equation `∂̄C[f] = f`;
+- the local step of Weyl's lemma, which then works on `B(a,R/2)` instead of `B(a,R/4)`.
+
+### I-03 (M05) — Pompeiu's formula in polar coordinates
+Pompeiu's formula `α = C[∂̄α]` was proved directly in Mathlib's polar chart, with angles in `(−π, π)`. The ingredients are:
+- the identity `2∂̄α·e^{−iθ} = Dα(e^{iθ}) + i·Dα(ie^{iθ})`;
+- FTC in the radius on `(0,∞)`;
+- one Fubini swap.
+
+No circle-average derivative and no periodicity bridge are needed.
+
+### I-04 (M06) — Vanishing at the removable point
+`U(a) = 0` follows directly from non-integrability: if `U(a) ≠ 0`, then `|U| ≥ |U(a)|/2` near `a`, contradicting `∫|U|²/|z−a|² < ∞`, since `∫ |z−a|^{-2} = ∞`.
+
+### I-05 (M10) — The radial Laplacian formula holds at the origin
+`t·g(t) = m(t)` holds for *all* real `t`. So `lap(S(|z|²)) = −p(|z|²)` holds at `z = 0` with no case distinction.
+
+### I-06 (M11) — The density transfer needs only an upper bound on Δφ
+The transfer from disc counts to smooth kernels uses only `Δφ ≤ M` (and `M ≥ 0`), not `Δφ ≥ 0`. This confirms N-06.
