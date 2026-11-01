@@ -14,7 +14,7 @@ import BerndtssonOrtegaCerda.Plane.SamplingAux
 See `blueprint/M12_SamplingPlane.md`.
 -/
 
-open MeasureTheory Metric Set Complex
+open MeasureTheory Metric Set Complex Filter
 open scoped ENNReal NNReal ComplexConjugate Topology
 
 noncomputable section
@@ -423,6 +423,120 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
       rw [Metric.mem_ball, not_lt, dist_eq_norm] at hz
       exact pow_le_pow_left₀ hε.le hz 2
     rw [this, mul_zero, ENNReal.ofReal_zero]
+
+/-- Step B (eq. (4) of the paper): for `h ∈ F²_φ` and a weight `ψ` as produced by
+`samplingWeight_spec`, `(δ/2) ‖h‖²_φ ≤ K ∑_w ∫_{B(w,ε)} |h|² e^{-φ}`. -/
+theorem stepB_main {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsSeparated Γ) {h : ℂ → ℂ}
+    (hh : MemFock φ h) (hψ : ContDiff ℝ 2 ψ) {L : ℝ} (hL : ∀ z, |lap ψ z| ≤ L)
+    (hψφ : ∀ z, ψ z ≤ φ z) {Cε : ℝ} (hCε : ∀ z, φ z - Cε ≤ ψ z)
+    {t ε δ C₁ CB : ℝ} (ht : 0 ≤ t) (hε : 0 < ε) (hδ : 0 < δ)
+    (hlap : ∀ z, lap ψ z ≤ Real.pi * t * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z - δ / 2)
+    (hCB : ∀ z, kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z ≤ CB)
+    (hloc : ∀ w ∈ Γ, ∀ z ∈ Metric.ball w ε, |ψ z - φ z - t * Real.log (ε ^ 2)| ≤ C₁) :
+    ENNReal.ofReal (δ / 2) * fockNormSq φ h ≤
+      ENNReal.ofReal (Real.pi * t * ((Real.pi * (ε ^ 2 / 4))⁻¹ *
+          Real.exp (C₁ - t * Real.log (ε ^ 2)))) *
+        ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε,
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
+  set B : ℂ → ℝ := kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ with hBdef
+  have ha := eps_sq_div_four_pos hε
+  have hab := eps_sq_div_four_lt hε
+  have hB0 : ∀ z, 0 ≤ B z := hΓ.kernelSum_nonneg ha hab
+  have hBc : Continuous B := (hΓ.contDiff_kernelSum ha hab).continuous
+  have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
+  have hhc : Continuous h := hh.1.continuous
+  have hUc : Continuous U :=
+    ((continuous_norm.comp hhc).pow 2).mul (Real.continuous_exp.comp hψ.continuous.neg)
+  have hUle : ∀ z, U z ≤ Real.exp Cε * (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+    intro z
+    have := hCε z
+    calc U z = ‖h z‖ ^ 2 * Real.exp (-ψ z) := rfl
+      _ ≤ ‖h z‖ ^ 2 * Real.exp (Cε + -φ z) := by gcongr; linarith
+      _ = _ := by rw [Real.exp_add]; ring
+  have hfin : ∫⁻ z, ENNReal.ofReal (U z) < ∞ := by
+    calc ∫⁻ z, ENNReal.ofReal (U z)
+        ≤ ∫⁻ z, ENNReal.ofReal (Real.exp Cε) *
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+          refine lintegral_mono fun z ↦ ?_
+          rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+          exact ENNReal.ofReal_le_ofReal (hUle z)
+      _ = ENNReal.ofReal (Real.exp Cε) * fockNormSq φ h :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hh.2
+  have hUi : Integrable U := by
+    refine ⟨hUc.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hU0)]
+    exact hfin
+  have hA : 0 ≤ ∫ z, U z * lap ψ z := integral_normSq_exp_mul_lap_nonneg hh.1 hψ hL hfin
+  have hlapc : Continuous (lap ψ) :=
+    continuousOn_univ.1 (continuousOn_lap isOpen_univ hψ.contDiffOn)
+  have hVi : Integrable (fun z ↦ U z * lap ψ z) := by
+    refine (hUi.mul_const L).mono' (hUc.mul hlapc).aestronglyMeasurable
+      (Eventually.of_forall fun z ↦ ?_)
+    rw [norm_mul, Real.norm_of_nonneg (hU0 z), Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_left (hL z) (hU0 z)
+  have hUBi : Integrable (fun z ↦ U z * B z) := by
+    refine (hUi.mul_const (max CB 0)).mono' (hUc.mul hBc).aestronglyMeasurable
+      (Eventually.of_forall fun z ↦ ?_)
+    rw [norm_mul, Real.norm_of_nonneg (hU0 z), Real.norm_of_nonneg (hB0 z)]
+    exact mul_le_mul_of_nonneg_left ((hCB z).trans (le_max_left _ _)) (hU0 z)
+  have hB1 : δ / 2 * ∫ z, U z ≤ Real.pi * t * ∫ z, U z * B z := by
+    have h1 : ∫ z, U z * lap ψ z ≤ ∫ z, (Real.pi * t * (U z * B z) - δ / 2 * U z) := by
+      refine integral_mono hVi ((hUBi.const_mul _).sub (hUi.const_mul _)) fun z ↦ ?_
+      calc U z * lap ψ z ≤ U z * (Real.pi * t * B z - δ / 2) :=
+            mul_le_mul_of_nonneg_left (hlap z) (hU0 z)
+        _ = _ := by ring
+    rw [integral_sub (hUBi.const_mul _) (hUi.const_mul _), integral_const_mul,
+      integral_const_mul] at h1
+    linarith
+  have hφU : fockNormSq φ h ≤ ∫⁻ z, ENNReal.ofReal (U z) :=
+    lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal (by
+      show ‖h z‖ ^ 2 * Real.exp (-φ z) ≤ ‖h z‖ ^ 2 * Real.exp (-ψ z)
+      gcongr; exact hψφ z)
+  have hUint : ∫⁻ z, ENNReal.ofReal (U z) = ENNReal.ofReal (∫ z, U z) :=
+    (ofReal_integral_eq_lintegral_ofReal hUi (Eventually.of_forall hU0)).symm
+  have hUBint : ∫⁻ z, ENNReal.ofReal (U z * B z) = ENNReal.ofReal (∫ z, U z * B z) :=
+    (ofReal_integral_eq_lintegral_ofReal hUBi
+      (Eventually.of_forall fun z ↦ mul_nonneg (hU0 z) (hB0 z))).symm
+  have hloc' : ∀ w ∈ Γ, ∀ z ∈ Metric.ball w ε, U z ≤
+      Real.exp (C₁ - t * Real.log (ε ^ 2)) * (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+    intro w hw z hz
+    have := (abs_le.1 (hloc w hw z hz)).1
+    calc U z = ‖h z‖ ^ 2 * Real.exp (-ψ z) := rfl
+      _ ≤ ‖h z‖ ^ 2 * Real.exp ((C₁ - t * Real.log (ε ^ 2)) + -φ z) := by
+          gcongr; linarith
+      _ = _ := by rw [Real.exp_add]; ring
+  have hB2 := hΓ.lintegral_mul_kernelSum_le hUc hU0 hε (Real.exp_pos _).le hloc'
+  calc ENNReal.ofReal (δ / 2) * fockNormSq φ h
+      ≤ ENNReal.ofReal (δ / 2) * ENNReal.ofReal (∫ z, U z) := by
+        gcongr; rw [← hUint]; exact hφU
+    _ = ENNReal.ofReal (δ / 2 * ∫ z, U z) := (ENNReal.ofReal_mul (by positivity)).symm
+    _ ≤ ENNReal.ofReal (Real.pi * t * ∫ z, U z * B z) := ENNReal.ofReal_le_ofReal hB1
+    _ = ENNReal.ofReal (Real.pi * t) * ∫⁻ z, ENNReal.ofReal (U z * B z) := by
+        rw [hUBint, ENNReal.ofReal_mul (by positivity)]
+    _ ≤ ENNReal.ofReal (Real.pi * t) * (ENNReal.ofReal ((Real.pi * (ε ^ 2 / 4))⁻¹ *
+          Real.exp (C₁ - t * Real.log (ε ^ 2))) * ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε,
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) := by gcongr
+    _ = _ := by rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+
+/-! ### Step D -/
+
+theorem tendsto_sq_mul_exp_neg_log {t : ℝ} (ht : t < 1) :
+    Tendsto (fun ε : ℝ ↦ ε ^ 2 * Real.exp (-(t * Real.log (ε ^ 2)))) (𝓝[>] 0) (𝓝 0) := by
+  have h1 : Tendsto (fun ε : ℝ ↦ (1 - t) * (2 * Real.log ε)) (𝓝[>] 0) atBot :=
+    (Real.tendsto_log_nhdsGT_zero.const_mul_atBot two_pos).const_mul_atBot (by linarith)
+  refine (Real.tendsto_exp_atBot.comp h1).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  have hε' : (0 : ℝ) < ε := hε
+  simp only [Function.comp]
+  have e : Real.exp (2 * Real.log ε) = ε ^ 2 := by
+    rw [show (2 : ℝ) * Real.log ε = Real.log (ε ^ 2) by rw [Real.log_pow]; push_cast; ring,
+      Real.exp_log (pow_pos hε' 2)]
+  rw [Real.log_pow]
+  push_cast
+  rw [← e, ← Real.exp_add]
+  ring_nf
 
 /-- **Theorem 1(b).** -/
 theorem theorem1b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
