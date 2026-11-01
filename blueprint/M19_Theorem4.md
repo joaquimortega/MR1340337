@@ -10,11 +10,11 @@
 
 ## Difficulty, and our route
 
-With the sharp kernel `ξ_r`, `φ∗ξ_r` is `C^{1,1}`-type at best in general. The paper's one-line justification of `Δ̃(φ∗ξ_r) = Δ̃φ∗ξ_r` hides a non-trivial commutation argument:
+`φ∗ξ_r` is in fact `C²` when `φ` is: write it as `∫ ξ_r(η) φ(φ_z η) dλ(η)`, and note that `(z,η) ↦ φ_z(η)` is real-analytic. (An earlier version of this file wrongly claimed otherwise.) But the paper's one-line justification of `Δ̃(φ∗ξ_r) = Δ̃φ∗ξ_r` hides a non-trivial commutation argument:
 - `φ_z(ζ)` is not holomorphic in `z`;
 - one has to move `Δ̃` onto the kernel and use self-adjointness of `Δ̃` with respect to `λ`.
 
-We avoid the sharp kernel. Let `K̃` be the smooth kernel of M17, chosen with `‖ξ_r − K̃‖_{L¹(λ)}` small, and let `φ' := φ ∗ K̃` (invariant convolution).
+The commutation is cleanest for smooth compactly supported kernels, so we avoid the sharp kernel. (Alternative: use `φ' = φ∗ξ_r` directly, with the identity obtained from the smooth case by an `L¹(λ)` limit.) Let `K̃` be the smooth kernel of M17, chosen with `‖ξ_r − K̃‖_{L¹(λ)}` small, and let `φ' := φ ∗ K̃` (invariant convolution).
 
 1. **`φ'(z) = ∫_𝔻 K̃(φ_z w) φ(w) dλ(w) = ∫_𝔻 K̃(w) φ(φ_z w) dλ(w)`** (G8, and `φ_z ∘ φ_z = id`).
 2. **Regularity.**

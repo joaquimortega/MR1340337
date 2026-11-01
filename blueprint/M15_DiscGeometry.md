@@ -42,8 +42,9 @@ Combining with G3: **`invLap (u ∘ φ_a) z = invLap u (φ_a z)`** for `z ∈ �
   The left ball lies in `𝔻`, because `|a| + (1−|a|²)/2 < 1`.
 - For `z ∈ Δ_ρ(a,s)`, by G2:
   `(1−s)/(1+s) · (1−|a|²) ≤ 1 − |z|² ≤ (1+s)/(1−s) · (1 − |a|²)`.
-  - Upper bound: `|1 − āz| ≤ 1 + |a||z|`. Lower bound: `|1 − āz| ≥ 1 − |a||z|`.
-  - Use `1 − ρ² ≤ 1`.
+  - Proof: write `z = φ_a(w)` with `|w| < s`. G2 with the roles exchanged gives `1 − |z|² = (1−|a|²)(1−|w|²)/|1 − āw|²`.
+  - `(1−|w|²)/|1−āw|² ∈ [(1−s)/(1+s), (1+s)/(1−s)]`, because `1 − s ≤ |1 − āw| ≤ 1 + s` and `1 − s² ≤ 1 − |w|² ≤ 1`.
+  - (The naive bounds `|1 − āz| ≤ 1 + |a||z|` do not give the upper estimate uniformly as `|a| → 1`.)
   - Precise constants are irrelevant; state them as `C(s)`.
 - Area: `πs²(1−|a|²)²/4 ≤ m(Δ_ρ(a,s)) ≤ πs²(1−|a|²)²/(1−s)²`.
 

@@ -18,7 +18,7 @@ The paper's objects:
 
 ## 1. The smooth disc kernel
 
-Parameters: `1/4 ≤ t₁ < t₂ ≤ t₃ < t₄ < 1`.
+Parameters: `0 < t₁ < t₂ ≤ t₃ < t₄ < 1`. The thin case uses `t₁ = 1/4`; the dense case uses `t₁ = 1/4 − η`.
 
 ```lean
 /-- Smooth bump in `t = |w|²`: `0` outside `(t₁, t₄)`, `1` on `[t₂, t₃]`, values in `[0,1]`. -/
@@ -88,7 +88,7 @@ It is smooth on `𝔻`, and:
 
 These are the paper's (6) and (7).
 
-## Lean statements (abridged; full list in the Lean file)
+## Lean statements
 
 ```lean
 theorem isProfile_discProfile {t₁ t₂ t₃ t₄ : ℝ} (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃)

@@ -66,7 +66,8 @@ Mirror of M12.
    `∫_𝔻 (1 − |z|²) U lap ψ dm ≥ 0`.
 
    *Proof.*
-   - Let `g_r(z) = χ((1−|z|²)/(1−r²))`, with `χ` smooth, `χ = 0` on `(−∞, 1/2]` and `χ = 1` on `[1, ∞)`. Then `g_r ∈ C^∞_c(𝔻)` and `g_r ↑ 1`.
+   - Let `g_r(z) = χ((1−|z|²)/(1−r²))`, with `χ` smooth and **nondecreasing**, `χ = 0` on `(−∞, 1/2]` and `χ = 1` on `[1, ∞)`. Then `g_r ∈ C^∞_c(𝔻)` and `g_r ↑ 1` as `r ↑ 1`.
+   - (W13) and (W14) are needed in *local* form: `U ∈ C²(𝔻)`, test function `(1−|z|²)g_r` compactly supported in `𝔻`, `h ∈ H(𝔻)`. The proofs of M01 localize via (W11).
    - By (W13) applied to the compactly supported `(1−|z|²) g_r`:
      `∫ (1−|z|²) g_r lap U = ∫ lap((1−|z|²)g_r) U`, where
      `lap((1−|z|²) g_r) = −g_r − 2Re(z̄ ∂̄g_r) + (1−|z|²) lap g_r`.
@@ -80,7 +81,7 @@ Mirror of M12.
    - Pass to the limit using `(1−|z|²) U |lap ψ| = U |invLap ψ|/(1−|z|²) ≤ C U/(1−|z|²) ∈ L¹`. ∎
 3. **Main inequality.** Write `(1−|z|²) lap ψ = invLap ψ/(1−|z|²)`. Then
    `(δ/4) ∫ U/(1−|z|²) ≤ ∑_w ∫ β_ε(φ_w z) U/(1−|z|²) dm`.
-   - `β_ε(ζ) ≤ 4(1−|ζ|²)²/(πε²) ≤ 4/(πε²)`, supported in `|ζ| < ε`.
+   - `β_ε(ζ) = π(1−|ζ|²)² kernel(ε²/4, ε²)(ζ) ≤ 4(1−|ζ|²)²/ε² ≤ 4/ε²`, supported in `|ζ| < ε`. Use `kernel_le` with `a = ε²/4`.
    - Use (7) and `ψ ≤ φ`:
      `(δ/4)‖h‖² ≤ C ε^{-2-2t} ∑_w ∫_{Δ_ρ(w,ε)} |h|² e^{-φ}/(1−|w|²) dm`.
    - This is the paper's inequality after "Taking into account (7)", p. 123.
