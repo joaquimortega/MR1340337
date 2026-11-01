@@ -42,6 +42,9 @@ Requirement: `TheoremF` and `TheoremG` must be **implied by** the quoted theorem
 * **Lean junk values.** At a pole `s`, Lean evaluates `Real.log 0 = 0`, so `ψ(s)` is a finite junk value. This can only increase `supBall`/`supPseudo`, which weakens the conclusion. In the premise on `f`, the junk value appears at a null set of points. Changing `f` there changes neither the canonical solution nor the quoted premise.
 * **η in G.** We use `Δψ₀` instead of `Δψ` in η. Off `S` they agree. At `S`, `Δψ` has point masses, so our η is smaller, which gives a stronger premise.
 * **Constants.** In F, `C` depends only on `δ` and is uniform in `S` and `ψ₀`; in G, `C` is absolute. This matches the quotations.
+* **Correction after independent review.** The first version of `TheoremG` allowed `Δψ₀ ≥ 0`. For `Δψ₀ ≡ 0` we get `η ≡ 0`, and the premise then holds with `B < 0`. With `f = u = 0` that forces `C ≤ 0`, and the canonical solution `z̄` of `∂̄u = 1` for `ψ₀ = −log(1−|z|²)` then contradicts the conclusion. So that formal `TheoremG` was **false**, and `theorem6` would have been vacuous.
+  - Fix: require `Δψ₀ > 0` on `𝔻`, so `η > 0` and `B ≥ 0` is forced. The application has `Δψ₀ ≥ δ/(1−|z|²)²`.
+  - Hardening: F and G are only asserted for data `f` that are smooth with compact support (in `𝔻` for G). The application only uses `e^{-P}∂̄f_S`, which has these properties. This weakens the hypotheses further.
 
 ## 2. Infrastructure (`Canonical.lean`)
 
