@@ -150,7 +150,47 @@ theorem weyl_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {u : ℂ → ℂ} (hu : Local
     (h : ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α → tsupport α ⊆ Ω →
       ∫ z, u z * dbar α z = 0) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H Ω ∧ ∀ᵐ z ∂(volume.restrict Ω), u z = H z := by
-  sorry
+  -- local holomorphic representatives
+  have hloc : ∀ x ∈ Ω, ∃ r > 0, ball x r ⊆ Ω ∧ ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (ball x r) ∧
+      ∀ᵐ z ∂(volume.restrict (ball x r)), u z = H z := by
+    intro x hx
+    obtain ⟨R, hR, hRΩ⟩ := Metric.isOpen_iff.mp hΩ x hx
+    obtain ⟨H, hH, hae⟩ := weyl_local hu h (half_pos hR)
+      ((closedBall_subset_ball (half_lt_self hR)).trans hRΩ)
+    exact ⟨R / 2 / 2, by positivity, (ball_subset_ball (by linarith)).trans hRΩ, H, hH, hae⟩
+  choose! r hr hrΩ H hH hae using hloc
+  -- two local representatives agree on the overlap of their balls
+  have hagree : ∀ x ∈ Ω, ∀ y ∈ ball x (r x), H y y = H x y := by
+    intro x hx y hy
+    have hyΩ : y ∈ Ω := hrΩ x hx hy
+    have hV : IsOpen (ball x (r x) ∩ ball y (r y)) := isOpen_ball.inter isOpen_ball
+    have hyV : y ∈ ball x (r x) ∩ ball y (r y) := ⟨hy, mem_ball_self (hr y hyΩ)⟩
+    have e1 : H x =ᵐ[volume.restrict (ball x (r x) ∩ ball y (r y))] H y := by
+      have a1 := ae_restrict_of_ae_restrict_of_subset
+        (inter_subset_left (s := ball x (r x)) (t := ball y (r y))) (hae x hx)
+      have a2 := ae_restrict_of_ae_restrict_of_subset
+        (inter_subset_right (s := ball x (r x)) (t := ball y (r y))) (hae y hyΩ)
+      filter_upwards [a1, a2] with z h1 h2
+      rw [← h1, ← h2]
+    have := Measure.eqOn_open_of_ae_eq e1 hV ((hH x hx).continuousOn.mono inter_subset_left)
+      ((hH y hyΩ).continuousOn.mono inter_subset_right)
+    exact (this hyV).symm
+  refine ⟨fun x ↦ H x x, ?_, ?_⟩
+  · intro x hx
+    have hd : DifferentiableAt ℂ (H x) x := (hH x hx).differentiableAt (ball_mem_nhds x (hr x hx))
+    have heq : (fun y ↦ H y y) =ᶠ[𝓝 x] H x := by
+      filter_upwards [ball_mem_nhds x (hr x hx)] with y hy using hagree x hx y hy
+    exact (hd.congr_of_eventuallyEq heq).differentiableWithinAt
+  · obtain ⟨T, hTΩ, hTc, hcover⟩ := TopologicalSpace.countable_cover_nhdsWithin
+      (f := fun x ↦ ball x (r x)) (s := Ω)
+      (fun x hx ↦ mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (hr x hx)))
+    refine ae_restrict_of_ae_restrict_of_subset hcover ?_
+    rw [ae_restrict_biUnion_iff _ hTc]
+    intro x hxT
+    have hx := hTΩ hxT
+    filter_upwards [hae x hx, ae_restrict_mem measurableSet_ball] with z hz hzb
+    rw [hz]
+    exact (hagree x hx z hzb).symm
 
 theorem IsWeakDbarSol.exists_holomorphic {Ω : Set ℂ} (hΩ : IsOpen Ω) {u : ℂ → ℂ}
     (h : IsWeakDbarSol Ω u 0) :
