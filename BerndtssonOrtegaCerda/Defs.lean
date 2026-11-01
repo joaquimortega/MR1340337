@@ -292,19 +292,20 @@ def TheoremF : Prop :=
       IsCanonicalSol Set.univ (logPoleWeight ψ₀ S) u f →
       ∀ᵐ z, ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤ C * B
 
-/-- **Theorem G** ([Be2]; paper, p. 126), for weights with finitely many logarithmic poles in the
-disc. Let `ψ = ψ₀ + ∑ log|φ_s(z)|²` with `ψ₀ ∈ C²(𝔻)` strictly subharmonic, and
-`η = min((1 - |z|) Δψ, 1/(1 - |z|))` (so `η > 0` on `𝔻`). Let `f` be smooth with compact support in
-`𝔻`, and `u` the canonical solution of `∂̄u = f` in `L²(𝔻, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with
-`ψ̃(z) = sup_{ρ(z,ζ) < 1/2} ψ(ζ)`. -/
+/-- **Theorem G** ([Be2] = Berndtsson, Duke Math. J. 66 (1992), Theorem 4; paper, p. 126), for
+smooth weights, as in the source, which assumes `ψ ∈ C²`. Let `ψ ∈ C²(𝔻)` be strictly subharmonic,
+`η = min((1 - |z|) Δψ, 1/(1 - |z|))` (so `η > 0` on `𝔻`), `f` smooth with compact support in `𝔻`,
+and `u` the canonical solution of `∂̄u = f` in `L²(𝔻, e^{-ψ})`. Then
+`sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}` with an absolute constant `C`, where
+`ψ̃(z) = sup_{ρ(z,ζ) < 1/2} ψ(ζ)`. ([Be2] takes the sup over `|ζ - z| < (1 - |z|)/2`, a smaller
+set, so its conclusion is stronger.) -/
 def TheoremG : Prop :=
-  ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), (↑S : Set ℂ) ⊆ 𝔻 → ContDiffOn ℝ 2 ψ₀ 𝔻 →
-    (∀ z ∈ 𝔻, 0 < lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+  ∃ C : ℝ, ∀ (ψ : ℂ → ℝ), ContDiffOn ℝ 2 ψ 𝔻 → (∀ z ∈ 𝔻, 0 < lap ψ z) →
+    ∀ (f u : ℂ → ℂ) (B : ℝ),
       ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f → tsupport f ⊆ 𝔻 →
-      (∀ z ∈ 𝔻, ‖f z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) ≤
-        B * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖))) →
-      IsCanonicalSol 𝔻 (logPoleWeightDisc ψ₀ S) u f →
-      ∀ᵐ z ∂(volume.restrict 𝔻),
-        ‖u z‖ * Real.exp (-supPseudo (logPoleWeightDisc ψ₀ S) z / 2) ≤ C * B
+      (∀ z ∈ 𝔻, ‖f z‖ * Real.exp (-ψ z / 2) ≤
+        B * min ((1 - ‖z‖) * lap ψ z) (1 / (1 - ‖z‖))) →
+      IsCanonicalSol 𝔻 ψ u f →
+      ∀ᵐ z ∂(volume.restrict 𝔻), ‖u z‖ * Real.exp (-supPseudo ψ z / 2) ≤ C * B
 
 end BOC
