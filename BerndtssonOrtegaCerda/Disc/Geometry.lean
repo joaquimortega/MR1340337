@@ -472,9 +472,38 @@ theorem one_sub_normSq_comparable {a z : ℂ} (ha : a ∈ 𝔻) (hz : z ∈ 𝔻
     have := mul_le_mul_of_nonneg_left h3 hApos.le
     nlinarith
 
+/-! ### Invariance of the measure `dλ` -/
+
+/-- The real determinant of multiplication by `c` is `|c|²`. -/
+theorem det_smulRight_restrictScalars (c : ℂ) :
+    ((ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) c).restrictScalars ℝ).det = ‖c‖ ^ 2 := by
+  simp [ContinuousLinearMap.det, LinearMap.det_restrictScalars,
+      Algebra.norm_complex_eq, Complex.normSq_eq_norm_sq]
+
+/-- The Jacobian identity `invDensity (φ_a ζ) |φ_a'(ζ)|² = invDensity ζ`. -/
+theorem invDensity_mobius_mul_norm_deriv_sq {a ζ : ℂ} (ha : a ∈ 𝔻) (hζ : ζ ∈ 𝔻) :
+    ‖deriv (mobius a) ζ‖ ^ 2 * invDensity (mobius a ζ) = invDensity ζ := by
+  have h1 := one_sub_normSq_pos hζ
+  have h2 := one_sub_normSq_pos (mobius_mem_disc ha hζ)
+  rw [norm_deriv_mobius ha hζ]
+  unfold invDensity
+  field_simp
+
 theorem integral_comp_mobius {f : ℂ → ℝ} {a : ℂ} (ha : a ∈ 𝔻) :
     ∫ ζ in 𝔻, f (mobius a ζ) * invDensity ζ = ∫ ζ in 𝔻, f ζ * invDensity ζ := by
-  sorry
+  have hderiv : ∀ x ∈ 𝔻, HasFDerivWithinAt (mobius a)
+      ((ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (deriv (mobius a) x)).restrictScalars ℝ)
+      𝔻 x := fun x hx ↦
+    ((differentiableAt_mobius ha hx).hasDerivAt.hasFDerivAt.restrictScalars ℝ).hasFDerivWithinAt
+  have h := integral_image_eq_integral_abs_det_fderiv_smul volume measurableSet_ball hderiv
+    (injOn_mobius ha) (fun ζ ↦ f ζ * invDensity ζ)
+  rw [mobius_image_disc ha] at h
+  rw [h]
+  refine setIntegral_congr_fun measurableSet_ball fun x hx ↦ ?_
+  simp only [smul_eq_mul, det_smulRight_restrictScalars]
+  rw [abs_of_nonneg (by positivity), ← invDensity_mobius_mul_norm_deriv_sq ha hx]
+  ring
+
 /-! ### Separated sequences in the disc -/
 
 /-- Pseudo-hyperbolic separation gives Euclidean separation at scale `1 - |w|²`. -/
@@ -621,11 +650,44 @@ theorem IsDiskSeparated.exists_tsum_lintegral_le {Γ : Set ℂ} (hΓ : IsDiskSep
     rw [indicator_of_notMem hz, mul_zero]
     simp only [h0, tsum_zero, le_refl]
 
+/-! ### The weight `log 1/(1 - |z|²)` -/
+
 theorem lap_neg_log_one_sub_normSq {z : ℂ} (hz : z ∈ 𝔻) :
     lap (fun w ↦ -Real.log (1 - ‖w‖ ^ 2)) z = (1 - ‖z‖ ^ 2)⁻¹ ^ 2 := by
-  sorry
+  have hz' := one_sub_normSq_pos hz
+  have hF : ContDiffAt ℝ 2 (fun t : ℝ ↦ -Real.log (1 - t)) (‖z‖ ^ 2) :=
+    ((Real.contDiffAt_log.2 hz'.ne').comp _ (contDiffAt_const.sub contDiffAt_id)).neg
+  have hderiv : ∀ t : ℝ, t < 1 → HasDerivAt (fun t : ℝ ↦ -Real.log (1 - t)) (1 - t)⁻¹ t := by
+    intro t ht
+    have h1 : HasDerivAt (fun t : ℝ ↦ 1 - t) (-1) t := (hasDerivAt_id t).const_sub 1
+    have := (h1.log (by linarith)).neg
+    convert this using 1
+    field_simp
+  have hev : deriv (fun t : ℝ ↦ -Real.log (1 - t)) =ᶠ[𝓝 (‖z‖ ^ 2)] fun t ↦ (1 - t)⁻¹ := by
+    filter_upwards [Iio_mem_nhds (by linarith : ‖z‖ ^ 2 < 1)] with t ht
+    exact (hderiv t ht).deriv
+  have h2 : HasDerivAt (fun t : ℝ ↦ (1 - t)⁻¹) (-(-1) / (1 - ‖z‖ ^ 2) ^ 2) (‖z‖ ^ 2) :=
+    ((hasDerivAt_id _).const_sub 1).inv hz'.ne'
+  rw [show (fun w : ℂ ↦ -Real.log (1 - ‖w‖ ^ 2)) =
+      fun w ↦ (fun t : ℝ ↦ -Real.log (1 - t)) (‖w‖ ^ 2) from rfl, lap_comp_normSq hF,
+    hev.deriv_eq, h2.deriv, (hderiv _ (by linarith)).deriv]
+  field_simp
+  ring
+
 theorem invLap_log_bergman (α : ℝ) {z : ℂ} (hz : z ∈ 𝔻) :
     invLap (fun w ↦ α * Real.log (1 / (1 - ‖w‖ ^ 2))) z = α := by
-  sorry
+  have hz' := one_sub_normSq_pos hz
+  have hfun : (fun w : ℂ ↦ α * Real.log (1 / (1 - ‖w‖ ^ 2))) =
+      fun w ↦ α * (fun w : ℂ ↦ -Real.log (1 - ‖w‖ ^ 2)) w := by
+    funext w
+    rw [one_div, Real.log_inv]
+  have hC : ContDiffAt ℝ 2 (fun w : ℂ ↦ -Real.log (1 - ‖w‖ ^ 2)) z := by
+    have h1 : ContDiffAt ℝ 2 (fun w : ℂ ↦ 1 - ‖w‖ ^ 2) z :=
+      contDiffAt_const.sub (contDiff_norm_sq ℝ).contDiffAt
+    have h2 : ContDiffAt ℝ 2 Real.log (1 - ‖z‖ ^ 2) := Real.contDiffAt_log.2 hz'.ne'
+    exact (h2.comp z h1).neg
+  unfold invLap
+  rw [hfun, lap_const_mul α hC, lap_neg_log_one_sub_normSq hz]
+  field_simp
 
 end BOC
