@@ -5,6 +5,7 @@ import BerndtssonOrtegaCerda.Plane.Averaged
 import BerndtssonOrtegaCerda.Disc.Ohsawa
 import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4
+import BerndtssonOrtegaCerda.Uniform.Section4
 
 /-!
 # Main theorems
@@ -24,5 +25,12 @@ This file only re-exports the modules containing the main results. All of them a
 * `BOC.theorem4a` — Thm 4(a): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theorem4b` — Thm 4(b): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theoremE` — Thm E (Ohsawa's L²-estimate in the disc) (`Disc/Ohsawa.lean`, M16);
-* `BOC.hormander` — Hörmander's L²-estimate for `∂̄` on open `Ω ⊆ ℂ` (`Dbar/Hormander.lean`, M09).
+* `BOC.hormander` — Hörmander's L²-estimate for `∂̄` on open `Ω ⊆ ℂ` (`Dbar/Hormander.lean`, M09);
+* `BOC.theorem5` — Thm 5: interpolation for `BF_φ`, assuming `BOC.TheoremF` (Thm F of [Be3])
+  (`Uniform/Theorem5.lean`, M20);
+* `BOC.theorem6` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2])
+  (`Uniform/Theorem6.lean`, M20).
+
+Theorems F and G are stated as explicit hypotheses (`Prop`s defined in `Defs.lean`), never as
+axioms.
 -/

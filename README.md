@@ -25,7 +25,7 @@ All results They depend only on the axioms `propext`, `Classical.choice` and `Qu
 | Theorem 5: interpolation for `BF_φ` (uniform norms), assuming Theorem F | `BOC.theorem5 : TheoremF → …` |
 | Theorem 6: interpolation for `BF_φ(𝔻)`, assuming Theorem G (corrected definition, NOTEBOOK N-20) | `BOC.theorem6 : TheoremG → …` |
 
-**Theorems F and G** (`BOC.TheoremF`, `BOC.TheoremG` in `Uniform/Defs4.lean`) are formulated so that they are *implied by* the statements quoted in the paper (pp. 125–126). Assuming them is therefore no stronger than what the paper assumes; see `blueprint/M20_Uniform.md`.
+**Theorems F and G** (`BOC.TheoremF`, `BOC.TheoremG`, at the end of `Defs.lean`) are formulated so that they are *implied by* the statements quoted in the paper (pp. 125–126). Assuming them is therefore no stronger than what the paper assumes; see `blueprint/M20_Uniform.md`.
 
 **Main divergence:** weights are assumed `C²`. For Theorems 1–2 the paper allows any subharmonic weight with bounded Laplacian; Theorems 3–4 already assume `C²` in the paper.
 

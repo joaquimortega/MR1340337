@@ -9,9 +9,8 @@
 
 | File | Role |
 |---|---|
-| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the twelve main theorems with `sorry`. It also contains the Section 4 definitions from `Uniform/Defs4.lean`, including the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
+| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the twelve main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
 | `statements.lean` | The main-theorem statements, copied verbatim from the project. |
-| `../BerndtssonOrtegaCerda/Uniform/Defs4.lean` | Section 4 definitions, spliced into `Challenge.lean` after `Defs.lean`. |
 | `../scripts/make_challenge.py` | Regenerates `Challenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
 | `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). |
 | `config.json` | The comparator configuration (12 theorems). |

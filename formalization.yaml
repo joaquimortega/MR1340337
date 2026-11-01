@@ -296,8 +296,11 @@ review:
 
     After implementation:
       - All main results were checked with `#print axioms` and with comparator.
-      - A script confirmed that Defs.lean is byte-identical to its first version, and that every
-        reviewed statement is unchanged except the documented precedence fix.
+      - A script confirmed that every reviewed statement is unchanged, except the documented
+        precedence fix.
+      - Defs.lean is unchanged since its first version, apart from appending the Section 4
+        definitions. They live in the same module as the rest, so that the project's constants
+        are syntactically identical to the single-file Challenge.lean, as comparator requires.
 
     The paper's second author directed the work. A human line-by-line review of the Lean
     statements in Challenge.lean is recommended before the formalization is cited.
@@ -364,7 +367,7 @@ alignment:
       note: "proved, with Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
     - source: "Theorems F and G (quoted on pp. 125–126)"
       lean: "BOC.TheoremF, BOC.TheoremG"
-      module: "BerndtssonOrtegaCerda/Uniform/Defs4.lean"
+      module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "literature-dependency"
       note: "Prop formulations implied by the quoted statements; see blueprint M20 §1"
     - source: "Canonical solutions, normal families (implicit in Section 4)"

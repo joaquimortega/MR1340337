@@ -1,7 +1,8 @@
 # M20 — Section 4: uniform norms (Theorems 5 and 6, conditional on Theorems F and G)
 
 **Lean files:**
-- `BerndtssonOrtegaCerda/Uniform/Defs4.lean`: statement-level definitions, including `TheoremF` and `TheoremG`. Copied into `Challenge.lean`.
+- Statement-level definitions, including `TheoremF` and `TheoremG`: at the end of `BerndtssonOrtegaCerda/Defs.lean`, hence also in `Challenge.lean`. `Uniform/Defs4.lean` only re-exports them.
+  - They were first in a separate module. That made comparator reject `TheoremG`: Lean shares auxiliary proof terms within a module, so the single-file challenge produced a different, though equivalent, constant.
 - `Uniform/Canonical.lean`: infrastructure.
 - `Uniform/Theorem5.lean`.
 - `Uniform/Theorem6.lean`.
@@ -25,7 +26,7 @@ Both proofs rest on two external results that the paper quotes:
 - **Theorem F** [Be3]. Let ψ be psh in ℂⁿ with `i∂∂̄ψ > δ > 0`, f a ∂̄-closed (0,1)-form, and u the minimal-norm solution of `∂̄u = f` in `L²(e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`.
 - **Theorem G** [Be2]. Let ψ be subharmonic in 𝔻, `η = min((1−|z|)Δψ, 1/(1−|z|))`, and u the canonical solution of `∂̄u = f` in `L²_ψ`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with `ψ̃(z) = sup_{ρ(z,ζ)<1/2} ψ`.
 
-## 1. Formulating F and G as hypotheses (`Defs4.lean`)
+## 1. Formulating F and G as hypotheses (end of `Defs.lean`)
 
 We formalize Theorems 5 and 6 **conditionally**: `theorem5 : TheoremF → …` and `theorem6 : TheoremG → …`. In `formalization.yaml`, F and G are listed as literature dependencies.
 
