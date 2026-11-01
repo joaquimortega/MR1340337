@@ -566,4 +566,90 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
 
 end Step1
 
+/-! ### Step 2: the local `L²` bound -/
+
+section Step2
+
+/-- The constant of the local `L²` bound: `K₁(δ) = (1 + b)² (8/δ) ∫ e^η`, `b = δ/8`. -/
+def tf_K1 (δ : ℝ) : ℝ := (1 + δ / 8) ^ 2 * (8 / δ) * tf_etaInt (δ / 8)
+
+theorem tf_etaInt_nonneg {b : ℝ} : 0 ≤ tf_etaInt b :=
+  mul_nonneg Real.pi_pos.le (setIntegral_nonneg measurableSet_Ioi fun t _ ↦ by positivity)
+
+theorem tf_K1_nonneg {δ : ℝ} (hδ : 0 < δ) : 0 ≤ tf_K1 δ :=
+  mul_nonneg (by positivity) tf_etaInt_nonneg
+
+theorem tf_exp_sub_eq (x p : ℝ) :
+    Real.exp (x - p) = Real.exp (-p / 2) ^ 2 * Real.exp x := by
+  rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; push_cast; ring
+
+/-- **Step 2** (local `L²` bound): `∫_{B(z₀,1)} |u|² e^{-ψ} ≤ K₁(δ) B²`. -/
+theorem tf_local_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finset ℂ} (hψ₀ : ContDiff ℝ 2 ψ₀)
+    (hlap : ∀ z, δ ≤ lap ψ₀ z) {f u : ℂ → ℂ} {B : ℝ}
+    (hfB : ∀ z, ‖f z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B)
+    (hu : IsCanonicalSol univ (logPoleWeight ψ₀ S) u f) (z₀ : ℂ) :
+    ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-logPoleWeight ψ₀ S z)) ≤
+      ENNReal.ofReal (tf_K1 δ * B ^ 2) := by
+  set b := δ / 8 with hbdef
+  have hb : 0 < b := by positivity
+  set ψ := logPoleWeight ψ₀ S with hψdef
+  set η := tf_eta b z₀ with hηdef
+  have hB0 : 0 ≤ B := le_trans (by positivity) (hfB 0)
+  have h1 := tf_twisted_L2 hδ hψ₀ hlap (η := η) (tf_contDiff_eta hb z₀) (tf_eta_nonpos hb z₀)
+    (fun z ↦ by linarith [tf_lap_eta_ge hb z₀ z]) (fun z ↦ tf_norm_dbar_eta_sq_le hb z₀ z) hu
+  have hfB2 : ∀ z, ‖f z‖ ^ 2 * Real.exp (η z - ψ z) ≤ B ^ 2 * Real.exp (η z) := by
+    intro z
+    have h0 : 0 ≤ ‖f z‖ * Real.exp (-ψ z / 2) := by positivity
+    have h2 : (‖f z‖ * Real.exp (-ψ z / 2)) ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ h0 (hfB z) 2
+    rw [tf_exp_sub_eq]
+    calc ‖f z‖ ^ 2 * (Real.exp (-ψ z / 2) ^ 2 * Real.exp (η z))
+        = (‖f z‖ * Real.exp (-ψ z / 2)) ^ 2 * Real.exp (η z) := by ring
+      _ ≤ B ^ 2 * Real.exp (η z) := by gcongr
+  have h2 : ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) ≤
+      ENNReal.ofReal (B ^ 2) * ENNReal.ofReal (tf_etaInt b) := by
+    calc ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - ψ z))
+        ≤ ∫⁻ z, ENNReal.ofReal (B ^ 2) * ENNReal.ofReal (Real.exp (η z)) := by
+          refine lintegral_mono fun z ↦ ?_
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          exact ENNReal.ofReal_le_ofReal (hfB2 z)
+      _ = ENNReal.ofReal (B ^ 2) * ENNReal.ofReal (tf_etaInt b) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, tf_lintegral_exp_eta hb z₀]
+  have h3 : ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z)) ≤
+      ENNReal.ofReal ((1 + b) ^ 2) *
+        ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
+    calc ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))
+        ≤ ∫⁻ z in ball z₀ 1, ENNReal.ofReal ((1 + b) ^ 2) *
+            ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
+          refine setLIntegral_mono' measurableSet_ball fun z hz ↦ ?_
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          refine ENNReal.ofReal_le_ofReal ?_
+          have he := tf_exp_eta_ge hb hz
+          have hp : 0 < (1 + b) ^ 2 := by positivity
+          have hexp : Real.exp (-ψ z) ≤ (1 + b) ^ 2 * Real.exp (η z - ψ z) := by
+            rw [sub_eq_add_neg, Real.exp_add]
+            have hc : (1 + b) ^ 2 * ((1 + b) ^ 2)⁻¹ = 1 := mul_inv_cancel₀ hp.ne'
+            calc Real.exp (-ψ z) = (1 + b) ^ 2 * ((1 + b) ^ 2)⁻¹ * Real.exp (-ψ z) := by
+                  rw [hc, one_mul]
+              _ ≤ (1 + b) ^ 2 * Real.exp (η z) * Real.exp (-ψ z) := by gcongr
+              _ = _ := by ring
+          calc ‖u z‖ ^ 2 * Real.exp (-ψ z) ≤ ‖u z‖ ^ 2 * ((1 + b) ^ 2 * Real.exp (η z - ψ z)) :=
+                mul_le_mul_of_nonneg_left hexp (by positivity)
+            _ = _ := by ring
+      _ = ENNReal.ofReal ((1 + b) ^ 2) *
+            ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ _ := by gcongr; exact Measure.restrict_le_self
+  calc ∫⁻ z in ball z₀ 1, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))
+      ≤ ENNReal.ofReal ((1 + b) ^ 2) * (ENNReal.ofReal (8 / δ) *
+          (ENNReal.ofReal (B ^ 2) * ENNReal.ofReal (tf_etaInt b))) := by
+        refine h3.trans ?_
+        gcongr
+        exact h1.trans (by gcongr)
+    _ = ENNReal.ofReal (tf_K1 δ * B ^ 2) := by
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity), tf_K1, ← hbdef]
+        congr 1; ring
+
+end Step2
+
 end BOC
