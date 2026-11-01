@@ -9,13 +9,13 @@
 
 | File | Role |
 |---|---|
-| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the fourteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
+| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the fifteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
 | `statements.lean` | The main-theorem statements, copied verbatim from the project. |
 | `../scripts/make_challenge.py` | Regenerates `Challenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
-| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). |
-| `config.json` | The comparator configuration (14 theorems). |
+| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6_uncond` it also imports the companion project `OrtegaCerdaMultipliers` (`../RMI`); `Challenge.lean` does not. |
+| `config.json` | The comparator configuration (15 theorems). |
 
-## The fourteen theorems
+## The fifteen theorems
 
 | Name | Paper |
 |---|---|
@@ -29,6 +29,7 @@
 | `BOC.theoremF_holds` | `TheoremF` itself: Theorem F of [Be3] in the one-variable form used (blueprint M21) |
 | `BOC.theorem5_uncond` | Theorem 5, unconditionally |
 | `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), with hypothesis `TheoremG` (Theorem G = [Be2, Theorem 4], for `C²` weights as in the source) |
+| `BOC.theorem6_uncond` | Theorem 6, unconditionally: the ∂̄ sup estimate comes from `OC.theorem2_uniform` (Ortega-Cerdà 2002, companion project `../RMI`; blueprint M23) |
 
 ## How to run
 
@@ -45,8 +46,10 @@ export COMPARATOR_LANDRUN=/path/to/landrun
 export COMPARATOR_LEAN4EXPORT=/path/to/lean4export
 systemd-run --property=RestrictAddressFamilies=~AF_UNIX --user --pipe --wait -E PATH="$PATH" \
   -E COMPARATOR_LANDRUN -E COMPARATOR_LEAN4EXPORT --working-directory "$(pwd)" -- \
-  bash -c 'lake env /path/to/comparator comparator/config.json'
+  bash -c 'lake env bash -c "export LEAN_PATH=\"\$PWD/.lake/build/lib/lean:\$LEAN_PATH\"; /path/to/comparator comparator/config.json"'
 ```
+
+**Why `LEAN_PATH` is prefixed.** The dependency `OrtegaCerdaMultipliers` (`../RMI`) also has root modules named `Challenge` and `Solution`, and `lake env` lists a dependency's `lib/lean` *before* the root package's. Comparator builds the right modules (`lake build Challenge` resolves to this package's library), but `lean4export` finds modules through `LEAN_PATH`. With plain `lake env /path/to/comparator …` it therefore loads RMI's `Challenge.olean` and fails with `PANIC … Constant BOC.hormander not found in environment`. Putting this package's build directory first fixes this. The other modules (`Mathlib`, `BerndtssonOrtegaCerda.*`, `OrtegaCerdaMultipliers.*`) are unaffected. RMI's modules must already be built: the sandboxed `lake build` may only write to this package's `.lake`.
 
 Expected final output:
 
@@ -56,4 +59,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (log: `comparator/last_run.log`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; RMI at commit `0631e77`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.

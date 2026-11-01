@@ -7,6 +7,7 @@ import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
+import BerndtssonOrtegaCerda.Uniform.Theorem6Unconditional
 
 /-!
 # Main theorems
@@ -32,8 +33,11 @@ This file only re-exports the modules containing the main results. All of them a
 * `BOC.theoremF_holds` — `BOC.TheoremF`, proved (`Uniform/TheoremFProof.lean`, M21);
 * `BOC.theorem5_uncond` — Thm 5, unconditionally (`Uniform/Theorem5Unconditional.lean`, M21);
 * `BOC.theorem6` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2],
-  for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22).
+  for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22);
+* `BOC.theorem6_uncond` — Thm 6, unconditionally, with the `∂̄` estimate from Theorem 2 of
+  Ortega-Cerdà (2002) in the companion project `OrtegaCerdaMultipliers`
+  (`Uniform/Theorem6Unconditional.lean`, M23).
 
 Theorems F and G are stated as explicit hypotheses (`Prop`s defined in `Defs.lean`), never as
-axioms. `TheoremF` is then proved; `TheoremG` is not.
+axioms. `TheoremF` is then proved. `TheoremG` is not proved, but `theorem6_uncond` does not use it.
 -/
