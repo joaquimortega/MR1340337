@@ -8,7 +8,11 @@ This notebook records everything noticed in the source while formalizing it:
 - possible simplifications or generalizations;
 - places where the formalization deliberately diverges.
 
-Page numbers are the journal's. Each entry has a **type**:
+Page numbers are the journal's.
+
+**Verification.** All claims about what the paper literally prints were first made from a poor GDZ scan. They were then re-checked against 300-dpi renders of the publisher's copy (de Gruyter, doi:10.1515/crll.1995.464.109); see "Verification against the publisher's copy" at the end of the Section-4 entries.
+
+Each entry has a **type**:
 - **T** typo;
 - **E** erratum (a statement that is false as written);
 - **G** gap / implicit step;
@@ -78,7 +82,7 @@ So the hypothesis "φ subharmonic" can be dropped: `|Δφ| ≤ M` suffices. Our 
 **Formalization:** we solve the ∂̄-equation on `Ω = ℂ∖Γ`, where ψ is `C²`, and recover holomorphy of `h` and `U(z_j) = 0` from an L² removable-singularity lemma (blueprint M06, M13).
 
 ### N-09 (G, confirmed) — p. 116–117: independence of the constants from ε and t
-The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − φ| ≤ C` to be independent of `ε` and `t`. Otherwise `Cε^{2−2t}` need not be small. This is true (scaling of the bump's potential), but the paper does not mention it. Likewise for `C` in (4).
+The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − φ| ≤ C` to be independent of `ε` and `t`. In (i') the paper does write `C_ε`, so it is aware of the dependence there; the issue concerns only (ii') and (4). Otherwise `Cε^{2−2t}` need not be small. This is true (scaling of the bump's potential), but the paper does not mention it. Likewise for `C` in (4).
 
 ### N-10 (G, minor) — p. 117: Cauchy's estimate
 "`sup_{|z−z_j|<ε} |g_j'|² e^{-φ(z_j)} ≤ C ∫_{|z−z_j|<1} |g_j|² e^{-φ(z_j)}`" is valid for `ε ≤ 1/2`, say, with `C` absolute. The final choice "ε small enough" makes this automatic.
@@ -107,13 +111,14 @@ For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` densit
 - p. 122: "The hypothesis on ν from Theorem 4(b)" should read "Theorem 3(b)".
 
 ### N-14 (cosmetic, confirmed by referee) — p. 121: `∂g(φ_{z_j}(z))`
+(The same unbarred `∂` appears in "`|∂g| ≤ C_{ε₀}`" on pp. 114 and 121.)
 One would expect `∂̄g(φ_{z_j}(z))`. Since the cut-off `g` is real, `|∂g| = |∂̄g|`, so the inequality is correct as written. This is notation only.
 
 ### N-14b (T, confirmed) — p. 121: "Since `∂̄f` vanishes when `ρ(z, z_j) < ε₀`"
 This should be `ε₀/2`: `g ≡ 1` only on `|·| < ε₀/2`, so `∂̄f` is supported in `ε₀/2 ≤ ρ(z,z_j) ≤ ε₀`. The plane analogue on p. 115 correctly says `Δ(z_j, ε₀/2)`.
 
 ### N-15 (T, confirmed) — p. 123, first display
-"`δ/2 ∫ |h|² e^{-φ}/(1−|z|²) dm ≤ δ/2 ∫ |h|² e^{-ψ} dm ≤ ∫ |h|² e^{-ψ} dν_ε`". The middle term lacks the factor `1/(1−|z|²)`. Without it the first inequality is false in general, since `1/(1−|z|²)` is unbounded. The correct chain is
+"`δ/2 ∫ |h|² e^{-φ}/(1−|z|²) dm ≤ δ/2 ∫ |h|² e^{-ψ} dm ≤ ∫ |h|² e^{-ψ} dν_ε`". Both the middle and the right-hand terms lack the factor `1/(1−|z|²)`. Without it the first inequality is false in general, since `1/(1−|z|²)` is unbounded. The correct chain is
 `δ/2 ∫|h|²e^{-φ}/(1−|z|²) ≤ δ/2 ∫|h|²e^{-ψ}/(1−|z|²) ≤ ∫ |h|² e^{-ψ} ν_ε /(1−|z|²) dm`.
 This is consistent with the next display ("Taking into account (7)…").
 
@@ -144,7 +149,7 @@ This should be `sup_{ρ(z,z_j) < ε}`.
 `ξ_r` is defined only for `1/2 < r < 1`. The definitions of thin/dense in the disc implicitly require `r > 1/2`.
 
 ### N-19 (G, confirmed) — Theorem E: hypothesis and constant
-- Theorem E assumes `Δ̃ψ > δ`; the Appendix assumes `Δψ ≥ δΔφ₀`. These coincide since `Δφ₀ = (1−|z|²)^{-2}`.
+- Theorem E assumes `Δ̃ψ > δ` (strict); the Appendix assumes `Δψ ≥ δΔφ₀` (non-strict). These coincide, up to strictness, since `Δφ₀ = (1−|z|²)^{-2}`. The formalization uses the non-strict version, which is what the Appendix proves.
 - The Appendix's constant is `(1 + 2/δ)/(δ/2) = 2/δ + 4/δ²`, written as `C/δ²`. That holds for `δ ≤ 1`.
 - The Appendix uses (9) for the weight `ψ + φ₀`, i.e. Hörmander's estimate for that weight. For `C²` weights, (9) is just integration by parts. For general subharmonic ψ an approximation is needed. **Formalization:** `ψ ∈ C²` (D).
 
@@ -176,11 +181,37 @@ The factor `(1−|z_j|²)` must be dropped: data condition `sup|c_j|²e^{-φ(z_j
 2. "It is even enough to assume that h is harmonic in `Δ_z`, since any such h can be approximated by functions that are globally defined": the approximation must be uniform enough to pass to the limit in the canonical solution. This is not argued.
 3. "By a normal family argument": for sup norms this needs Montel's theorem (Arzelà–Ascoli with Cauchy estimates), together with the observation that the constants do not depend on the number of points.
 
-4. The proof of Theorem 5 uses the pointwise bound `Δψ = Δφ + ν − ν∗χ_r ≥ δ + ν` (p. 124), i.e. the hypothesis of Theorem 1(a). Theorem 5, however, assumes the *averaged* hypothesis of Theorem 2(a). The reduction `φ → φ∗χ_r` (as in the proof of Theorem 2) is left implicit. The same holds for Theorem 6 versus Theorem 4(a). The factor `π` is again missing in `Δψ` (cf. N-02).
+4. The proof of Theorem 5 (p. 124) writes `v(z) = (ν − ν∗χ_r)∗E`, `ψ = φ + v` and `Δψ = Δφ + ν − ν∗χ_r ≥ δ + ν`.
+   - **A slip.** In Section 2, `E = π⁻¹ log|z|²`, and Section 2 uses `ψ = πv + φ`. With `ψ = φ + v` as printed, each pole has coefficient `1/π`, so `e^{-ψ}` is locally integrable at `z_j`, and the claim "u(z_j)=0 from the L² estimate of section 2" (p. 125) would fail. The intended weight is `ψ = φ + πv`, and the Δψ display is then off by the same factor. (Found on re-reading the publisher's copy.)
+   - **The pointwise bound.** The display `Δψ ≥ δ + ν` is the hypothesis of Theorem 1(a). Theorem 5, however, assumes the *averaged* hypothesis of Theorem 2(a). The reduction `φ → φ∗χ_r` (as in the proof of Theorem 2) is left implicit. The same holds for Theorem 6 versus Theorem 4(a). The factor `π` is again missing in `Δψ` (cf. N-02).
 
 Section 4 is a sketch. **Formalization:** conditional statements only, as a stretch goal (blueprint M20).
 
 ---
+
+### Verification against the publisher's copy, and further minor items
+
+All entries above that quote the paper were re-checked against 300-dpi renders of the de Gruyter copy.
+
+**Confirmed verbatim:** N-01, N-02 (the measure ν, not the potential v, in "`Δψ ≤ ν − δ`"), N-10b, N-12, N-13, N-14b, N-15, N-17c, N-20, N-21.
+
+**Removed entry.** An entry claiming that p. 121 reads "`Δ̃φ + v − v∗ξ_r`" (with the potential v) came from the poor scan. The publisher's copy has the measure ν, as it should, and the entry was removed.
+
+New minor items (typographical):
+- **N-25 (T) — references.** p. 124 cites "[S1]", but the list has only [S]. p. 118 cites "[St]", but the list has "[Sto]" (Stoll). "Donelly" should be "Donnelly" (p. 110 and the reference [D-F]).
+- **N-26 (T) — variable names.** pp. 110 and 117 define `F²_φ = {h ∈ H : ‖f‖²_φ = ∫|f|²e^{-φ} < ∞}`, mixing `h` and `f`.
+- **N-27 (T) — wording.**
+  - p. 110: "space of space of all sequences", "Seip et el.";
+  - p. 118: "morover";
+  - pp. 124–125: "A subsequence Γ" should be "A sequence Γ";
+  - p. 125: "a function f in `BF_φ`" for the disc space `BF_φ(𝔻)`.
+- **N-28 (T) — fonts.** p. 118: `φ_z` and `ϕ_z` alternate for the same automorphism. pp. 122–123: the cut-offs are written `g_r` and then `g`, and their parameter `r → 1` clashes with the fixed `r` of `ξ_r`.
+- **N-29 (T?, low confidence) — p. 126.** "[Be3] … requires that `Δ̃φ > 4`" probably means `Δ̃ψ > 4`, the weight in that theorem.
+
+Conventions in the formalization that the paper leaves open (D):
+- `ξ_r` is set to 0 on the circles `|ζ| = 1/2` and `|ζ| = r`, where the paper leaves it undefined. This matters only for the point sums `ν∗ξ_r`, for points with `|φ_z(z_i)|` exactly `1/2` or `r`.
+- The sampling definitions (pp. 110, 117) say only "constants A and B". We require `A > 0`, which is clearly intended ("injective, with closed range").
+- Theorem F's `ψ̃` is the supremum over `|ζ − z| < ε₀/2` in the paper (p. 124). The formal `TheoremF` uses radius 1, which gives a weaker hypothesis (see M20).
 
 ## General simplifications discovered while planning
 
