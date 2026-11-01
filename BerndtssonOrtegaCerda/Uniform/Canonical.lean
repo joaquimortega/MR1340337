@@ -110,7 +110,9 @@ theorem IsCanonicalSol.twist {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ}
         Complex.exp (conj (P z)) * Complex.exp (((-ψ z : ℝ) : ℂ)) := by
       rw [← Complex.exp_add, ← Complex.exp_add]
       congr 1
-      apply Complex.ext <;> simp
+      apply Complex.ext
+      · simp; ring
+      · simp
     linear_combination (u z * conj (H z)) * this
 
 /-- **Normal families** (Montel): a family of holomorphic functions on `U` bounded by a continuous
