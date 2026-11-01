@@ -881,4 +881,61 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
         add_le_add hfb (hz1.trans hCA')
     _ = (Real.exp (K / 2) + |CA| * (Bc / m) * Real.exp (Cj / 2)) * D := by ring
 
+/-! ## The normal-family limit -/
+
+/-- **Theorem 6 under the pointwise thinness hypothesis** (and for a measurable weight): the
+interpolants of the finite steps have a holomorphic cluster point along `Finset Γ` (Montel). -/
+theorem t6_isDiskBFInterpolating_of_thin (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ)
+    (hφm : Measurable φ) {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (ht : IsDiskThin φ Γ) :
+    IsDiskBFInterpolating φ Γ := by
+  obtain ⟨C, -, hC⟩ := t6_finite_step hG hφ hφm hΓ ht
+  rintro c ⟨C₀, hC₀⟩
+  set D := Real.sqrt (max C₀ 0) with hD_def
+  have hD0 : 0 ≤ D := Real.sqrt_nonneg _
+  have hD : ∀ w ∈ Γ, ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2 := fun w hw ↦ by
+    rw [hD_def, Real.sq_sqrt (le_max_right _ _)]
+    exact (hC₀ w hw).trans (le_max_left _ _)
+  have hfam : ∀ T : Finset Γ, ∃ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 ∧
+      (∀ w ∈ T, h w = c w) ∧ ∀ z ∈ 𝔻, ‖h z‖ * Real.exp (-φ z / 2) ≤ C * D := by
+    intro T
+    have hsub : (↑(T.map (Function.Embedding.subtype (· ∈ Γ))) : Set ℂ) ⊆ Γ := by
+      intro z hz
+      rw [Finset.coe_map] at hz
+      obtain ⟨w, -, rfl⟩ := hz
+      exact w.2
+    obtain ⟨h, h1, h2, h3⟩ := hC c D hD0 hD _ hsub
+    exact ⟨h, h1, fun w hw ↦ h2 w (Finset.mem_map_of_mem _ hw), h3⟩
+  choose F hFd hFc hFb using hfam
+  set Mf : ℂ → ℝ := fun z ↦ C * D * Real.exp (φ z / 2) with hMf_def
+  have hMc : ContinuousOn Mf 𝔻 :=
+    continuousOn_const.mul (hφ.contDiffOn.continuousOn.div_const 2).rexp
+  have hsplit : ∀ x : ℝ, ∀ z, x = x * Real.exp (-φ z / 2) * Real.exp (φ z / 2) := by
+    intro x z
+    rw [mul_assoc, ← Real.exp_add]
+    have : -φ z / 2 + φ z / 2 = 0 := by ring
+    rw [this, Real.exp_zero, mul_one]
+  have hFM : ∀ T, ∀ z ∈ 𝔻, ‖F T z‖ ≤ Mf z := fun T z hz ↦ by
+    rw [hsplit ‖F T z‖ z]
+    exact mul_le_mul_of_nonneg_right (hFb T z hz) (Real.exp_pos _).le
+  obtain ⟨H, hHd, hHM, hHclus⟩ :=
+    exists_holomorphic_clusterPt (l := (atTop : Filter (Finset Γ))) isOpen_ball hFd hMc hFM
+  refine ⟨H, ⟨hHd, (C * D) ^ 2, fun z hz ↦ ?_⟩, fun w hw ↦ ?_⟩
+  · refine t6_sq_le_of_mul_exp_half_le (norm_nonneg _) ?_
+    calc ‖H z‖ * Real.exp (-φ z / 2) ≤ Mf z * Real.exp (-φ z / 2) :=
+          mul_le_mul_of_nonneg_right (hHM z hz) (Real.exp_pos _).le
+      _ = C * D := by
+          rw [hMf_def]
+          dsimp only
+          rw [mul_assoc, ← Real.exp_add]
+          have : φ z / 2 + -φ z / 2 = 0 := by ring
+          rw [this, Real.exp_zero, mul_one]
+  · by_contra hne
+    have hpos : 0 < ‖c w - H w‖ := norm_pos_iff.2 (sub_ne_zero.2 (Ne.symm hne))
+    have hev : ∀ᶠ T in (atTop : Filter (Finset Γ)), F T w = c w :=
+      (eventually_ge_atTop {⟨w, hw⟩}).mono fun T hT ↦
+        hFc T ⟨w, hw⟩ (hT (Finset.mem_singleton_self _))
+    obtain ⟨T, hT1, hT2⟩ := ((hHclus w (hΓ.1 hw) _ hpos).and_eventually hev).exists
+    rw [hT2] at hT1
+    exact lt_irrefl _ hT1
+
 end BOC
