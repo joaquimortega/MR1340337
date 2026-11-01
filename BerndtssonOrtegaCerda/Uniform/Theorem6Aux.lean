@@ -4,17 +4,22 @@ import BerndtssonOrtegaCerda.Disc.Theorem3Interp
 import BerndtssonOrtegaCerda.Disc.Theorem4
 
 /-!
-# M20(b) — auxiliary lemmas for Theorem 6
+# M20(b)/M22 — auxiliary lemmas for Theorem 6
 
 See `blueprint/M20_Uniform.md`, §4.  All names carry the prefix `t6_`.
 
+Theorem G is available only for smooth weights, so the nodes are divided out with a finite
+Blaschke product `B_S = ∏_{s ∈ S} φ_s`:
+
 * elementary helpers (`‖x‖ e^{-ψ/2}` versus `‖x‖² e^{-ψ}`, a.e. bounds of continuous functions);
-* the weight `ψ_S = logPoleWeightDisc ψ₀ S` with `ψ₀ = φ + ∑_{w ∈ S} S_p(|φ_w|²)`: smoothness,
-  invariant Laplacian, lower bound of `η`, upper bound (including Lean's junk values at `S`), and a
-  lower bound uniform in `S` away from `S`;
-* the local harmonic replacement `P_a` (a Taylor polynomial of `G_a ∘ φ_a`, composed with `φ_a`);
-* the uniform estimate obtained from Theorem G applied to the twisted canonical solution;
-* the finite-step construction (Ohsawa on `𝔻 ∖ S`, removability, canonical solution);
+* the smooth weight `ψ₀ = φ + ∑_{w ∈ S} S_p(|φ_w|²)` (`δ ≤ Δ̃ψ₀ ≤ M`, uniformly in `S`) and the
+  singular weight `ψ_S = ψ₀ + log |B_S|² = logPoleWeightDisc ψ₀ S` (`ψ_S ≤ φ` off `S`, and a lower
+  bound uniform in `S` away from `S`);
+* the local harmonic replacement `P_a` (a Taylor polynomial of `G_a ∘ φ_a`, composed with `φ_a`),
+  with constants uniform in all weights with `|Δ̃ψ| ≤ M`;
+* the uniform estimate obtained from Theorem G applied to the twisted canonical solutions;
+* the finite step: the canonical solution `W` of `∂̄W = ∂̄f_S / B_S` for `ψ₀`, and
+  `H_S = f_S − B_S W`, which interpolates on `S` with `|B_S W| e^{-φ/2} ≤ |W| e^{-ψ₀/2}`;
 * the normal-family limit.
 -/
 
@@ -43,22 +48,28 @@ theorem t6_sq_le_of_mul_exp_half_le {x ψ A : ℝ} (hx : 0 ≤ x)
   rw [← t6_mul_exp_half_sq]
   exact pow_le_pow_left₀ (by positivity) h 2
 
-/-- A function continuous on `𝔻` and bounded a.e. on `𝔻` is bounded everywhere on `𝔻`. -/
-theorem t6_le_of_ae_le {F : ℂ → ℝ} (hF : ContinuousOn F 𝔻) {A : ℝ}
-    (h : ∀ᵐ z ∂(volume.restrict 𝔻), F z ≤ A) : ∀ z ∈ 𝔻, F z ≤ A := by
+/-- A function continuous on an open set `U` and bounded a.e. on `U` is bounded everywhere on
+`U`. -/
+theorem t6_le_of_ae_le_on {U : Set ℂ} (hU : IsOpen U) {F : ℂ → ℝ} (hF : ContinuousOn F U)
+    {A : ℝ} (h : ∀ᵐ z ∂(volume.restrict U), F z ≤ A) : ∀ z ∈ U, F z ≤ A := by
   intro z₀ hz₀
   by_contra hlt
   push Not at hlt
-  have hopen : IsOpen (𝔻 ∩ F ⁻¹' Ioi A) := hF.isOpen_inter_preimage isOpen_ball isOpen_Ioi
+  have hopen : IsOpen (U ∩ F ⁻¹' Ioi A) := hF.isOpen_inter_preimage hU isOpen_Ioi
   have hne := hopen.measure_ne_zero volume ⟨z₀, hz₀, hlt⟩
   apply hne
-  rw [ae_restrict_iff' measurableSet_ball] at h
+  rw [ae_restrict_iff' hU.measurableSet] at h
   rw [← nonpos_iff_eq_zero]
-  calc volume (𝔻 ∩ F ⁻¹' Ioi A) ≤ volume {z | ¬(z ∈ 𝔻 → F z ≤ A)} := by
+  calc volume (U ∩ F ⁻¹' Ioi A) ≤ volume {z | ¬(z ∈ U → F z ≤ A)} := by
         refine measure_mono fun z hz ↦ ?_
         simp only [mem_ofPred_eq, not_imp, not_le]
         exact ⟨hz.1, hz.2⟩
     _ = 0 := ae_iff.1 h
+
+/-- A function continuous on `𝔻` and bounded a.e. on `𝔻` is bounded everywhere on `𝔻`. -/
+theorem t6_le_of_ae_le {F : ℂ → ℝ} (hF : ContinuousOn F 𝔻) {A : ℝ}
+    (h : ∀ᵐ z ∂(volume.restrict 𝔻), F z ≤ A) : ∀ z ∈ 𝔻, F z ≤ A :=
+  t6_le_of_ae_le_on isOpen_ball hF h
 
 /-- Covering by countably many pseudo-hyperbolic discs: a property holding a.e. on each
 `Δ_ρ(a, r)`, `a ∈ 𝔻`, holds a.e. on `𝔻`. -/
@@ -148,28 +159,12 @@ theorem t6_sum_discKernel_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t�
   exact (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) h₄ hz).sum_le_tsum _
     fun w _ ↦ discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ _
 
-theorem t6_discKernelSum_coe_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t₂ t₃ t₄ : ℝ}
-    (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃) (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1)
-    {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ Γ) {z : ℂ} (hz : z ∈ 𝔻) :
-    discKernelSum t₁ t₂ t₃ t₄ ↑S z ≤ discKernelSum t₁ t₂ t₃ t₄ Γ z := by
-  classical
-  unfold discKernelSum
-  rw [Finset.tsum_subtype' S (fun w ↦ discKernel t₁ t₂ t₃ t₄ (mobius z w)),
-    ← Finset.sum_subtype_of_mem (fun w ↦ discKernel t₁ t₂ t₃ t₄ (mobius z w)) (p := (· ∈ Γ))
-      fun w hw ↦ hS hw]
-  exact (summable_discKernel_comp_mobius hΓ h₃₄ (by linarith) h₄ hz).sum_le_tsum _
-    fun w _ ↦ discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ _
-
-theorem t6_measurable_weight {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
-    (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t3a_weight φ ↑S p b) := by
-  have e : t3a_weight φ ↑S p b = fun z ↦ φ z + ∑ w ∈ S, wFn p b (mobius w z) :=
-    funext (t6_weight_eq_sum φ p b S)
-  rw [e]
+theorem t6_measurable_psi0 {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
+    (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t6_psi0 φ p b S) := by
+  show Measurable fun z ↦ φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
   refine hφm.add (Finset.measurable_sum S fun w _ ↦ ?_)
   have hm : Measurable (mobius w) := by unfold mobius; fun_prop
-  have hs : Measurable (sFn p b) := hp.contDiff_sFn.continuous.measurable
-  have hn : Measurable fun z ↦ ‖mobius w z‖ ^ 2 := hm.norm.pow_const 2
-  exact (Real.measurable_log.comp hn).add (hs.comp hn)
+  exact hp.contDiff_sFn.continuous.measurable.comp (hm.norm.pow_const 2)
 
 /-- The invariant Laplacian of `ψ₀` keeps the margin `δ` (the sum over `S` is at most the sum over
 `Γ`). -/
@@ -207,22 +202,6 @@ theorem t6_eta_ge {δ L : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ∈ 𝔻)
           nlinarith
       _ ≤ (1 - r) * L := by gcongr
   · gcongr; exact min_le_right _ _
-
-/-- Upper bound for `ψ_S`, including Lean's junk values `log 0 = 0` at the points of `S`. -/
-theorem t6_weight_le (hp : IsProfile p b) (φ : ℂ → ℝ) {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻)
-    {z : ℂ} (hz : z ∈ 𝔻) : t3a_weight φ ↑S p b z ≤ φ z + max (sFn p b 0) 0 := by
-  classical
-  rw [t6_weight_eq_sum]
-  have h2 : ∑ w ∈ S, wFn p b (mobius w z) ≤
-      ∑ w ∈ S, if w = z then max (sFn p b 0) 0 else 0 := by
-    refine Finset.sum_le_sum fun w hw ↦ ?_
-    split_ifs with hwz
-    · subst hwz
-      rw [mobius_self]
-      simp [wFn]
-    · exact hp.wFn_nonpos (t3a_mobius_ne_zero (hS hw) hz (Ne.symm hwz))
-  rw [Finset.sum_ite_eq'] at h2
-  split_ifs at h2 <;> linarith [le_max_right (sFn p b 0) 0]
 
 /-- Away from `S`, the singular part `∑_{w ∈ S} wFn(φ_w)` is bounded below uniformly in `S ⊆ Γ`. -/
 theorem t6_exists_sum_wFn_ge (hp : IsProfile p b) (hb1 : b < 1) {Γ : Set ℂ}
@@ -294,21 +273,60 @@ theorem t6_exists_poly_approx {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (ba
     rw [norm_sub_rev]
     exact this
 
+/-- `disc_local_holo_approx` with a constant depending only on the bound `M` for `|Δ̃φ|` and on
+`s` (not on `φ`). -/
+theorem t6_disc_local_holo_approx (M : ℝ) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ φ : ℂ → ℝ, ContDiffOn ℝ 2 φ 𝔻 → (∀ z ∈ 𝔻, |invLap φ z| ≤ M) →
+      ∀ w ∈ 𝔻, ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {z ∈ 𝔻 | pseudoHyp w z < s} ∧ G w = 0 ∧
+        ∀ z ∈ 𝔻, pseudoHyp w z < s → |φ z - φ w - 2 * (G z).re| ≤ C := by
+  set R' : ℝ := (1 + s) / 2 with hR'_def
+  have hsR' : s < R' := by rw [hR'_def]; linarith
+  have hR'1 : R' < 1 := by rw [hR'_def]; linarith
+  have hR'0 : 0 < R' := hs.trans hsR'
+  have hR'2 : 0 < 1 - R' ^ 2 := by nlinarith
+  set M' : ℝ := M / (1 - R' ^ 2) ^ 2 with hM'_def
+  refine ⟨16 * M' * s * R', fun φ hφ hM w hw ↦ ?_⟩
+  have hball : ball (0 : ℂ) R' ⊆ 𝔻 := ball_subset_ball hR'1.le
+  have hmobC : ContDiffOn ℝ 2 (mobius w) (ball (0 : ℂ) R') := fun z hz ↦
+    (contDiffAt_mobius hw (hball hz)).contDiffWithinAt
+  have hu : ContDiffOn ℝ 2 (φ ∘ mobius w) (ball (0 : ℂ) R') :=
+    hφ.comp hmobC fun z hz ↦ mobius_mem_disc hw (hball hz)
+  have hMu : ∀ z ∈ ball (0 : ℂ) R', |lap (φ ∘ mobius w) z| ≤ M' := by
+    intro z hz
+    have hzD := hball hz
+    have hmz := mobius_mem_disc hw hzD
+    have hinv := invLap_comp_mobius hw hzD (hφ.contDiffAt (isOpen_ball.mem_nhds hmz))
+    unfold invLap at hinv
+    have hz1 : ‖z‖ < R' := by simpa using hz
+    have hpos : 0 < 1 - ‖z‖ ^ 2 := one_sub_normSq_pos hzD
+    have hle : 1 - R' ^ 2 ≤ 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
+    have heq : lap (φ ∘ mobius w) z = invLap φ (mobius w z) / (1 - ‖z‖ ^ 2) ^ 2 := by
+      rw [invLap, ← hinv]; field_simp
+    rw [heq, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (1 - ‖z‖ ^ 2) ^ 2), hM'_def]
+    have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM _ hmz)
+    calc |invLap φ (mobius w z)| / (1 - ‖z‖ ^ 2) ^ 2 ≤ M / (1 - ‖z‖ ^ 2) ^ 2 := by
+          gcongr; exact hM _ hmz
+      _ ≤ M / (1 - R' ^ 2) ^ 2 := by gcongr
+  obtain ⟨G, hGd, hG0, hGb⟩ := exists_local_holo_approx (a := 0) hs hsR' hu hMu
+  refine ⟨G ∘ mobius w, ?_, ?_, ?_⟩
+  · refine hGd.comp ((differentiableOn_mobius hw).mono (sep_subset _ _)) ?_
+    rintro z ⟨-, hz⟩
+    simpa [pseudoHyp] using hz
+  · simp [mobius_self, hG0]
+  · intro z hz hzs
+    have h := hGb (mobius w z) (by simpa [pseudoHyp] using hzs)
+    simpa [Function.comp, mobius_mobius hw hz, mobius_zero] using h
+
 /-- **Harmonic replacement** (blueprint §4, step 2): for each centre `a ∈ 𝔻` there is a function
-`P_a = T ∘ φ_a` holomorphic on `𝔻` (with `T` a polynomial) such that `φ - φ(a) - 2 Re P_a` is
-bounded on `Δ_ρ(a, 5/8)`, uniformly in `a`. -/
-theorem t6_exists_P {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) :
-    ∃ K : ℝ, ∀ a ∈ 𝔻, ∃ P : ℂ → ℂ, DifferentiableOn ℂ P 𝔻 ∧
-      ∀ z ∈ 𝔻, pseudoHyp a z < 5 / 8 → |φ z - φ a - 2 * (P z).re| ≤ K := by
-  obtain ⟨M, hM⟩ := hφ.invLap_bdd
-  have hM' : ∀ z ∈ 𝔻, |invLap φ z| ≤ M := fun z hz ↦ by
-    have h0 : 0 ≤ invLap φ z := mul_nonneg (sq_nonneg _) (hφ.lap_nonneg z hz)
-    rw [abs_of_nonneg h0]
-    exact hM z hz
-  obtain ⟨C, hC⟩ := disc_local_holo_approx hφ.contDiffOn hM' (s := 7 / 8) (by norm_num)
-    (by norm_num)
-  refine ⟨C + 1, fun a ha ↦ ?_⟩
-  obtain ⟨G, hGd, -, hGb⟩ := hC a ha
+`P_a = T ∘ φ_a` holomorphic on `𝔻` (with `T` a polynomial) such that `ψ - ψ(a) - 2 Re P_a` is
+bounded on `Δ_ρ(a, 5/8)`, uniformly in `a` and in all weights `ψ` with `|Δ̃ψ| ≤ M`. -/
+theorem t6_exists_P (M : ℝ) :
+    ∃ K : ℝ, ∀ ψ : ℂ → ℝ, ContDiffOn ℝ 2 ψ 𝔻 → (∀ z ∈ 𝔻, |invLap ψ z| ≤ M) →
+      ∀ a ∈ 𝔻, ∃ P : ℂ → ℂ, DifferentiableOn ℂ P 𝔻 ∧
+        ∀ z ∈ 𝔻, pseudoHyp a z < 5 / 8 → |ψ z - ψ a - 2 * (P z).re| ≤ K := by
+  obtain ⟨C, hC⟩ := t6_disc_local_holo_approx M (s := 7 / 8) (by norm_num) (by norm_num)
+  refine ⟨C + 1, fun ψ hψ hM a ha ↦ ?_⟩
+  obtain ⟨G, hGd, -, hGb⟩ := hC ψ hψ hM a ha
   have hball : ball (0 : ℂ) (7 / 8) ⊆ 𝔻 := ball_subset_ball (by norm_num)
   have hg : DifferentiableOn ℂ (fun y ↦ G (mobius a y)) (ball (0 : ℂ) (7 / 8)) := by
     refine hGd.comp ((differentiableOn_mobius ha).mono hball) fun y hy ↦ ?_
@@ -358,36 +376,33 @@ theorem t6_lap_sub_re {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiffOn ℝ 2 ψ₀ �
   rw [h0]
   ring
 
-/-- Applying Theorem G to the twisted canonical solutions `u e^{-P_a}` (blueprint §4, step 2). -/
-theorem t6_ae_bound (hG : TheoremG) {φ : ℂ → ℝ} {K : ℝ}
-    (hP : ∀ a ∈ 𝔻, ∃ P : ℂ → ℂ, DifferentiableOn ℂ P 𝔻 ∧
-      ∀ z ∈ 𝔻, pseudoHyp a z < 5 / 8 → |φ z - φ a - 2 * (P z).re| ≤ K) :
-    ∃ C : ℝ, ∀ (Cj : ℝ) (ψ₀ : ℂ → ℝ) (S : Finset ℂ), (↑S : Set ℂ) ⊆ 𝔻 → ContDiffOn ℝ 2 ψ₀ 𝔻 →
-      (∀ z ∈ 𝔻, 0 < lap ψ₀ z) → (∀ z ∈ 𝔻, logPoleWeightDisc ψ₀ S z ≤ φ z + Cj) →
+/-- Applying Theorem G to the twisted canonical solutions `u e^{-P_a}` (blueprint §4, step 2):
+for a smooth strictly subharmonic weight `ψ` admitting harmonic replacements `P_a` with error `K`,
+the canonical solution satisfies `|u| e^{-ψ/2} ≤ C B` a.e., with `C` depending only on `K`. -/
+theorem t6_ae_bound (hG : TheoremG) (K : ℝ) :
+    ∃ C : ℝ, ∀ ψ : ℂ → ℝ, ContDiffOn ℝ 2 ψ 𝔻 → (∀ z ∈ 𝔻, 0 < lap ψ z) →
+      (∀ a ∈ 𝔻, ∃ P : ℂ → ℂ, DifferentiableOn ℂ P 𝔻 ∧
+        ∀ z ∈ 𝔻, pseudoHyp a z < 5 / 8 → |ψ z - ψ a - 2 * (P z).re| ≤ K) →
       ∀ (g u : ℂ → ℂ) (B : ℝ) (L : Set ℂ), ContDiffOn ℝ (⊤ : ℕ∞) g 𝔻 → IsCompact L → L ⊆ 𝔻 →
       (∀ z ∈ 𝔻, g z ≠ 0 → z ∈ L) →
-      (∀ z ∈ 𝔻, ‖g z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) ≤
-        B * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖))) →
-      IsCanonicalSol 𝔻 (logPoleWeightDisc ψ₀ S) u g →
-      ∀ᵐ z ∂(volume.restrict 𝔻), ‖u z‖ * Real.exp (-φ z / 2) ≤ C * B * Real.exp (Cj / 2) := by
+      (∀ z ∈ 𝔻, ‖g z‖ * Real.exp (-ψ z / 2) ≤
+        B * min ((1 - ‖z‖) * lap ψ z) (1 / (1 - ‖z‖))) →
+      IsCanonicalSol 𝔻 ψ u g →
+      ∀ᵐ z ∂(volume.restrict 𝔻), ‖u z‖ * Real.exp (-ψ z / 2) ≤ C * B := by
   obtain ⟨CG, hCG⟩ := hG
-  refine ⟨CG * Real.exp K, fun Cj ψ₀ S hSD hψ₀ hlap hle g u B L hg hL hLD hgL hprem hcan ↦ ?_⟩
+  refine ⟨CG * Real.exp K, fun ψ hψ hlap hP g u B L hg hL hLD hgL hprem hcan ↦ ?_⟩
   refine t6_ae_of_forall_pseudoBall (r := 1 / 8) (by norm_num) fun a ha ↦ ?_
   obtain ⟨P, hPd, hPb⟩ := hP a ha
-  set ψ₁ : ℂ → ℝ := fun z ↦ ψ₀ z - 2 * (P z).re with hψ₁_def
-  have hw : logPoleWeightDisc ψ₁ S = fun z ↦ logPoleWeightDisc ψ₀ S z - 2 * (P z).re := by
-    funext z
-    simp only [logPoleWeightDisc, ψ₁]
-    ring
-  have hcan' := hcan.twist isOpen_ball hPd
-  rw [← hw] at hcan'
+  set ψ₁ : ℂ → ℝ := fun z ↦ ψ z - 2 * (P z).re with hψ₁_def
+  have hcan' : IsCanonicalSol 𝔻 ψ₁ (fun z ↦ u z * Complex.exp (-P z))
+      (fun z ↦ g z * Complex.exp (-P z)) := hcan.twist isOpen_ball hPd
   set F : ℂ → ℂ := 𝔻.indicator (fun z ↦ g z * Complex.exp (-P z)) with hF_def
   have hFeq : EqOn (fun z ↦ g z * Complex.exp (-P z)) F 𝔻 := fun z hz ↦
     (indicator_of_mem hz (fun z ↦ g z * Complex.exp (-P z))).symm
   have hcanF := t6_isCanonicalSol_congr isOpen_ball hcan' hFeq
   have hψ₁ : ContDiffOn ℝ 2 ψ₁ 𝔻 :=
-    hψ₀.sub (contDiffOn_const.mul ((t6_contDiffOn_re hPd).of_le (by simp)))
-  have hlap₁ : ∀ z ∈ 𝔻, lap ψ₁ z = lap ψ₀ z := fun z hz ↦ t6_lap_sub_re hψ₀ hPd hz
+    hψ.sub (contDiffOn_const.mul ((t6_contDiffOn_re hPd).of_le (by simp)))
+  have hlap₁ : ∀ z ∈ 𝔻, lap ψ₁ z = lap ψ z := fun z hz ↦ t6_lap_sub_re hψ hPd hz
   -- smoothness and support of the twisted data
   have hexp : ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ Complex.exp (-P z)) 𝔻 :=
     (((hPd.contDiffOn isOpen_ball).restrict_scalars ℝ).neg).cexp
@@ -401,23 +416,22 @@ theorem t6_ae_bound (hG : TheoremG) {φ : ℂ → ℝ} {K : ℝ}
     contDiff_of_contDiffOn_of_tsupport_subset isOpen_ball ((hg.mul hexp).congr fun z hz ↦
       (hFeq hz).symm) (htL.trans hLD)
   have hFc : HasCompactSupport F := hL.of_isClosed_subset (isClosed_tsupport _) htL
-  have hprem₁ : ∀ z ∈ 𝔻, ‖F z‖ * Real.exp (-logPoleWeightDisc ψ₁ S z / 2) ≤
+  have hprem₁ : ∀ z ∈ 𝔻, ‖F z‖ * Real.exp (-ψ₁ z / 2) ≤
       B * min ((1 - ‖z‖) * lap ψ₁ z) (1 / (1 - ‖z‖)) := by
     intro z hz
-    rw [hlap₁ z hz, ← hFeq hz, hw]
-    have e : ‖g z * Complex.exp (-P z)‖ *
-        Real.exp (-(logPoleWeightDisc ψ₀ S z - 2 * (P z).re) / 2) =
-        ‖g z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) := by
-      rw [norm_mul, Complex.norm_exp, neg_re, mul_assoc, ← Real.exp_add]
+    rw [hlap₁ z hz, ← hFeq hz]
+    have e : ‖g z * Complex.exp (-P z)‖ * Real.exp (-ψ₁ z / 2) =
+        ‖g z‖ * Real.exp (-ψ z / 2) := by
+      rw [hψ₁_def, norm_mul, Complex.norm_exp, neg_re, mul_assoc, ← Real.exp_add]
       congr 2
       ring
     rw [e]
     exact hprem z hz
-  have hGa := hCG ψ₁ S hSD hψ₁ (fun z hz ↦ (hlap₁ z hz) ▸ hlap z hz) F _ B hFs hFc
+  have hGa := hCG ψ₁ hψ₁ (fun z hz ↦ (hlap₁ z hz) ▸ hlap z hz) F _ B hFs hFc
     (htL.trans hLD) hprem₁ hcanF
   filter_upwards [hGa, ae_restrict_mem measurableSet_ball] with z hz hzD hza
-  set s := supPseudo (logPoleWeightDisc ψ₁ S) z with hs_def
-  have hsup : s ≤ φ a + K + Cj := by
+  set s := supPseudo ψ₁ z with hs_def
+  have hsup : s ≤ ψ a + K := by
     rw [hs_def]
     unfold supPseudo
     have : Nonempty {ζ : ℂ // ζ ∈ 𝔻 ∧ pseudoHyp z ζ < 1 / 2} :=
@@ -428,27 +442,26 @@ theorem t6_ae_bound (hG : TheoremG) {φ : ℂ → ℝ} {K : ℝ}
     have haζ : pseudoHyp a ζ < 5 / 8 := by
       have := pseudoHyp_triangle ha hzD hζD
       linarith
-    have h1 := hle ζ hζD
     have h2 := hPb ζ hζD haζ
-    rw [hw]
     rw [abs_le] at h2
+    simp only [hψ₁_def]
     linarith [h2.1]
   have hPz := hPb z hzD (by linarith)
   rw [abs_le] at hPz
-  have hE : (P z).re + s / 2 - φ z / 2 ≤ K + Cj / 2 := by linarith [hPz.1]
+  have hE : (P z).re + s / 2 - ψ z / 2 ≤ K := by linarith [hPz.1]
   have hX0 : 0 ≤ ‖u z * Complex.exp (-P z)‖ * Real.exp (-s / 2) := by positivity
-  have heq : ‖u z‖ * Real.exp (-φ z / 2) =
+  have heq : ‖u z‖ * Real.exp (-ψ z / 2) =
       (‖u z * Complex.exp (-P z)‖ * Real.exp (-s / 2)) *
-        Real.exp ((P z).re + s / 2 - φ z / 2) := by
+        Real.exp ((P z).re + s / 2 - ψ z / 2) := by
     rw [norm_mul, Complex.norm_exp, neg_re, mul_assoc, mul_assoc, ← Real.exp_add,
       ← Real.exp_add]
     congr 2
     ring
   rw [heq]
-  calc (‖u z * Complex.exp (-P z)‖ * Real.exp (-s / 2)) * Real.exp ((P z).re + s / 2 - φ z / 2)
-      ≤ (CG * B) * Real.exp (K + Cj / 2) :=
+  calc (‖u z * Complex.exp (-P z)‖ * Real.exp (-s / 2)) * Real.exp ((P z).re + s / 2 - ψ z / 2)
+      ≤ (CG * B) * Real.exp K :=
         mul_le_mul hz (Real.exp_le_exp.2 hE) (by positivity) (hX0.trans hz)
-    _ = CG * Real.exp K * B * Real.exp (Cj / 2) := by rw [Real.exp_add]; ring
+    _ = CG * Real.exp K * B := by ring
 
 /-! ## The glued interpolant `f_S` -/
 
@@ -593,123 +606,153 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
 
 end Glue
 
-/-! ## Solving `∂̄` for a finite set `S` -/
+/-! ## Dividing out the nodes: the finite Blaschke product -/
 
-section Solve
+section Blaschke
 
-variable {φ ψ : ℂ → ℝ} {S : Finset ℂ} {ε₀ C₁ : ℝ} {f : ℂ → ℂ}
+variable {S : Finset ℂ}
 
-theorem t6_restrict_sdiff (S : Finset ℂ) :
-    volume.restrict (𝔻 \ (↑S : Set ℂ)) = volume.restrict 𝔻 :=
-  Measure.restrict_congr_set (sdiff_null_ae_eq_self (S.measure_zero volume))
+/-- The finite Blaschke product `B_S(z) = ∏_{s ∈ S} φ_s(z)`. -/
+def t6_blaschke (S : Finset ℂ) (z : ℂ) : ℂ :=
+  ∏ s ∈ S, mobius s z
 
-theorem t6_isWeakDbarSol_holo {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h 𝔻) :
-    IsWeakDbarSol 𝔻 h 0 :=
-  (isWeakDbarSol_of_contDiffOn isOpen_ball
-    ((hh.contDiffOn isOpen_ball).restrict_scalars ℝ)).congr isOpen_ball fun _ hz ↦
-      dbar_eq_zero_of_differentiableAt (hh.differentiableAt (isOpen_ball.mem_nhds hz))
+theorem t6_differentiableOn_blaschke (hS : (↑S : Set ℂ) ⊆ 𝔻) :
+    DifferentiableOn ℂ (t6_blaschke S) 𝔻 :=
+  DifferentiableOn.fun_finsetProd fun _ hs ↦ differentiableOn_mobius (hS hs)
 
-/-- Step 5 (first half): Ohsawa on `𝔻 ∖ S`, then Weyl and removability, give a weak solution of
-`∂̄u = ∂̄f` on all of `𝔻`, in `L²(𝔻, e^{-ψ})`. -/
-theorem t6_exists_weakSol (hφc : ContinuousOn φ 𝔻) (hSD : (↑S : Set ℂ) ⊆ 𝔻) (hε₀ : 0 < ε₀)
-    (hε₀1 : ε₀ < 1)
-    (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
-    {δ : ℝ} (hδ : 0 < δ) (hψs : ContDiffOn ℝ 2 ψ (𝔻 \ ↑S))
-    (hψδ : ∀ z ∈ 𝔻 \ ↑S, δ ≤ invLap ψ z)
-    (hψ4 : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
-      |ψ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁)
-    (hf : ContDiffOn ℝ 1 f 𝔻)
-    (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2})
-    (hI : ∫⁻ z in 𝔻 \ ↑S,
-      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) < ∞) :
-    ∃ u : ℂ → ℂ, IsWeakDbarSol 𝔻 u (dbar f) ∧ AEStronglyMeasurable u (volume.restrict 𝔻) ∧
-      (∫⁻ z in 𝔻, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
-  have hΩ : IsOpen (𝔻 \ ↑S) := isOpen_ball.sdiff S.isClosed
-  have hf1Ω : ContDiffOn ℝ 1 f (𝔻 \ ↑S) := hf.mono sdiff_subset
-  obtain ⟨U, hU, hUsol⟩ := ohsawa_on hΩ sdiff_subset hδ hψs hψδ
-    ((continuousOn_dbar hΩ hf1Ω).aestronglyMeasurable hΩ.measurableSet) hI
-  have hUfin : ∫⁻ z in 𝔻 \ ↑S,
-      ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) < ∞ :=
-    hU.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hI)
-  have hfsol : IsWeakDbarSol (𝔻 \ ↑S) f (dbar f) := isWeakDbarSol_of_contDiffOn hΩ hf1Ω
-  have h0 : IsWeakDbarSol (𝔻 \ ↑S) (f - U) 0 :=
-    (hfsol.sub hUsol).congr hΩ (fun z _ ↦ by simp)
-  obtain ⟨H, hH, hHae⟩ := h0.exists_holomorphic hΩ
-  have hHae' : ∀ᵐ z ∂(volume.restrict (𝔻 \ ↑S)), f z - U z = H z := hHae
-  obtain ⟨h₀, hh₀d, -, hh₀H⟩ := t3a_exists_holo_of_removable hSD hΩ hε₀ hε₀1 hsep hφc hψ4 hfd
-    hH hHae' hUfin f (fun _ _ ↦ rfl)
-  refine ⟨fun z ↦ f z - h₀ z, ?_, ?_, ?_⟩
-  · exact ((isWeakDbarSol_of_contDiffOn isOpen_ball hf).sub (t6_isWeakDbarSol_holo hh₀d)).congr
-      isOpen_ball fun z _ ↦ by simp
-  · exact (hf.continuousOn.sub hh₀d.continuousOn).aestronglyMeasurable measurableSet_ball
-  · rw [← t6_restrict_sdiff S] at ⊢
-    refine lt_of_le_of_lt (lintegral_mono_ae ?_) hUfin
-    filter_upwards [hHae', ae_restrict_mem hΩ.measurableSet] with z hz hzΩ
-    apply ENNReal.ofReal_le_ofReal
-    have hz2 := one_sub_normSq_pos hzΩ.1
-    have hz21 : 1 - ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
-    have e : f z - h₀ z = U z := by rw [hh₀H z hzΩ.1 hzΩ.2, ← hz]; ring
-    rw [e, le_div_iff₀ hz2]
-    exact mul_le_of_le_one_right (by positivity) hz21
+theorem t6_blaschke_eq_zero {s : ℂ} (hs : s ∈ S) : t6_blaschke S s = 0 :=
+  Finset.prod_eq_zero hs (mobius_self s)
 
-/-- Step 5 (second half) and step 6: if `u` is the canonical solution of `∂̄u = ∂̄f` on `𝔻`, then
-`f − u` is a.e. equal to a holomorphic function on `𝔻` that interpolates `c` on `S`. -/
-theorem t6_exists_interp_of_canonical (hφc : ContinuousOn φ 𝔻) (hSD : (↑S : Set ℂ) ⊆ 𝔻)
-    (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
-    (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
-    (hψ4 : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
-      |ψ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁)
-    (hf : ContDiffOn ℝ 1 f 𝔻)
-    (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2})
-    {c : ℂ → ℂ} (hfc : ∀ w ∈ S, f w = c w) {u : ℂ → ℂ} (hu : IsCanonicalSol 𝔻 ψ u (dbar f)) :
-    ∃ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 ∧ (∀ w ∈ S, h w = c w) ∧
-      ∀ᵐ z ∂(volume.restrict 𝔻), h z = f z - u z := by
-  have hΩ : IsOpen (𝔻 \ ↑S) := isOpen_ball.sdiff S.isClosed
-  have hsol : IsWeakDbarSol 𝔻 (f - u) 0 :=
-    ((isWeakDbarSol_of_contDiffOn isOpen_ball hf).sub hu.1).congr isOpen_ball
-      (fun z _ ↦ by simp)
-  obtain ⟨H, hH, hHae⟩ := hsol.exists_holomorphic isOpen_ball
-  have hHae' : ∀ᵐ z ∂(volume.restrict (𝔻 \ ↑S)), f z - u z = H z := by
-    rw [t6_restrict_sdiff S]; exact hHae
-  -- removability with the modified weights `ψ - log(1-|z|²)`, `φ - log(1-|z|²)`
-  set L : ℂ → ℝ := fun z ↦ Real.log (1 - ‖z‖ ^ 2) with hL_def
-  have hLc : ContinuousOn L 𝔻 :=
-    ((continuous_const.sub (continuous_norm.pow 2)).continuousOn).log
-      fun z hz ↦ (one_sub_normSq_pos hz).ne'
-  have hψ4' : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
-      |(ψ z - L z) - (φ z - L z) - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁ := by
-    intro w hw z hz hzw hne
-    have e : (ψ z - L z) - (φ z - L z) - Real.log (‖mobius w z‖ ^ 2) =
-        ψ z - φ z - Real.log (‖mobius w z‖ ^ 2) := by ring
-    rw [e]
-    exact hψ4 w hw z hz hzw hne
-  have hU' : ∫⁻ z in 𝔻 \ ↑S,
-      ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-(ψ z - L z)) / (1 - ‖z‖ ^ 2)) < ∞ := by
-    refine lt_of_le_of_lt ?_ hu.2.2.1
-    refine (setLIntegral_mono' hΩ.measurableSet fun z hz ↦ le_of_eq ?_).trans
-      (lintegral_mono_set sdiff_subset)
-    have hz2 := one_sub_normSq_pos hz.1
-    congr 1
-    rw [hL_def]
-    dsimp only
-    rw [neg_sub, sub_eq_add_neg, Real.exp_add, Real.exp_log hz2]
-    field_simp
-  obtain ⟨h, hhd, hhc, hhH⟩ := t3a_exists_holo_of_removable hSD hΩ hε₀ hε₀1 hsep
-    (hφc.sub hLc) hψ4' hfd (hH.mono sdiff_subset) hHae' hU' c hfc
-  refine ⟨h, hhd, hhc, ?_⟩
-  have hnotS : ∀ᵐ z ∂(volume.restrict 𝔻), z ∉ (↑S : Set ℂ) :=
-    ae_restrict_of_ae (compl_mem_ae_iff.2 (S.measure_zero volume))
-  filter_upwards [hHae, ae_restrict_mem measurableSet_ball, hnotS] with z hz hzD hzS
-  rw [hhH z hzD hzS, ← hz]
-  rfl
+theorem t6_blaschke_ne_zero (hS : (↑S : Set ℂ) ⊆ 𝔻) {z : ℂ} (hz : z ∈ 𝔻) (hzS : z ∉ S) :
+    t6_blaschke S z ≠ 0 :=
+  Finset.prod_ne_zero_iff.2 fun _ hs ↦ t3a_mobius_ne_zero (hS hs) hz fun h ↦ hzS (h ▸ hs)
 
-end Solve
+/-- `|B_S| e^{ψ₀/2} = e^{ψ_S/2}` off `S`, with `ψ_S = ψ₀ + ∑_{s ∈ S} log |φ_s|²`. -/
+theorem t6_norm_blaschke_mul_exp (hS : (↑S : Set ℂ) ⊆ 𝔻) (ψ₀ : ℂ → ℝ) {z : ℂ} (hz : z ∈ 𝔻)
+    (hzS : z ∉ S) :
+    ‖t6_blaschke S z‖ * Real.exp (ψ₀ z / 2) = Real.exp (logPoleWeightDisc ψ₀ S z / 2) := by
+  unfold logPoleWeightDisc t6_blaschke
+  rw [norm_prod, add_div, Real.exp_add, Finset.sum_div, Real.exp_sum, mul_comm]
+  congr 1
+  refine Finset.prod_congr rfl fun s hs ↦ ?_
+  have hpos : 0 < ‖mobius s z‖ :=
+    norm_pos_iff.2 (t3a_mobius_ne_zero (hS hs) hz fun h ↦ hzS (h ▸ hs))
+  rw [Real.log_pow]
+  push_cast
+  rw [show 2 * Real.log ‖mobius s z‖ / 2 = Real.log ‖mobius s z‖ by ring, Real.exp_log hpos]
+
+/-- Dividing a smooth function vanishing near `S` by `B_S` keeps it smooth on `𝔻`. -/
+theorem t6_contDiffOn_div_blaschke (hS : (↑S : Set ℂ) ⊆ 𝔻) {f : ℂ → ℂ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f 𝔻) (hf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, f z = 0) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ f z / t6_blaschke S z) 𝔻 := by
+  intro z hz
+  refine ContDiffAt.contDiffWithinAt ?_
+  by_cases hzS : z ∈ S
+  · exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq
+      ((hf0 z hzS).mono fun y hy ↦ by simp [hy])
+  · have hB : ContDiffAt ℝ (⊤ : ℕ∞) (t6_blaschke S) z :=
+      (((t6_differentiableOn_blaschke hS).contDiffOn isOpen_ball).contDiffAt
+        (isOpen_ball.mem_nhds hz)).restrict_scalars ℝ
+    have hBi := hB.inv (t6_blaschke_ne_zero hS hz hzS)
+    exact ((hf.contDiffAt (isOpen_ball.mem_nhds hz)).mul hBi).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y ↦ by simp [div_eq_mul_inv])
+
+end Blaschke
+
+/-! ## Weak solutions: products with holomorphic functions, values at the nodes -/
+
+/-- Multiplying a weak solution of `∂̄u = f` by a holomorphic `E` gives a weak solution of
+`∂̄(uE) = fE`. -/
+theorem t6_isWeakDbarSol_mul_holo {Ω : Set ℂ} (hΩ : IsOpen Ω) {u f E : ℂ → ℂ}
+    (h : IsWeakDbarSol Ω u f) (hEd : DifferentiableOn ℂ E Ω) :
+    IsWeakDbarSol Ω (fun z ↦ u z * E z) (fun z ↦ f z * E z) := by
+  have hEc : ContinuousOn E Ω := hEd.continuousOn
+  have hEs : ContDiffOn ℝ (⊤ : ℕ∞) E Ω :=
+    (hEd.contDiffOn (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) hΩ).restrict_scalars ℝ
+  refine ⟨h.1.mul_continuousOn hEc hΩ.isLocallyClosed,
+    h.2.1.mul_continuousOn hEc hΩ.isLocallyClosed, fun α hα hc hs ↦ ?_⟩
+  set β : ℂ → ℂ := fun z ↦ E z * α z with hβdef
+  have hβs : tsupport β ⊆ tsupport α := tsupport_mul_subset_right
+  have hβ : ContDiff ℝ (⊤ : ℕ∞) β :=
+    contDiff_of_contDiffOn_of_tsupport_subset hΩ (hEs.mul hα.contDiffOn) (hβs.trans hs)
+  have hβc : HasCompactSupport β := hc.mul_left
+  have key := h.2.2 β hβ hβc (hβs.trans hs)
+  have hdβ : ∀ z, dbar β z = E z * dbar α z := by
+    intro z
+    by_cases hz : z ∈ Ω
+    · have h1 : DifferentiableAt ℂ E z := hEd.differentiableAt (hΩ.mem_nhds hz)
+      have h2 : DifferentiableAt ℝ α z := (hα.differentiable (by simp)) z
+      rw [hβdef, dbar_mul (h1.restrictScalars ℝ) h2, dbar_eq_zero_of_differentiableAt h1]
+      ring
+    · have hzα : z ∉ tsupport α := fun h' ↦ hz (hs h')
+      rw [dbar_eq_zero_of_notMem_tsupport hzα,
+        dbar_eq_zero_of_notMem_tsupport (fun h' ↦ hzα (hβs h'))]
+      ring
+  calc ∫ z, u z * E z * dbar α z = ∫ z, u z * dbar β z := by
+        congr 1; ext z; rw [hdβ]; ring
+    _ = -∫ z, f z * β z := key
+    _ = -∫ z, f z * E z * α z := by
+        congr 2; ext z; simp only [hβdef]; ring
+
+/-- **Value at a node** (blueprint §4, step 6): if `W` is weakly holomorphic near `s`, `B(s) = 0`
+and `f − W B = H` a.e. near `s` with `f, B, H` continuous, then `H(s) = f(s)`. -/
+theorem t6_eq_at_node {s : ℂ} {r : ℝ} (hr : 0 < r) {W f Bl H : ℂ → ℂ}
+    (hW : IsWeakDbarSol (ball s r) W 0) (hf : ContinuousOn f (ball s r))
+    (hBl : ContinuousOn Bl (ball s r)) (hBs : Bl s = 0) (hH : ContinuousOn H (ball s r))
+    (hae : ∀ᵐ z ∂(volume.restrict (ball s r)), f z - W z * Bl z = H z) : H s = f s := by
+  obtain ⟨V, hVd, hVae⟩ := hW.exists_holomorphic isOpen_ball
+  have hcont : ContinuousOn (fun z ↦ ‖H z - (f z - V z * Bl z)‖) (ball s r) :=
+    (hH.sub (hf.sub (hVd.continuousOn.mul hBl))).norm
+  have h0 := t6_le_of_ae_le_on isOpen_ball hcont (A := 0) (by
+    filter_upwards [hae, hVae] with z h1 h2
+    rw [← h1, ← h2]
+    simp)
+  have := h0 s (mem_ball_self hr)
+  rw [hBs, mul_zero, sub_zero] at this
+  exact sub_eq_zero.1 (norm_le_zero_iff.1 this)
+
+/-- `∫_𝔻 |g|² e^{-ψ} (1 - |z|²) < ∞` for `g` supported in a compact subset of `𝔻` with
+`|g| e^{-ψ/2} ≤ A / (1 - |z|²)`. -/
+theorem t6_lintegral_lt_top {ψ : ℂ → ℝ} {g : ℂ → ℂ} {A : ℝ} {L : Set ℂ} (hL : IsCompact L)
+    (hLD : L ⊆ 𝔻) (hgL : ∀ z ∈ 𝔻, g z ≠ 0 → z ∈ L)
+    (hgb : ∀ z ∈ 𝔻, ‖g z‖ * Real.exp (-ψ z / 2) ≤ A / (1 - ‖z‖ ^ 2)) :
+    ∫⁻ z in 𝔻, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) < ∞ := by
+  have hcL : ContinuousOn (fun z : ℂ ↦ 1 / (1 - ‖z‖ ^ 2)) L :=
+    continuousOn_const.div (continuous_const.sub (continuous_norm.pow 2)).continuousOn
+      fun z hz ↦ (one_sub_normSq_pos (hLD hz)).ne'
+  obtain ⟨R, hR⟩ := hL.exists_bound_of_continuousOn hcL
+  set R' := max R 0
+  refine lt_of_le_of_lt (setLIntegral_mono' measurableSet_ball
+    (g := fun _ ↦ ENNReal.ofReal (A ^ 2 * R')) fun z hz ↦ ?_) ?_
+  · apply ENNReal.ofReal_le_ofReal
+    have hz2 := one_sub_normSq_pos hz
+    by_cases h0 : g z = 0
+    · rw [h0, norm_zero]
+      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul]
+      positivity
+    · have hzL := hgL z hz h0
+      have hA : 0 ≤ A / (1 - ‖z‖ ^ 2) := (by positivity : (0 : ℝ) ≤ _).trans (hgb z hz)
+      have hA0 : 0 ≤ A := by
+        have := mul_nonneg hA hz2.le
+        rwa [div_mul_cancel₀ _ hz2.ne'] at this
+      have h1 := t6_sq_le_of_mul_exp_half_le (norm_nonneg _) (hgb z hz)
+      have h2 : 1 / (1 - ‖z‖ ^ 2) ≤ R' := by
+        have := hR z hzL
+        rw [Real.norm_eq_abs] at this
+        exact (le_abs_self _).trans (this.trans (le_max_left _ _))
+      calc ‖g z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)
+          ≤ (A / (1 - ‖z‖ ^ 2)) ^ 2 * (1 - ‖z‖ ^ 2) := by gcongr
+        _ = A ^ 2 * (1 / (1 - ‖z‖ ^ 2)) := by field_simp
+        _ ≤ A ^ 2 * R' := by gcongr
+  · rw [setLIntegral_const]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top
 
 /-! ## The finite step -/
 
-/-- **Finite step** (blueprint §4, steps 1–7): for every finite `S ⊆ Γ` there is a function
-holomorphic on `𝔻`, interpolating `c` on `S`, with `|h| e^{-φ/2} ≤ C D` on `𝔻`, where `C` does not
-depend on `S` (nor on `c`). Assumes the pointwise thinness condition and a measurable weight. -/
+/-- **Finite step** (blueprint §4, with the nodes divided out by a Blaschke product): for every
+finite `S ⊆ Γ` there is a function holomorphic on `𝔻`, interpolating `c` on `S`, with
+`|h| e^{-φ/2} ≤ C D` on `𝔻`, where `C` does not depend on `S` (nor on `c`). Assumes the pointwise
+thinness condition and a measurable weight. -/
 theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) (hφm : Measurable φ)
     {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (ht : IsDiskThin φ Γ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (c : ℂ → ℂ) (D : ℝ), 0 ≤ D →
@@ -749,16 +792,14 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
   have hCχ0 : 0 ≤ Cχ := (norm_nonneg _).trans (hCχ 0)
   -- uniform constants
   obtain ⟨C₂, hC₂⟩ := t6_exists_sum_wFn_ge hp h₄ hΓ (half_pos hε₀)
-  obtain ⟨KP, hKP⟩ := t6_exists_P hφ
-  obtain ⟨CA, hCA⟩ := t6_ae_bound hG hKP
+  obtain ⟨KP, hKP⟩ := t6_exists_P M
+  obtain ⟨CA, hCA⟩ := t6_ae_bound hG KP
   set p := discProfile t₁ t₂ t₃ t₄ with hp_def
-  set Cj : ℝ := max (sFn p t₄ 0) 0 with hCj_def
   set m : ℝ := min (δ / 4) 1 with hm_def
   have hm : 0 < m := lt_min (by positivity) one_pos
   set Bc : ℝ := Cχ * Real.exp ((K + C₂) / 2) with hBc_def
   have hBc : 0 ≤ Bc := by positivity
-  refine ⟨Real.exp (K / 2) + |CA| * (Bc / m) * Real.exp (Cj / 2), by positivity,
-    fun c D hD0 hD S hSΓ ↦ ?_⟩
+  refine ⟨Real.exp (K / 2) + |CA| * (Bc / m), by positivity, fun c D hD0 hD S hSΓ ↦ ?_⟩
   -- the finite set `S`
   have hSD : (↑S : Set ℂ) ⊆ 𝔻 := hSΓ.trans hΓD
   have hsepS := t6_sep_mono hSΓ hsep
@@ -777,109 +818,169 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
     t3a_glue_apply_of_mem hSD hε₀ hsepS hχ1 hχ0 (fun w hw ↦ hG0 w (hSΓ hw)) hw
   have hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2} :=
     fun w hw ↦ t3a_differentiableOn_glue hSD hε₀ hsepS hχ1 hχ0 hGdS hw
-  -- the weight
+  have hdf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar f z = 0 := by
+    intro s hs
+    have hsD := hSD hs
+    exact Filter.eventually_of_mem
+      (t3a_pseudoBall_mem_nhds hsD hsD (by rw [pseudoHyp_self]; positivity)) fun y hy ↦
+        dbar_eq_zero_of_differentiableAt
+          ((hfd s hs).differentiableAt (t3a_pseudoBall_mem_nhds hsD hy.1 hy.2))
+  -- the weights: `ψ₀` smooth, `ψ = ψ₀ + log |B_S|²` with poles
   set ψ₀ := t6_psi0 φ p t₄ S with hψ₀_def
   set ψ := t3a_weight φ ↑S p t₄ with hψ_def
   have hψeq : logPoleWeightDisc ψ₀ S = ψ := t6_logPoleWeightDisc_eq φ p t₄ S
-  obtain ⟨hψs, hψlap, -, ⟨C₁, hC₁⟩, -⟩ :=
-    t3a_weight_spec hφ.contDiffOn hSsep hp h₄ hε₀ hε₀1 hsepS
+  obtain ⟨-, -, hψφ, -, -⟩ := t3a_weight_spec hφ.contDiffOn hSsep hp h₄ hε₀ hε₀1 hsepS
   have hψ₀s : ContDiffOn ℝ 2 ψ₀ 𝔻 := t6_contDiffOn_psi0 hp hφ.contDiffOn hSD
-  have hψ₀lap : ∀ z ∈ 𝔻, δ / (1 - ‖z‖ ^ 2) ^ 2 ≤ lap ψ₀ z := fun z hz ↦
-    t6_lap_ge_of_invLap_ge hz
-      (t6_invLap_psi0_ge hφ.contDiffOn hΓ h₁ h₁₂ h₂₃ h₃₄ h₄ hker hSΓ hz)
-  have hψδ : ∀ z ∈ 𝔻 \ ↑S, δ ≤ invLap ψ z := by
+  have hψ₀inv : ∀ z ∈ 𝔻, δ ≤ invLap ψ₀ z := fun z hz ↦
+    t6_invLap_psi0_ge hφ.contDiffOn hΓ h₁ h₁₂ h₂₃ h₃₄ h₄ hker hSΓ hz
+  have hψ₀M : ∀ z ∈ 𝔻, |invLap ψ₀ z| ≤ M := by
     intro z hz
-    rw [hψlap z hz]
-    linarith [t6_discKernelSum_coe_le hΓ h₁ h₁₂ h₂₃ h₃₄ h₄ hSΓ hz.1, hker z hz.1]
-  have hψle : ∀ z ∈ 𝔻, ψ z ≤ φ z + Cj := fun z hz ↦ t6_weight_le hp φ hSD hz
-  -- `∂̄f` is supported in a compact subset of `𝔻`
+    rw [abs_of_nonneg (hδ.le.trans (hψ₀inv z hz)), t6_invLap_psi0 hp hφ.contDiffOn hSD hz]
+    have : 0 ≤ ∑ w ∈ S, (1 - ‖mobius w z‖ ^ 2) ^ 2 * p (‖mobius w z‖ ^ 2) :=
+      Finset.sum_nonneg fun w _ ↦ mul_nonneg (sq_nonneg _) (hp.nonneg _)
+    linarith [hM z hz]
+  have hψ₀lap : ∀ z ∈ 𝔻, δ / (1 - ‖z‖ ^ 2) ^ 2 ≤ lap ψ₀ z := fun z hz ↦
+    t6_lap_ge_of_invLap_ge hz (hψ₀inv z hz)
+  have hψ₀lap0 : ∀ z ∈ 𝔻, 0 < lap ψ₀ z := fun z hz ↦
+    lt_of_lt_of_le (div_pos hδ (pow_pos (one_sub_normSq_pos hz) 2)) (hψ₀lap z hz)
+  -- the Blaschke product
+  set Bl := t6_blaschke S with hBl_def
+  have hBd : DifferentiableOn ℂ Bl 𝔻 := t6_differentiableOn_blaschke hSD
+  have hBe : ∀ z ∈ 𝔻, z ∉ S → ‖Bl z‖ * Real.exp (ψ₀ z / 2) = Real.exp (ψ z / 2) :=
+    fun z hz hzS ↦ by rw [← hψeq]; exact t6_norm_blaschke_mul_exp hSD ψ₀ hz hzS
+  -- the data `g = ∂̄f / B_S`: smooth, compactly supported in `𝔻`
+  set g : ℂ → ℂ := fun z ↦ dbar f z / Bl z with hg_def
+  have hgs : ContDiffOn ℝ (⊤ : ℕ∞) g 𝔻 :=
+    t6_contDiffOn_div_blaschke hSD (t6_contDiffOn_dbar isOpen_ball hfs) hdf0
   obtain ⟨L, hL, hLD, hLmem⟩ := t6_exists_compact hSD hε₀1
-  have hgL : ∀ z ∈ 𝔻, dbar f z ≠ 0 → z ∈ L := fun z hz h0 ↦ by
-    obtain ⟨w, hw, -, hw2⟩ := t3a_dbar_glue_ne_zero hSD hε₀ hsepS hχ1 hχ0 hGdS hz h0
+  have hgL : ∀ z ∈ 𝔻, g z ≠ 0 → z ∈ L := fun z hz h0 ↦ by
+    have h0' : dbar f z ≠ 0 := fun h ↦ h0 (by simp [hg_def, h])
+    obtain ⟨w, hw, -, hw2⟩ := t3a_dbar_glue_ne_zero hSD hε₀ hsepS hχ1 hχ0 hGdS hz h0'
     exact hLmem z hz w hw hw2
-  -- the pointwise bound for `∂̄f`
   have hdb : ∀ z ∈ 𝔻, ‖dbar f z‖ * Real.exp (-ψ z / 2) ≤ Bc * D / (1 - ‖z‖ ^ 2) :=
     fun z hz ↦ t6_dbar_glue_bound hΓD hsep hSΓ hε₀ hχs hχ1 hχ0 hCχ hGd hGb (hC₂ S hSΓ) hD0 hD hz
-  -- Ohsawa's input is finite
-  have hI : ∫⁻ z in 𝔻 \ ↑S,
-      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) < ∞ := by
-    have hcL : ContinuousOn (fun z : ℂ ↦ 1 / (1 - ‖z‖ ^ 2)) L :=
-      continuousOn_const.div (continuous_const.sub (continuous_norm.pow 2)).continuousOn
-        fun z hz ↦ (one_sub_normSq_pos (hLD hz)).ne'
-    obtain ⟨R, hR⟩ := hL.exists_bound_of_continuousOn hcL
-    set R' := max R 0
-    refine lt_of_le_of_lt (setLIntegral_mono' (isOpen_ball.sdiff S.isClosed).measurableSet
-      (g := fun _ ↦ ENNReal.ofReal ((Bc * D) ^ 2 * R')) fun z hz ↦ ?_) ?_
-    · apply ENNReal.ofReal_le_ofReal
-      have hz2 := one_sub_normSq_pos hz.1
-      by_cases h0 : dbar f z = 0
-      · rw [h0, norm_zero]
-        simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul]
-        positivity
-      · have hzL := hgL z hz.1 h0
-        have h1 := t6_sq_le_of_mul_exp_half_le (norm_nonneg _) (hdb z hz.1)
-        have h2 : 1 / (1 - ‖z‖ ^ 2) ≤ R' := by
-          have := hR z hzL
-          rw [Real.norm_eq_abs] at this
-          exact (le_abs_self _).trans (this.trans (le_max_left _ _))
-        calc ‖dbar f z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)
-            ≤ (Bc * D / (1 - ‖z‖ ^ 2)) ^ 2 * (1 - ‖z‖ ^ 2) := by gcongr
-          _ = (Bc * D) ^ 2 * (1 / (1 - ‖z‖ ^ 2)) := by field_simp
-          _ ≤ (Bc * D) ^ 2 * R' := by gcongr
-    · rw [setLIntegral_const]
-      exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        ((measure_mono sdiff_subset).trans_lt measure_ball_lt_top)
-  -- the canonical solution and the interpolating holomorphic function
-  obtain ⟨U, hUsol, hUm, hUfin⟩ := t6_exists_weakSol hφ.contDiffOn.continuousOn hSD hε₀ hε₀1
-    hsepS hδ hψs hψδ hC₁ hf1 hfd hI
-  have hloc : ∀ Q ⊆ 𝔻, IsCompact Q → ∃ c > 0, ∀ z ∈ Q, c ≤ Real.exp (-ψ z) := by
+  have hgb : ∀ z ∈ 𝔻, ‖g z‖ * Real.exp (-ψ₀ z / 2) ≤ Bc * D / (1 - ‖z‖ ^ 2) := by
+    intro z hz
+    have hz2 := one_sub_normSq_pos hz
+    by_cases hzS : z ∈ S
+    · have : g z = 0 := by simp [hg_def, hBl_def, t6_blaschke_eq_zero hzS]
+      rw [this, norm_zero, zero_mul]
+      positivity
+    · have h1 := hBe z hz hzS
+      have hB : ‖Bl z‖ = Real.exp (ψ z / 2) * Real.exp (-ψ₀ z / 2) := by
+        rw [← h1, mul_assoc, ← Real.exp_add, show ψ₀ z / 2 + -ψ₀ z / 2 = 0 by ring,
+          Real.exp_zero, mul_one]
+      have e : ‖g z‖ * Real.exp (-ψ₀ z / 2) = ‖dbar f z‖ * Real.exp (-ψ z / 2) := by
+        calc ‖g z‖ * Real.exp (-ψ₀ z / 2)
+            = ‖dbar f z‖ / (Real.exp (ψ z / 2) * Real.exp (-ψ₀ z / 2)) *
+                Real.exp (-ψ₀ z / 2) := by
+              simp only [hg_def, norm_div, hB]
+          _ = ‖dbar f z‖ / Real.exp (ψ z / 2) := by field_simp
+          _ = ‖dbar f z‖ * Real.exp (-ψ z / 2) := by
+              rw [neg_div, Real.exp_neg, div_eq_mul_inv]
+      rw [e]
+      exact hdb z hz
+  -- Ohsawa on `𝔻` for the smooth weight `ψ₀`, then the canonical solution `W`
+  have hI := t6_lintegral_lt_top hL hLD hgL hgb
+  obtain ⟨U, hU, hUsol⟩ := ohsawa_on isOpen_ball subset_rfl hδ hψ₀s hψ₀inv
+    (hgs.continuousOn.aestronglyMeasurable measurableSet_ball) hI
+  have hUfin' : ∫⁻ z in 𝔻, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ₀ z) / (1 - ‖z‖ ^ 2)) < ∞ :=
+    hU.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hI)
+  have hUfin : ∫⁻ z in 𝔻, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ₀ z)) < ∞ := by
+    refine lt_of_le_of_lt (setLIntegral_mono' measurableSet_ball fun z hz ↦
+      ENNReal.ofReal_le_ofReal ?_) hUfin'
+    have hz2 := one_sub_normSq_pos hz
+    have hz21 : 1 - ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+    rw [le_div_iff₀ hz2]
+    exact mul_le_of_le_one_right (by positivity) hz21
+  have hloc : ∀ Q ⊆ 𝔻, IsCompact Q → ∃ c > 0, ∀ z ∈ Q, c ≤ Real.exp (-ψ₀ z) := by
     intro Q hQD hQ
-    obtain ⟨Φ, hΦ⟩ := hQ.exists_bound_of_continuousOn (hφ.contDiffOn.continuousOn.mono hQD)
-    refine ⟨Real.exp (-(Φ + Cj)), Real.exp_pos _, fun z hz ↦ Real.exp_le_exp.2 ?_⟩
+    obtain ⟨Φ, hΦ⟩ := hQ.exists_bound_of_continuousOn (hψ₀s.continuousOn.mono hQD)
+    refine ⟨Real.exp (-Φ), Real.exp_pos _, fun z hz ↦ Real.exp_le_exp.2 ?_⟩
     have := hΦ z hz
     rw [Real.norm_eq_abs] at this
-    linarith [hψle z (hQD hz), le_abs_self (φ z)]
-  obtain ⟨u, hu, -⟩ := exists_canonicalSol isOpen_ball (t6_measurable_weight hp hφm S) hloc
-    hUsol hUm hUfin
-  obtain ⟨h, hhd, hhc, hhae⟩ := t6_exists_interp_of_canonical hφ.contDiffOn.continuousOn hSD
-    hε₀ hε₀1 hsepS hC₁ hf1 hfd hfc hu
-  -- Theorem G
-  have hpremG : ∀ z ∈ 𝔻, ‖dbar f z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) ≤
+    linarith [le_abs_self (ψ₀ z)]
+  obtain ⟨W, hW, -⟩ := exists_canonicalSol isOpen_ball (t6_measurable_psi0 hp hφm S) hloc
+    hUsol hUsol.1.aestronglyMeasurable hUfin
+  -- Theorem G: `|W| e^{-ψ₀/2} ≲ D` a.e.
+  have hpremG : ∀ z ∈ 𝔻, ‖g z‖ * Real.exp (-ψ₀ z / 2) ≤
       (Bc * D / m) * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖)) := by
     intro z hz
-    rw [hψeq]
     have hη := t6_eta_ge hδ hz (hψ₀lap z hz)
     have hr := norm_lt_one_of_mem_disc hz
     have hr1 : 0 < 1 - ‖z‖ := by linarith
     have hr2 : 1 - ‖z‖ ≤ 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
-    calc ‖dbar f z‖ * Real.exp (-ψ z / 2) ≤ Bc * D / (1 - ‖z‖ ^ 2) := hdb z hz
+    calc ‖g z‖ * Real.exp (-ψ₀ z / 2) ≤ Bc * D / (1 - ‖z‖ ^ 2) := hgb z hz
       _ ≤ Bc * D / (1 - ‖z‖) := by gcongr
       _ = (Bc * D / m) * (m / (1 - ‖z‖)) := by field_simp
       _ ≤ (Bc * D / m) * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖)) := by gcongr
-  have hcanG : IsCanonicalSol 𝔻 (logPoleWeightDisc ψ₀ S) u (dbar f) := by rw [hψeq]; exact hu
-  have hae := hCA Cj ψ₀ S hSD hψ₀s
-    (fun z hz ↦ lt_of_lt_of_le (div_pos hδ (pow_pos (one_sub_normSq_pos hz) 2)) (hψ₀lap z hz))
-    (fun z hz ↦ by rw [hψeq]; exact hψle z hz) (dbar f) u (Bc * D / m) L
-    (t6_contDiffOn_dbar isOpen_ball hfs) hL hLD hgL hpremG hcanG
-  refine ⟨h, hhd, hhc, ?_⟩
-  have hcont : ContinuousOn (fun z ↦ ‖h z‖ * Real.exp (-φ z / 2)) 𝔻 :=
-    hhd.continuousOn.norm.mul (hφ.contDiffOn.continuousOn.neg.div_const 2).rexp
+  have hae := hCA ψ₀ hψ₀s hψ₀lap0 (hKP ψ₀ hψ₀s hψ₀M) g W (Bc * D / m) L hgs hL hLD hgL
+    hpremG hW
+  -- `W B_S` solves `∂̄(W B_S) = ∂̄f`, so `f − W B_S` is holomorphic
+  have hBW : IsWeakDbarSol 𝔻 (fun z ↦ W z * Bl z) (dbar f) :=
+    (t6_isWeakDbarSol_mul_holo isOpen_ball hW.1 hBd).congr isOpen_ball fun z hz ↦ by
+      show g z * Bl z = dbar f z
+      by_cases hzS : z ∈ S
+      · rw [show Bl z = 0 from t6_blaschke_eq_zero hzS, mul_zero]
+        exact ((hdf0 z hzS).self_of_nhds).symm
+      · exact div_mul_cancel₀ _ (t6_blaschke_ne_zero hSD hz hzS)
+  have hsol0 : IsWeakDbarSol 𝔻 (fun z ↦ f z - W z * Bl z) 0 :=
+    ((isWeakDbarSol_of_contDiffOn isOpen_ball hf1).sub hBW).congr isOpen_ball fun z _ ↦ by simp
+  obtain ⟨H, hHd, hHae⟩ := hsol0.exists_holomorphic isOpen_ball
+  -- interpolation: `H = c` on `S`
+  have hHc : ∀ s ∈ S, H s = c s := by
+    intro s hs
+    have hsD := hSD hs
+    have hs2 := one_sub_normSq_pos hsD
+    set r : ℝ := ε₀ / 2 * (1 - ‖s‖ ^ 2) / 2 with hr_def
+    have hr : 0 < r := by positivity
+    have hsubP : ball s r ⊆ {z ∈ 𝔻 | pseudoHyp s z < ε₀ / 2} :=
+      ball_subset_pseudoBall hsD (half_pos hε₀) (by linarith)
+    have hsub : ball s r ⊆ 𝔻 := fun z hz ↦ (hsubP hz).1
+    have hW0 : IsWeakDbarSol (ball s r) W 0 := (hW.1.mono hsub).congr isOpen_ball fun z hz ↦ by
+      have hz' := hsubP hz
+      have h0 : dbar f z = 0 := dbar_eq_zero_of_differentiableAt
+        ((hfd s hs).differentiableAt (t3a_pseudoBall_mem_nhds hsD hz'.1 hz'.2))
+      simp [hg_def, h0]
+    rw [← hfc s hs]
+    exact t6_eq_at_node hr hW0 (hf1.continuousOn.mono hsub) (hBd.continuousOn.mono hsub)
+      (t6_blaschke_eq_zero hs) (hHd.continuousOn.mono hsub)
+      (ae_restrict_of_ae_restrict_of_subset hsub hHae)
+  -- the bound
+  refine ⟨H, hHd, hHc, ?_⟩
+  have hcont : ContinuousOn (fun z ↦ ‖H z‖ * Real.exp (-φ z / 2)) 𝔻 :=
+    hHd.continuousOn.norm.mul (hφ.contDiffOn.continuousOn.neg.div_const 2).rexp
   refine t6_le_of_ae_le hcont ?_
-  filter_upwards [hae, hhae, ae_restrict_mem measurableSet_ball] with z hz1 hz2 hzD
-  rw [hz2]
+  have hnotS : ∀ᵐ z ∂(volume.restrict 𝔻), z ∉ (↑S : Set ℂ) :=
+    ae_restrict_of_ae (compl_mem_ae_iff.2 (S.measure_zero volume))
+  filter_upwards [hae, hHae, hnotS, ae_restrict_mem measurableSet_ball] with z hz1 hz2 hzS hzD
+  have hz2' : H z = f z - W z * Bl z := hz2.symm
+  rw [hz2']
   have hfb := t6_glue_bound hSD hε₀ hsepS hχ0 hχb hGbS hD0 hDS hzD (c := c)
-  have hCA' : CA * (Bc * D / m) * Real.exp (Cj / 2) ≤
-      |CA| * (Bc * D / m) * Real.exp (Cj / 2) := by
-    gcongr
-    exact le_abs_self _
-  calc ‖f z - u z‖ * Real.exp (-φ z / 2)
-      ≤ ‖f z‖ * Real.exp (-φ z / 2) + ‖u z‖ * Real.exp (-φ z / 2) := by
+  have hWB : ‖W z * Bl z‖ * Real.exp (-φ z / 2) ≤ ‖W z‖ * Real.exp (-ψ₀ z / 2) := by
+    have h1 := hBe z hzD hzS
+    have h2 := hψφ z ⟨hzD, hzS⟩
+    have hx : Real.exp (-ψ₀ z / 2) * Real.exp (ψ₀ z / 2) = 1 := by
+      rw [← Real.exp_add, show -ψ₀ z / 2 + ψ₀ z / 2 = 0 by ring, Real.exp_zero]
+    have e : ‖W z * Bl z‖ * Real.exp (-φ z / 2) = ‖W z‖ * Real.exp (-ψ₀ z / 2) *
+        (‖Bl z‖ * Real.exp (ψ₀ z / 2) * Real.exp (-φ z / 2)) := by
+      rw [norm_mul]
+      linear_combination (-(‖W z‖ * ‖Bl z‖ * Real.exp (-φ z / 2))) * hx
+    rw [e, h1]
+    have h3 : Real.exp (ψ z / 2) * Real.exp (-φ z / 2) ≤ 1 := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_one_iff.2 (by linarith)
+    exact mul_le_of_le_one_right (by positivity) h3
+  calc ‖f z - W z * Bl z‖ * Real.exp (-φ z / 2)
+      ≤ ‖f z‖ * Real.exp (-φ z / 2) + ‖W z * Bl z‖ * Real.exp (-φ z / 2) := by
         rw [← add_mul]
         gcongr
         exact norm_sub_le _ _
-    _ ≤ Real.exp (K / 2) * D + |CA| * (Bc * D / m) * Real.exp (Cj / 2) :=
-        add_le_add hfb (hz1.trans hCA')
-    _ = (Real.exp (K / 2) + |CA| * (Bc / m) * Real.exp (Cj / 2)) * D := by ring
+    _ ≤ Real.exp (K / 2) * D + |CA| * (Bc * D / m) := by
+        refine add_le_add hfb (hWB.trans (hz1.trans ?_))
+        gcongr
+        exact le_abs_self _
+    _ = (Real.exp (K / 2) + |CA| * (Bc / m)) * D := by ring
 
 /-! ## The normal-family limit -/
 
