@@ -6,6 +6,7 @@ import BerndtssonOrtegaCerda.Geometry.Separated
 import BerndtssonOrtegaCerda.Complex.LocalApprox
 import BerndtssonOrtegaCerda.Potential.Radial
 import BerndtssonOrtegaCerda.Potential.DensityTransfer
+import BerndtssonOrtegaCerda.Plane.SamplingAux
 
 /-!
 # M12 — Theorem 1(b): dense ⇒ sampling in `F²_φ(ℂ)`
@@ -24,8 +25,8 @@ namespace BOC
 theorem integral_normSq_exp_mul_lap_nonneg {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : Differentiable ℂ h)
     (hψ : ContDiff ℝ 2 ψ) {L : ℝ} (hL : ∀ z, |lap ψ z| ≤ L)
     (hfin : ∫⁻ z, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-ψ z)) < ∞) :
-    0 ≤ ∫ z, ‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z := by
-  sorry
+    0 ≤ ∫ z, ‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z :=
+  integral_normSq_exp_mul_lap_nonneg_aux hh hψ hL hfin
 
 /-- The sampling weight. -/
 def samplingWeight (φ : ℂ → ℝ) (Γ : Set ℂ) (a b t ε : ℝ) (z : ℂ) : ℝ :=
