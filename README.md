@@ -2,7 +2,9 @@
 
 A Lean 4 / Mathlib formalization of
 
-> B. Berndtsson, J. Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions*, J. reine angew. Math. **464** (1995), 109–128. (`1995ReineAngewMath.pdf` in this folder.)
+> B. Berndtsson, J. Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions*, J. reine angew. Math. **464** (1995), 109–128. [doi:10.1515/crll.1995.464.109](https://doi.org/10.1515/crll.1995.464.109)
+
+Page references ("p. 113") are to the journal pagination. The scanned PDF used during the work is not included in this repository.
 
 ## Status
 
@@ -44,3 +46,7 @@ lake build
 ```
 
 Toolchain: Lean v4.35.0, Mathlib v4.35.0.
+
+## License
+
+Apache License 2.0 (see `LICENSE`), the same license as Mathlib.

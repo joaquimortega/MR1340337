@@ -10,8 +10,9 @@ black boxes. Theorems 5 and 6 are formalized *conditionally* on them (literature
 
 Both formulations restrict the quoted theorems to weights with finitely many logarithmic poles,
 `ψ = ψ₀ + ∑_{s ∈ S} log |z - s|²` (resp. `log |φ_s(z)|²` in the disc), with `ψ₀` of class `C²`.
-These weights are (pluri)subharmonic, with `Δψ = Δψ₀ + π ∑ δ_s`. Restricting the class and requiring
-the bounds pointwise everywhere only *weakens* the hypotheses, so each `Prop` below is implied by
+These weights are (pluri)subharmonic, with `Δψ = Δψ₀ + π ∑ δ_s`. Restricting the class of weights
+(in G: `Δψ₀ > 0`, which also makes `η > 0`), restricting the data to smooth compactly supported `f`,
+and requiring the bounds pointwise everywhere only *weakens* the hypotheses, so each `Prop` below is implied by
 the theorem as quoted in the paper (see `blueprint/M20_Uniform.md`). Lean's junk value
 `Real.log 0 = 0` at the poles only enlarges `supBall`/`supPseudo`, which again weakens the
 conclusion.
@@ -58,24 +59,26 @@ def logPoleWeightDisc (ψ₀ : ℂ → ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
 
 /-- **Theorem F** ([Be3]; paper, p. 125), in dimension one, for weights with finitely many
 logarithmic poles. Let `ψ = ψ₀ + ∑ log|z - s|²` with `ψ₀ ∈ C²` and `Δψ₀ ≥ δ`, so that `ψ` is
-subharmonic with `Δψ ≥ δ`. Let `u` be the canonical solution of `∂̄u = f` in `L²(ℂ, e^{-ψ})`. Then
-`sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`, with `ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only
-on `δ`. -/
+subharmonic with `Δψ ≥ δ`. Let `f` be smooth with compact support, and `u` the canonical solution of
+`∂̄u = f` in `L²(ℂ, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`, with
+`ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only on `δ`. -/
 def TheoremF : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), ContDiff ℝ 2 ψ₀ →
     (∀ z, δ ≤ lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f →
       (∀ z, ‖f z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B) →
       IsCanonicalSol Set.univ (logPoleWeight ψ₀ S) u f →
       ∀ᵐ z, ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤ C * B
 
 /-- **Theorem G** ([Be2]; paper, p. 126), for weights with finitely many logarithmic poles in the
-disc. Let `ψ = ψ₀ + ∑ log|φ_s(z)|²` with `ψ₀ ∈ C²(𝔻)` subharmonic, and
-`η = min((1 - |z|) Δψ, 1/(1 - |z|))`. Let `u` be the canonical solution of `∂̄u = f` in
-`L²(𝔻, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with
+disc. Let `ψ = ψ₀ + ∑ log|φ_s(z)|²` with `ψ₀ ∈ C²(𝔻)` strictly subharmonic, and
+`η = min((1 - |z|) Δψ, 1/(1 - |z|))` (so `η > 0` on `𝔻`). Let `f` be smooth with compact support in
+`𝔻`, and `u` the canonical solution of `∂̄u = f` in `L²(𝔻, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with
 `ψ̃(z) = sup_{ρ(z,ζ) < 1/2} ψ(ζ)`. -/
 def TheoremG : Prop :=
   ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), (↑S : Set ℂ) ⊆ 𝔻 → ContDiffOn ℝ 2 ψ₀ 𝔻 →
-    (∀ z ∈ 𝔻, 0 ≤ lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+    (∀ z ∈ 𝔻, 0 < lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f → tsupport f ⊆ 𝔻 →
       (∀ z ∈ 𝔻, ‖f z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) ≤
         B * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖))) →
       IsCanonicalSol 𝔻 (logPoleWeightDisc ψ₀ S) u f →
