@@ -224,4 +224,270 @@ theorem IsSeparated.exists_abs_tsum_wFun_sub_log_le {Γ : Set ℂ} (hΓ : IsSepa
 
 end Weight
 
+/-! ## Gluing local interpolants -/
+
+section Glue
+
+/-- The glued interpolant `f = ∑_{w ∈ Γ} χ(z − w) c(w) e^{G_w(z)}`. -/
+def glue (Γ : Set ℂ) (χc : ℂ → ℂ) (G : ℂ → ℂ → ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
+  ∑' w : Γ, χc (z - w) * (c w * Complex.exp (G w z))
+
+variable {Γ : Set ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ → ℂ → ℂ} {c : ℂ → ℂ}
+
+/-- If `dist z w < r`, the other points of a `2ε₀`-separated `Γ` are at distance `> 2ε₀ − r`. -/
+theorem lt_norm_sub_of_sep (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    {w w' : ℂ} (hw : w ∈ Γ) (hw' : w' ∈ Γ) (hne : w' ≠ w) {z : ℂ} {r : ℝ} (hz : dist z w < r) :
+    2 * ε₀ - r < ‖z - w'‖ := by
+  have hd := hsep w' hw' w hw hne
+  rw [← dist_eq_norm]
+  have := dist_triangle w' z w
+  rw [dist_comm w' z] at this
+  linarith
+
+theorem glue_eq_of_mem_ball (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {w : ℂ} (hw : w ∈ Γ) {z : ℂ}
+    (hz : z ∈ ball w ε₀) :
+    glue Γ χc G c z = χc (z - w) * (c w * Complex.exp (G w z)) := by
+  unfold glue
+  rw [tsum_eq_single (⟨w, hw⟩ : Γ)]
+  intro w' hw'
+  have hne : (w' : ℂ) ≠ w := fun h ↦ hw' (Subtype.ext h)
+  have := lt_norm_sub_of_sep hsep hw w'.2 hne hz
+  rw [hχ0 _ (by linarith), zero_mul]
+
+theorem glue_eventuallyEq_of_mem_ball (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {w : ℂ} (hw : w ∈ Γ) {z : ℂ}
+    (hz : z ∈ ball w ε₀) :
+    glue Γ χc G c =ᶠ[𝓝 z] fun y ↦ χc (y - w) * (c w * Complex.exp (G w y)) :=
+  Filter.eventually_of_mem (isOpen_ball.mem_nhds hz)
+    fun _ hy ↦ glue_eq_of_mem_ball hε₀ hsep hχ0 hw hy
+
+theorem glue_eq_zero_of_far (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {z : ℂ}
+    (hz : ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ ‖z - w‖) : glue Γ χc G c z = 0 := by
+  unfold glue
+  refine (tsum_congr fun w ↦ ?_).trans tsum_zero
+  rw [hχ0 _ (hz w w.2), zero_mul]
+
+theorem glue_eventuallyEq_zero (hε₀ : 0 < ε₀) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    {z : ℂ} (hz : ∀ w ∈ Γ, ε₀ ≤ ‖z - w‖) : glue Γ χc G c =ᶠ[𝓝 z] fun _ ↦ 0 := by
+  refine Filter.eventually_of_mem (ball_mem_nhds z (by positivity : 0 < ε₀ / 4))
+    fun y hy ↦ glue_eq_zero_of_far hχ0 fun w hw ↦ ?_
+  have h1 := hz w hw
+  rw [mem_ball, dist_eq_norm, norm_sub_rev] at hy
+  have h2 := norm_sub_le_norm_sub_add_norm_sub z y w
+  linarith
+
+/-- Each glued term is smooth. -/
+theorem contDiff_glue_term (hε₀ : 0 < ε₀) (hχs : ContDiff ℝ (⊤ : ℕ∞) χc)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀)) (w : ℂ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun y ↦ χc (y - w) * (c w * Complex.exp (G w y))) := by
+  have hd : DifferentiableOn ℂ (fun y ↦ c w * Complex.exp (G w y)) (ball w ε₀) :=
+    (differentiableOn_const (c w)).mul (hGd w).cexp
+  have hon : ContDiffOn ℝ (⊤ : ℕ∞) (fun y ↦ χc (y - w) * (c w * Complex.exp (G w y)))
+      (ball w ε₀) :=
+    (hχs.comp (contDiff_id.sub contDiff_const)).contDiffOn.mul
+      ((hd.contDiffOn isOpen_ball).restrict_scalars ℝ)
+  refine contDiff_of_contDiffOn_of_tsupport_subset isOpen_ball hon ?_
+  refine (closure_minimal ?_ isClosed_closedBall).trans
+    (closedBall_subset_ball (by linarith : 3 * ε₀ / 4 < ε₀))
+  intro y hy
+  rw [mem_closedBall, dist_eq_norm]
+  by_contra h
+  exact hy (by dsimp only; rw [hχ0 _ (not_le.1 h).le, zero_mul])
+
+theorem support_glue_term_subset (hε₀ : 0 < ε₀) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (w : ℂ) :
+    Function.support (fun y ↦ χc (y - w) * (c w * Complex.exp (G w y))) ⊆ ball w ε₀ := by
+  intro y hy
+  rw [mem_ball, dist_eq_norm]
+  by_contra h
+  exact hy (by dsimp only; rw [hχ0 _ (by linarith [not_lt.1 h]), zero_mul])
+
+theorem contDiff_glue (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀)) :
+    ContDiff ℝ (⊤ : ℕ∞) (glue Γ χc G c) := by
+  have hΓ : IsSeparated Γ := ⟨2 * ε₀, by positivity, hsep⟩
+  exact hΓ.contDiff_tsum_of_support_subset_ball (R := ε₀)
+    (fun w y ↦ χc (y - w) * (c w * Complex.exp (G w y)))
+    (fun w _ ↦ support_glue_term_subset hε₀ hχ0 w)
+    (fun w _ ↦ contDiff_glue_term hε₀ hχs hχ0 hGd w)
+
+theorem glue_apply_of_mem (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hG0 : ∀ w, G w w = 0) {w : ℂ} (hw : w ∈ Γ) : glue Γ χc G c w = c w := by
+  rw [glue_eq_of_mem_ball hε₀ hsep hχ0 hw (mem_ball_self hε₀), sub_self,
+    hχ1 0 (by rw [norm_zero]; positivity), hG0, Complex.exp_zero, mul_one, one_mul]
+
+/-- Near `w ∈ Γ`, the glued function is the local interpolant `c(w) e^{G_w}`. -/
+theorem glue_eventuallyEq_local (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ ball w (ε₀ / 2)) :
+    glue Γ χc G c =ᶠ[𝓝 z] fun y ↦ c w * Complex.exp (G w y) := by
+  refine Filter.eventually_of_mem (isOpen_ball.mem_nhds hz) fun y hy ↦ ?_
+  have hy' : y ∈ ball w ε₀ := ball_subset_ball (by linarith) hy
+  rw [glue_eq_of_mem_ball hε₀ hsep hχ0 hw hy', hχ1 _ (by rwa [← dist_eq_norm]), one_mul]
+
+theorem differentiableOn_glue (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀)) {w : ℂ} (hw : w ∈ Γ) :
+    DifferentiableOn ℂ (glue Γ χc G c) (ball w (ε₀ / 2)) := by
+  intro z hz
+  have hz' : z ∈ ball w ε₀ := ball_subset_ball (by linarith) hz
+  have hd : DifferentiableAt ℂ (fun y ↦ c w * Complex.exp (G w y)) z :=
+    (differentiableAt_const (c w)).mul
+      ((hGd w).differentiableAt (isOpen_ball.mem_nhds hz')).cexp
+  exact (hd.congr_of_eventuallyEq (glue_eventuallyEq_local hε₀ hsep hχ1 hχ0 hw hz))
+    |>.differentiableWithinAt
+
+/-- `∂̄f` is supported in the annuli `ε₀/2 ≤ |z − w| < ε₀`. -/
+theorem dbar_glue_ne_zero (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀)) {z : ℂ}
+    (hz : dbar (glue Γ χc G c) z ≠ 0) :
+    ∃ w ∈ Γ, ε₀ / 2 ≤ ‖z - w‖ ∧ ‖z - w‖ < ε₀ := by
+  by_cases h : ∃ w ∈ Γ, ‖z - w‖ < ε₀
+  · obtain ⟨w, hw, hzw⟩ := h
+    refine ⟨w, hw, ?_, hzw⟩
+    by_contra h2
+    have hzb : z ∈ ball w (ε₀ / 2) := by rw [mem_ball, dist_eq_norm]; exact not_le.1 h2
+    apply hz
+    apply dbar_eq_zero_of_differentiableAt
+    exact (differentiableOn_glue hε₀ hsep hχ1 hχ0 hGd hw).differentiableAt
+      (isOpen_ball.mem_nhds hzb)
+  · push Not at h
+    exfalso
+    apply hz
+    rw [dbar_congr (glue_eventuallyEq_zero hε₀ hχ0 h)]
+    exact dbar_eq_zero_of_differentiableAt (differentiableAt_const _)
+
+/-- The basic pointwise estimate `|c e^{g}|² e^{-φ(z)} ≤ e^K |c|² e^{-φ(w)}` when
+`|φ(z) − φ(w) − 2 Re g| ≤ K`. -/
+theorem norm_mul_exp_sq_mul_exp_le {φ : ℂ → ℝ} {K : ℝ} {cw g z w : ℂ}
+    (h : |φ z - φ w - 2 * g.re| ≤ K) :
+    ‖cw * Complex.exp g‖ ^ 2 * Real.exp (-φ z) ≤
+      Real.exp K * (‖cw‖ ^ 2 * Real.exp (-φ w)) := by
+  have hexp : Real.exp g.re ^ 2 * Real.exp (-φ z) ≤ Real.exp K * Real.exp (-φ w) := by
+    rw [sq, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
+    apply Real.exp_le_exp.2
+    linarith [(abs_le.1 h).1, (abs_le.1 h).2]
+  rw [norm_mul, Complex.norm_exp, mul_pow]
+  calc ‖cw‖ ^ 2 * Real.exp g.re ^ 2 * Real.exp (-φ z)
+      = ‖cw‖ ^ 2 * (Real.exp g.re ^ 2 * Real.exp (-φ z)) := by ring
+    _ ≤ ‖cw‖ ^ 2 * (Real.exp K * Real.exp (-φ w)) :=
+        mul_le_mul_of_nonneg_left hexp (by positivity)
+    _ = Real.exp K * (‖cw‖ ^ 2 * Real.exp (-φ w)) := by ring
+
+theorem glue_bound (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) (hχb : ∀ z, ‖χc z‖ ≤ 1) {φ : ℂ → ℝ} {K : ℝ}
+    (hGb : ∀ w, ∀ z ∈ ball w ε₀, |φ z - φ w - 2 * (G w z).re| ≤ K)
+    {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ ball w ε₀) :
+    ‖glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) ≤
+      Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) := by
+  rw [glue_eq_of_mem_ball hε₀ hsep hχ0 hw hz, norm_mul, mul_pow]
+  have h1 : ‖χc (z - w)‖ ^ 2 ≤ 1 := by
+    have := hχb (z - w)
+    have h0 := norm_nonneg (χc (z - w))
+    nlinarith
+  have h2 := norm_mul_exp_sq_mul_exp_le (cw := c w) (hGb w z hz)
+  calc ‖χc (z - w)‖ ^ 2 * ‖c w * Complex.exp (G w z)‖ ^ 2 * Real.exp (-φ z)
+      = ‖χc (z - w)‖ ^ 2 * (‖c w * Complex.exp (G w z)‖ ^ 2 * Real.exp (-φ z)) := by ring
+    _ ≤ 1 * (‖c w * Complex.exp (G w z)‖ ^ 2 * Real.exp (-φ z)) :=
+        mul_le_mul_of_nonneg_right h1 (by positivity)
+    _ ≤ _ := by rw [one_mul]; exact h2
+
+theorem dbar_glue_eq (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀))
+    {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ ball w ε₀) :
+    dbar (glue Γ χc G c) z = dbar χc (z - w) * (c w * Complex.exp (G w z)) := by
+  rw [dbar_congr (glue_eventuallyEq_of_mem_ball hε₀ hsep hχ0 hw hz)]
+  have hd : DifferentiableAt ℂ (fun y ↦ c w * Complex.exp (G w y)) z :=
+    (differentiableAt_const (c w)).mul
+      ((hGd w).differentiableAt (isOpen_ball.mem_nhds hz)).cexp
+  have hχd : DifferentiableAt ℝ (fun y ↦ χc (y - w)) z :=
+    ((hχs.comp (contDiff_id.sub contDiff_const)).differentiable (by simp)) z
+  rw [dbar_mul hχd (hd.restrictScalars ℝ), dbar_comp_sub, dbar_eq_zero_of_differentiableAt hd,
+    mul_zero, add_zero]
+
+theorem dbar_glue_bound (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {Cχ : ℝ}
+    (hCχ : ∀ z, ‖dbar χc z‖ ≤ Cχ) {φ : ℂ → ℝ} {K : ℝ}
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀))
+    (hGb : ∀ w, ∀ z ∈ ball w ε₀, |φ z - φ w - 2 * (G w z).re| ≤ K)
+    {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ ball w ε₀) :
+    ‖dbar (glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) ≤
+      Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) := by
+  rw [dbar_glue_eq hε₀ hsep hχs hχ0 hGd hw hz, norm_mul, mul_pow]
+  have h1 : ‖dbar χc (z - w)‖ ^ 2 ≤ Cχ ^ 2 := by
+    have := hCχ (z - w)
+    have h0 := norm_nonneg (dbar χc (z - w))
+    nlinarith
+  have h2 := norm_mul_exp_sq_mul_exp_le (cw := c w) (hGb w z hz)
+  calc ‖dbar χc (z - w)‖ ^ 2 * ‖c w * Complex.exp (G w z)‖ ^ 2 * Real.exp (-φ z)
+      = ‖dbar χc (z - w)‖ ^ 2 * (‖c w * Complex.exp (G w z)‖ ^ 2 * Real.exp (-φ z)) := by
+        ring
+    _ ≤ Cχ ^ 2 * (Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w))) :=
+        mul_le_mul h1 h2 (by positivity) (by positivity)
+    _ = _ := by ring
+
+end Glue
+
+/-- Integrating a function bounded on each ball `ball w r` (`w ∈ Γ`) by `D A(w)` and
+nonpositive off these balls. -/
+theorem lintegral_le_of_forall_ball {Γ : Set ℂ} (hΓc : Γ.Countable) {r D : ℝ} (hr : 0 ≤ r)
+    (hD : 0 ≤ D) (F A : ℂ → ℝ) (h0 : ∀ z, (∀ w ∈ Γ, z ∉ ball w r) → F z ≤ 0)
+    (h1 : ∀ w ∈ Γ, ∀ z ∈ ball w r, F z ≤ D * A w) :
+    ∫⁻ z, ENNReal.ofReal (F z) ≤
+      ENNReal.ofReal (D * (Real.pi * r ^ 2)) * ∑' w : Γ, ENNReal.ofReal (A w) := by
+  have := hΓc.to_subtype
+  calc ∫⁻ z, ENNReal.ofReal (F z)
+      ≤ ∫⁻ z, ∑' w : Γ, (ball (w : ℂ) r).indicator (fun _ ↦ ENNReal.ofReal (D * A w)) z := by
+        refine lintegral_mono fun z ↦ ?_
+        by_cases hz : ∃ w ∈ Γ, z ∈ ball w r
+        · obtain ⟨w, hw, hzw⟩ := hz
+          refine le_trans ?_ (ENNReal.le_tsum (⟨w, hw⟩ : Γ))
+          rw [indicator_of_mem hzw]
+          exact ENNReal.ofReal_le_ofReal (h1 w hw z hzw)
+        · push Not at hz
+          rw [ENNReal.ofReal_of_nonpos (h0 z hz)]
+          exact zero_le
+    _ = ∑' w : Γ, ∫⁻ z, (ball (w : ℂ) r).indicator (fun _ ↦ ENNReal.ofReal (D * A w)) z := by
+        rw [lintegral_tsum fun w ↦ (measurable_const.indicator measurableSet_ball).aemeasurable]
+    _ = ∑' w : Γ, ENNReal.ofReal (D * (Real.pi * r ^ 2)) * ENNReal.ofReal (A w) := by
+        refine tsum_congr fun w ↦ ?_
+        rw [lintegral_indicator_const measurableSet_ball, volume_ball_complex _ hr,
+          ENNReal.ofReal_mul hD, ENNReal.ofReal_mul hD]
+        ring
+    _ = _ := ENNReal.tsum_mul_left
+
+/-- The cut-off: `χ = 1` on `ball 0 (ε₀/2)`, `χ = 0` off `ball 0 (3ε₀/4)`, `|χ| ≤ 1`, and
+`∂̄χ` bounded. -/
+theorem exists_cutoff {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
+    ∃ χc : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) χc ∧ (∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) ∧
+      (∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) ∧ (∀ z, ‖χc z‖ ≤ 1) ∧
+      ∃ Cχ : ℝ, ∀ z, ‖dbar χc z‖ ≤ Cχ := by
+  let χ : ContDiffBump (0 : ℂ) := ⟨ε₀ / 2, 3 * ε₀ / 4, by positivity, by linarith⟩
+  have hs : ContDiff ℝ (⊤ : ℕ∞) (cplx χ) := contDiff_cplx χ.contDiff
+  refine ⟨cplx χ, hs, ?_, ?_, ?_, ?_⟩
+  · intro z hz
+    have : χ z = 1 := χ.one_of_mem_closedBall (by
+      rw [mem_closedBall, dist_zero_right]; exact hz.le)
+    simp [cplx, this]
+  · intro z hz
+    have : χ z = 0 := χ.zero_of_le_dist (by rw [dist_zero_right]; exact hz)
+    simp [cplx, this]
+  · intro z
+    simp only [cplx, Complex.norm_real, Real.norm_eq_abs]
+    rw [abs_of_nonneg χ.nonneg]
+    exact χ.le_one
+  · exact (hasCompactSupport_dbar (hasCompactSupport_cplx χ.hasCompactSupport)).exists_bound_of_continuous
+      (continuous_dbar (hs.of_le (by simp)))
+
 end BOC

@@ -71,7 +71,51 @@ theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodW
       fockNormSq φ f ≤ ENNReal.ofReal C * seqNormSq φ Γ c ∧
       ∫⁻ z, ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-φ z)) ≤
         ENNReal.ofReal C * seqNormSq φ Γ c := by
-  sorry
+  have hΓc : Γ.Countable := (show IsSeparated Γ from ⟨2 * ε₀, by positivity, hsep⟩).countable
+  obtain ⟨M, hM⟩ := hφ.lap_bdd
+  choose G hGd hG0 hGb using fun w : ℂ ↦
+    exists_local_holo_approx (φ := φ) (a := w) (R := ε₀) (R' := 2 * ε₀) (M := M) hε₀
+      (by linarith) hφ.contDiff.contDiffOn
+      (fun z _ ↦ by rw [abs_of_nonneg (hφ.lap_nonneg z)]; exact hM z)
+  obtain ⟨χc, hχs, hχ1, hχ0, hχb, Cχ, hCχ⟩ := exists_cutoff hε₀
+  set K := 16 * M * ε₀ * (2 * ε₀)
+  set D := (1 + Cχ ^ 2) * Real.exp K with hD_def
+  have hD : 0 ≤ D := by positivity
+  have hfar : ∀ z, (∀ w ∈ Γ, z ∉ ball w ε₀) → ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ ‖z - w‖ := by
+    intro z hz w hw
+    have := hz w hw
+    rw [mem_ball, dist_eq_norm, not_lt] at this
+    linarith
+  refine ⟨D * (Real.pi * ε₀ ^ 2), fun c ↦ ⟨glue Γ χc G c, contDiff_glue hε₀ hsep hχs hχ0 hGd,
+    fun w hw ↦ glue_apply_of_mem hε₀ hsep hχ1 hχ0 hG0 hw,
+    fun w hw ↦ differentiableOn_glue hε₀ hsep hχ1 hχ0 hGd hw,
+    fun z hz ↦ dbar_glue_ne_zero hε₀ hsep hχ1 hχ0 hGd hz, ?_, ?_⟩⟩
+  · unfold fockNormSq seqNormSq
+    refine lintegral_le_of_forall_ball hΓc hε₀.le hD
+      (fun z ↦ ‖glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z)) (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w))
+      ?_ ?_
+    · intro z hz
+      simp [glue_eq_zero_of_far hχ0 (hfar z hz)]
+    · intro w hw z hz
+      refine (glue_bound hε₀ hsep hχ0 hχb hGb hw hz).trans ?_
+      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+      rw [hD_def]
+      nlinarith [Real.exp_pos K, sq_nonneg Cχ]
+  · unfold seqNormSq
+    refine lintegral_le_of_forall_ball hΓc hε₀.le hD
+      (fun z ↦ ‖dbar (glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z))
+      (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w)) ?_ ?_
+    · intro z hz
+      by_cases h0 : dbar (glue Γ χc G c) z = 0
+      · simp [h0]
+      · exfalso
+        obtain ⟨w, hw, -, hzw⟩ := dbar_glue_ne_zero hε₀ hsep hχ1 hχ0 hGd h0
+        exact hz w hw (by rw [mem_ball, dist_eq_norm]; exact hzw)
+    · intro w hw z hz
+      refine (dbar_glue_bound hε₀ hsep hχs hχ0 hCχ hGd hGb hw hz).trans ?_
+      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+      rw [hD_def]
+      nlinarith [Real.exp_pos K, sq_nonneg Cχ]
 
 /-- **Theorem 1(a).** -/
 theorem theorem1a (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
