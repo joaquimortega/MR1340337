@@ -160,4 +160,140 @@ theorem tf_lap_logPoleWeight {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiff ℝ 2 ψ�
 
 end LogPole
 
+/-! ### The twist `η = -2 log(1 + b|z - z₀|²)` -/
+
+section Twist
+
+/-- The radial profile `F(t) = -2 log(1 + b t)` of the twist. -/
+def tf_prof (b t : ℝ) : ℝ := -2 * Real.log (1 + b * t)
+
+/-- The twist `η(z) = -2 log(1 + b|z - z₀|²)`, so that `e^η = (1 + b|z - z₀|²)^{-2}`. -/
+def tf_eta (b : ℝ) (z₀ z : ℂ) : ℝ := tf_prof b (‖z - z₀‖ ^ 2)
+
+variable {b : ℝ}
+
+theorem tf_one_add_pos (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) : 0 < 1 + b * t := by positivity
+
+theorem tf_contDiff_eta (hb : 0 < b) (z₀ : ℂ) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (tf_eta b z₀) := by
+  have h1 : ContDiff ℝ n (fun z : ℂ ↦ 1 + b * ‖z - z₀‖ ^ 2) :=
+    contDiff_const.add (contDiff_const.mul
+      ((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)))
+  exact contDiff_const.mul (h1.log fun z ↦ (tf_one_add_pos hb (sq_nonneg _)).ne')
+
+theorem tf_eta_nonpos (hb : 0 < b) (z₀ z : ℂ) : tf_eta b z₀ z ≤ 0 := by
+  have h0 : 0 ≤ b * ‖z - z₀‖ ^ 2 := by positivity
+  have : 0 ≤ Real.log (1 + b * ‖z - z₀‖ ^ 2) := Real.log_nonneg (by linarith)
+  simp only [tf_eta, tf_prof]; linarith
+
+theorem tf_exp_eta (hb : 0 < b) (z₀ z : ℂ) :
+    Real.exp (tf_eta b z₀ z) = ((1 + b * ‖z - z₀‖ ^ 2) ^ 2)⁻¹ := by
+  have hp := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
+  rw [tf_eta, tf_prof, show (-2 : ℝ) * Real.log (1 + b * ‖z - z₀‖ ^ 2) =
+      -Real.log ((1 + b * ‖z - z₀‖ ^ 2) ^ 2) by rw [Real.log_pow]; push_cast; ring,
+    Real.exp_neg, Real.exp_log (by positivity)]
+
+/-- On `ball z₀ 1`, `e^η ≥ (1 + b)^{-2}`. -/
+theorem tf_exp_eta_ge (hb : 0 < b) {z₀ z : ℂ} (hz : z ∈ ball z₀ 1) :
+    ((1 + b) ^ 2)⁻¹ ≤ Real.exp (tf_eta b z₀ z) := by
+  rw [tf_exp_eta hb]
+  have h1 : ‖z - z₀‖ < 1 := by rwa [mem_ball, dist_eq_norm] at hz
+  have h2 : ‖z - z₀‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg (z - z₀)]
+  have hp := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
+  exact inv_anti₀ (by positivity) (pow_le_pow_left₀ hp.le (by nlinarith) 2)
+
+theorem tf_hasDerivAt_lin (b t : ℝ) : HasDerivAt (fun t ↦ 1 + b * t) b t := by
+  simpa using ((hasDerivAt_id t).const_mul b).const_add 1
+
+theorem tf_hasDerivAt_prof {t : ℝ} (ht : 0 < 1 + b * t) :
+    HasDerivAt (tf_prof b) (-2 * (b / (1 + b * t))) t :=
+  ((tf_hasDerivAt_lin b t).log ht.ne').const_mul (-2)
+
+theorem tf_hasDerivAt_dprof {t : ℝ} (ht : 0 < 1 + b * t) :
+    HasDerivAt (fun s ↦ -2 * (b / (1 + b * s))) (2 * b ^ 2 / (1 + b * t) ^ 2) t := by
+  have h2 := ((tf_hasDerivAt_lin b t).inv ht.ne').const_mul (-2 * b)
+  convert h2 using 1
+  · ext s; simp only [Pi.inv_apply]; ring
+  · ring
+
+/-- `Δη ≥ -2b`. -/
+theorem tf_lap_eta_ge (hb : 0 < b) (z₀ z : ℂ) : -(2 * b) ≤ lap (tf_eta b z₀) z := by
+  have he := lap_comp_sub (fun w ↦ tf_prof b (‖w‖ ^ 2)) z₀ z
+  rw [show lap (tf_eta b z₀) z = lap (fun w ↦ tf_prof b (‖w‖ ^ 2)) (z - z₀) from he]
+  set t := ‖z - z₀‖ ^ 2 with ht_def
+  have ht : 0 ≤ t := sq_nonneg _
+  have hpos : 0 < 1 + b * t := tf_one_add_pos hb ht
+  have hC : ContDiffAt ℝ 2 (tf_prof b) t := by
+    have : ContDiffAt ℝ 2 (fun t ↦ 1 + b * t) t := by fun_prop
+    exact contDiffAt_const.mul (this.log hpos.ne')
+  rw [lap_comp_normSq hC]
+  have hcont : Continuous (fun s : ℝ ↦ 1 + b * s) := by fun_prop
+  have hev : ∀ᶠ s in 𝓝 t, 0 < 1 + b * s :=
+    continuousAt_const.eventually_lt hcont.continuousAt hpos
+  have hd : deriv (tf_prof b) =ᶠ[𝓝 t] fun s ↦ -2 * (b / (1 + b * s)) :=
+    hev.mono fun s hs ↦ (tf_hasDerivAt_prof hs).deriv
+  rw [hd.deriv_eq, (tf_hasDerivAt_prof hpos).deriv, (tf_hasDerivAt_dprof hpos).deriv]
+  have h1 : 0 ≤ t * (2 * b ^ 2 / (1 + b * t) ^ 2) := by positivity
+  have h2 : b / (1 + b * t) ≤ b := div_le_self hb.le (by nlinarith)
+  linarith
+
+theorem tf_dbar_eta (hb : 0 < b) (z₀ z : ℂ) :
+    dbar (cplx (tf_eta b z₀)) z =
+      (((-2 * (b / (1 + b * ‖z - z₀‖ ^ 2))) : ℝ) : ℂ) * (z - z₀) := by
+  have hpos := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
+  have h1 := dbar_comp_sub (cplx (fun u ↦ tf_prof b (‖u‖ ^ 2))) z₀ z
+  have h2 := dbar_cplx_comp_normSq (G := tf_prof b) (w := z - z₀)
+    (tf_hasDerivAt_prof hpos).differentiableAt
+  rw [(tf_hasDerivAt_prof hpos).deriv] at h2
+  exact h1.trans h2
+
+/-- `|∂̄η|² ≤ b`. -/
+theorem tf_norm_dbar_eta_sq_le (hb : 0 < b) (z₀ z : ℂ) :
+    ‖dbar (cplx (tf_eta b z₀)) z‖ ^ 2 ≤ b := by
+  rw [tf_dbar_eta hb, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+  have hpos := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
+  set t := ‖z - z₀‖ ^ 2 with ht
+  rw [show (-2 * (b / (1 + b * t))) ^ 2 * t = 4 * b ^ 2 * t / (1 + b * t) ^ 2 by
+    field_simp; ring, div_le_iff₀ (by positivity)]
+  nlinarith [mul_nonneg hb.le (sq_nonneg (1 - b * t))]
+
+/-- `∫₀^∞ (1 + b t)^{-2} dt < ∞`. -/
+theorem tf_integrableOn_prof (hb : 0 < b) :
+    IntegrableOn (fun t : ℝ ↦ ((1 + b * t) ^ 2)⁻¹) (Ioi 0) := by
+  set g : ℝ → ℝ := fun t ↦ -(b * (1 + b * t))⁻¹ with hg
+  have hderiv : ∀ t ∈ Ioi (0 : ℝ), HasDerivAt g (((1 + b * t) ^ 2)⁻¹) t := by
+    intro t ht
+    have hpos : 0 < 1 + b * t := tf_one_add_pos hb (le_of_lt ht)
+    have h1 : HasDerivAt (fun t ↦ b * (1 + b * t)) (b * b) t :=
+      (tf_hasDerivAt_lin b t).const_mul b
+    have h2 := (h1.inv (by positivity)).neg
+    convert h2 using 1
+    field_simp
+  refine integrableOn_Ioi_deriv_of_nonneg (g := g) (l := 0) ?_ hderiv
+    (fun t _ ↦ by positivity) ?_
+  · have hc : Continuous (fun t : ℝ ↦ b * (1 + b * t)) := by fun_prop
+    exact (hc.continuousAt.inv₀ (by simp; exact hb.ne')).neg.continuousWithinAt
+  · have h1 : Tendsto (fun t : ℝ ↦ b * (1 + b * t)) atTop atTop :=
+      Tendsto.const_mul_atTop hb
+        (tendsto_atTop_add_const_left _ 1 (tendsto_id.const_mul_atTop hb))
+    rw [show (0 : ℝ) = -0 by simp]
+    exact (tendsto_inv_atTop_zero.comp h1).neg
+
+/-- The constant `∫_ℂ e^η dm = π ∫₀^∞ (1 + b t)^{-2} dt` (independent of the centre). -/
+def tf_etaInt (b : ℝ) : ℝ := Real.pi * ∫ t in Ioi (0 : ℝ), ((1 + b * t) ^ 2)⁻¹
+
+theorem tf_lintegral_exp_eta (hb : 0 < b) (z₀ : ℂ) :
+    ∫⁻ z, ENNReal.ofReal (Real.exp (tf_eta b z₀ z)) = ENNReal.ofReal (tf_etaInt b) := by
+  have hI := tf_integrableOn_prof hb
+  have e : (fun z ↦ Real.exp (tf_eta b z₀ z)) =
+      fun z ↦ (fun t : ℝ ↦ ((1 + b * t) ^ 2)⁻¹) (‖z - z₀‖ ^ 2) := by
+    ext z; exact tf_exp_eta hb z₀ z
+  have hint : Integrable (fun z ↦ Real.exp (tf_eta b z₀ z)) := by
+    rw [e]; exact integrable_comp_normSq_sub z₀ hI
+  rw [← ofReal_integral_eq_lintegral_ofReal hint
+    (Filter.Eventually.of_forall fun z ↦ (Real.exp_pos _).le), e,
+    integral_comp_normSq_sub z₀ hI, tf_etaInt]
+
+end Twist
+
 end BOC
