@@ -152,6 +152,50 @@ theorem norm_sq_mul_exp_le {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiff ℝ 2 φ
     ENNReal.ofReal (Real.pi * s ^ 2 * (‖h a‖ ^ 2 * Real.exp (-φ a))) ≤
       ENNReal.ofReal (Real.exp (64 * M)) *
         ∫⁻ z in Metric.ball a s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
-  sorry
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM a)
+  obtain ⟨G, hGd, hGa, hGb⟩ := exists_local_holo_approx (φ := φ) (a := a) (R := 1) (R' := 2)
+    (M := M) one_pos one_lt_two hφ.contDiffOn (fun z _ ↦ hM z)
+  set g : ℂ → ℂ := fun z ↦ h z * Complex.exp (-G z) with hg_def
+  have hsub : ball a s ⊆ ball a 1 := ball_subset_ball hs1
+  have hgd : DifferentiableOn ℂ g (ball a s) :=
+    (hh.differentiableOn.mul hGd.neg.cexp).mono hsub
+  have hga : g a = h a := by simp [hg_def, hGa]
+  have hB := norm_sq_le_lintegral_ball hs hgd
+  rw [hga] at hB
+  have hpt : ∀ z ∈ ball a s, ENNReal.ofReal (Real.exp (-φ a)) * ENNReal.ofReal (‖g z‖ ^ 2) ≤
+      ENNReal.ofReal (Real.exp (64 * M)) * ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
+    intro z hz
+    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_mul (Real.exp_pos _).le]
+    apply ENNReal.ofReal_le_ofReal
+    have hb : φ z - φ a - 2 * (G z).re ≤ 64 * M := by
+      have := (abs_le.mp (hGb z (hsub hz))).2
+      linarith
+    have hgz : ‖g z‖ ^ 2 = ‖h z‖ ^ 2 * Real.exp (-2 * (G z).re) := by
+      rw [hg_def, norm_mul, Complex.norm_exp, mul_pow, sq (Real.exp _), ← Real.exp_add, neg_re]
+      ring_nf
+    have hexp : Real.exp (-φ a) * Real.exp (-2 * (G z).re) ≤
+        Real.exp (64 * M) * Real.exp (-φ z) := by
+      rw [← Real.exp_add, ← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by linarith)
+    rw [hgz]
+    calc Real.exp (-φ a) * (‖h z‖ ^ 2 * Real.exp (-2 * (G z).re))
+        = ‖h z‖ ^ 2 * (Real.exp (-φ a) * Real.exp (-2 * (G z).re)) := by ring
+      _ ≤ ‖h z‖ ^ 2 * (Real.exp (64 * M) * Real.exp (-φ z)) := by gcongr
+      _ = Real.exp (64 * M) * (‖h z‖ ^ 2 * Real.exp (-φ z)) := by ring
+  calc ENNReal.ofReal (Real.pi * s ^ 2 * (‖h a‖ ^ 2 * Real.exp (-φ a)))
+      = ENNReal.ofReal (Real.exp (-φ a)) * ENNReal.ofReal (Real.pi * s ^ 2 * ‖h a‖ ^ 2) := by
+        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        congr 1
+        ring
+    _ ≤ ENNReal.ofReal (Real.exp (-φ a)) * ∫⁻ z in ball a s, ENNReal.ofReal (‖g z‖ ^ 2) := by
+        gcongr
+    _ = ∫⁻ z in ball a s, ENNReal.ofReal (Real.exp (-φ a)) * ENNReal.ofReal (‖g z‖ ^ 2) :=
+        (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
+    _ ≤ ∫⁻ z in ball a s, ENNReal.ofReal (Real.exp (64 * M)) *
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
+        setLIntegral_mono' measurableSet_ball hpt
+    _ = ENNReal.ofReal (Real.exp (64 * M)) *
+          ∫⁻ z in ball a s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
 end BOC
