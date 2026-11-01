@@ -103,8 +103,8 @@ sources:
     location: "Theorem 2 (the weighted sup estimate for ∂̄ in the disc)"
     relationship: "background"
     note: >-
-      Not assumed. Formalized in the companion project OrtegaCerdaMultipliers (Lake dependency,
-      github.com/joaquimortega/MR1949832). Its uniform form OC.theorem2_uniform, through the bridge
+      Not assumed. Formalized in the companion project github.com/joaquimortega/MR1949832 (library OrtegaCerdaMultipliers,
+      vendored here). Its uniform form OC.theorem2_uniform, through the bridge
       OC.dbar_sup_estimate_C2_uniform for C² weights with δ ≤ Δ̃ψ₀ ≤ M, replaces Theorem G of [Be2]
       in BOC.theorem6_uncond (blueprint M23). The multiplier method needs no boundary regularity.
     author_endorsement: "n/a"
@@ -114,7 +114,7 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Companion formalization of Ortega-Cerdà, Multipliers and weighted ∂̄-estimates (2002),
-      library OrtegaCerdaMultipliers, required in lakefile.toml as a git dependency pinned to commit 4224d14. Its
+      library OrtegaCerdaMultipliers. A copy of it (commit 4224d14) is vendored in this repository as the second Lean library OrtegaCerdaMultipliers, so the repository is self-contained. Its
       OC.theorem2_uniform gives Theorem 6 without the external Theorem G (BOC.theorem6_uncond,
       blueprint M23). It does not import this project.
 
@@ -329,7 +329,7 @@ fidelity:
          Blaschke product (blueprint M22). This also bridges a small gap in the article, which
          applies G to weights with log poles (NOTEBOOK N-30).
        - BOC.theorem6_uncond replaces G by Theorem 2 of Ortega-Cerdà (2002), formalized in a
-         companion project that is a Lake dependency (blueprint M23, NOTEBOOK I-21). Only some
+         companion project whose library is vendored here (blueprint M23, NOTEBOOK I-21). Only some
          solution of ∂̄ with a uniform weighted sup bound is needed, not the canonical one.
        - The definition of interpolation for BF_φ(𝔻) corrects an erratum of the paper (NOTEBOOK
          N-20: as printed, the property fails for every infinite Γ).

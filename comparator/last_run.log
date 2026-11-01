@@ -19,9 +19,9 @@ warning: Challenge.lean:396:8: declaration uses `sorry`
 Build completed successfully (9048 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem5_uncond, BOC.theorem6, BOC.theorem6_uncond, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution
-⚠ [9048/9131] Replayed BerndtssonOrtegaCerda.Defs
+⚠ [9047/9130] Replayed BerndtssonOrtegaCerda.Defs
 warning: BerndtssonOrtegaCerda/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [9049/9131] Replayed BerndtssonOrtegaCerda.Calculus.Wirtinger
+⚠ [9048/9130] Replayed BerndtssonOrtegaCerda.Calculus.Wirtinger
 warning: BerndtssonOrtegaCerda/Calculus/Wirtinger.lean:33:53: Variable name `hf` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -34,14 +34,14 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hφ
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9050/9131] Replayed BerndtssonOrtegaCerda.Calculus.Polar
+⚠ [9049/9130] Replayed BerndtssonOrtegaCerda.Calculus.Polar
 warning: BerndtssonOrtegaCerda/Calculus/Polar.lean:265:53: Variable name `hR` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hR
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9053/9131] Replayed BerndtssonOrtegaCerda.Complex.Pompeiu
+⚠ [9052/9130] Replayed BerndtssonOrtegaCerda.Complex.Pompeiu
 warning: BerndtssonOrtegaCerda/Complex/Pompeiu.lean:369:65: Variable name `hf` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -60,7 +60,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hU
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9058/9131] Replayed BerndtssonOrtegaCerda.Potential.Radial
+⚠ [9057/9130] Replayed BerndtssonOrtegaCerda.Potential.Radial
 warning: BerndtssonOrtegaCerda/Potential/Radial.lean:56:29: Variable name `hab` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -91,23 +91,23 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _ha
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9059/9131] Replayed BerndtssonOrtegaCerda.Potential.DensityTransfer
+⚠ [9058/9130] Replayed BerndtssonOrtegaCerda.Potential.DensityTransfer
 warning: BerndtssonOrtegaCerda/Potential/DensityTransfer.lean:134:50: Variable name `hΓ` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hΓ
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9065/9131] Replayed BerndtssonOrtegaCerda.Disc.Geometry
+⚠ [9064/9130] Replayed BerndtssonOrtegaCerda.Disc.Geometry
 warning: BerndtssonOrtegaCerda/Disc/Geometry.lean:407:61: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9082/9131] Replayed OrtegaCerdaMultipliers.Defs
+⚠ [9081/9130] Replayed OrtegaCerdaMultipliers.Defs
 warning: OrtegaCerdaMultipliers/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [9087/9131] Replayed OrtegaCerdaMultipliers.Foundations.Wirtinger
+⚠ [9086/9130] Replayed OrtegaCerdaMultipliers.Foundations.Wirtinger
 warning: OrtegaCerdaMultipliers/Foundations/Wirtinger.lean:39:53: Variable name `hf` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -120,28 +120,28 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hφ
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9088/9131] Replayed OrtegaCerdaMultipliers.Foundations.Polar
+⚠ [9087/9130] Replayed OrtegaCerdaMultipliers.Foundations.Polar
 warning: OrtegaCerdaMultipliers/Foundations/Polar.lean:271:53: Variable name `hR` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hR
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9090/9131] Replayed OrtegaCerdaMultipliers.Foundations.DiscGeometry
+⚠ [9089/9130] Replayed OrtegaCerdaMultipliers.Foundations.DiscGeometry
 warning: OrtegaCerdaMultipliers/Foundations/DiscGeometry.lean:417:61: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9092/9131] Replayed OrtegaCerdaMultipliers.Foundations.HyperbolicExtra
+⚠ [9091/9130] Replayed OrtegaCerdaMultipliers.Foundations.HyperbolicExtra
 warning: OrtegaCerdaMultipliers/Foundations/HyperbolicExtra.lean:168:30: Variable name `hr` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hr
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9096/9131] Replayed OrtegaCerdaMultipliers.Doubling.Quant
+⚠ [9095/9130] Replayed OrtegaCerdaMultipliers.Doubling.Quant
 warning: OrtegaCerdaMultipliers/Doubling/Quant.lean:94:0: automatically included section variable(s) unused in theorem `OC.MeasClassM.R₀_pos_m03b`:
   [OpensMeasurableSpace X]
 consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
@@ -176,14 +176,14 @@ warning: OrtegaCerdaMultipliers/Doubling/Quant.lean:840:60: `Set.diff_subset` ha
 
 Hint: Replace the deprecated name:
   s̲diff_subset
-⚠ [9098/9131] Replayed OrtegaCerdaMultipliers.Multiplier.Basic
+⚠ [9097/9130] Replayed OrtegaCerdaMultipliers.Multiplier.Basic
 warning: OrtegaCerdaMultipliers/Multiplier/Basic.lean:61:40: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9099/9131] Replayed OrtegaCerdaMultipliers.Multiplier.Kernel
+⚠ [9098/9130] Replayed OrtegaCerdaMultipliers.Multiplier.Kernel
 warning: OrtegaCerdaMultipliers/Multiplier/Kernel.lean:79:42: This simp argument is unused:
   neg_re
 
@@ -199,7 +199,7 @@ warning: OrtegaCerdaMultipliers/Multiplier/Kernel.lean:405:45: `Polynomial.eval_
 
 Hint: Replace the deprecated name:
   e̵v̵a̵l̵_̵f̵i̵n̵s̵e̵t̵_̵s̵u̵m̵e̲v̲a̲l̲_̲f̲i̲n̲s̲e̲t̲S̲u̲m̲
-⚠ [9100/9131] Replayed OrtegaCerdaMultipliers.Partition.Rectangles
+⚠ [9099/9130] Replayed OrtegaCerdaMultipliers.Partition.Rectangles
 warning: OrtegaCerdaMultipliers/Partition/Rectangles.lean:257:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
 If you'd rather continue using `push_neg` in your project, you can implement it as follows:
 ```
@@ -298,7 +298,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hfin
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9101/9131] Replayed OrtegaCerdaMultipliers.Partition.Cayley
+⚠ [9100/9130] Replayed OrtegaCerdaMultipliers.Partition.Cayley
 warning: OrtegaCerdaMultipliers/Partition/Cayley.lean:137:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
 
 Hint: Replace the deprecated name:
@@ -340,7 +340,7 @@ open Lean.Parser.Tactic in
 macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
   `(tactic| push $cfg:optConfig Not $[$loc]?)
 ```
-⚠ [9102/9131] Replayed OrtegaCerdaMultipliers.Partition.LineCuts
+⚠ [9101/9130] Replayed OrtegaCerdaMultipliers.Partition.LineCuts
 warning: OrtegaCerdaMultipliers/Partition/LineCuts.lean:28:64: `MeasureTheory.measure_le_inter_add_diff` has been deprecated: Use `MeasureTheory.measure_le_inter_add_sdiff` instead
 
 Hint: Replace the deprecated name:
@@ -393,7 +393,7 @@ open Lean.Parser.Tactic in
 macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
   `(tactic| push $cfg:optConfig Not $[$loc]?)
 ```
-⚠ [9103/9131] Replayed OrtegaCerdaMultipliers.Partition.Lemma4
+⚠ [9102/9130] Replayed OrtegaCerdaMultipliers.Partition.Lemma4
 warning: OrtegaCerdaMultipliers/Partition/Lemma4.lean:36:61: Variable name `hy` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -470,7 +470,7 @@ warning: OrtegaCerdaMultipliers/Partition/Lemma4.lean:707:68: `Set.mem_setOf_eq`
 
 Hint: Replace the deprecated name:
   m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
-⚠ [9105/9131] Replayed OrtegaCerdaMultipliers.Foundations.Pompeiu
+⚠ [9104/9130] Replayed OrtegaCerdaMultipliers.Foundations.Pompeiu
 warning: OrtegaCerdaMultipliers/Foundations/Pompeiu.lean:375:65: Variable name `hf` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -489,21 +489,21 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hU
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9106/9131] Replayed OrtegaCerdaMultipliers.ModelKernels
+⚠ [9105/9130] Replayed OrtegaCerdaMultipliers.ModelKernels
 warning: OrtegaCerdaMultipliers/ModelKernels.lean:161:66: Variable name `hw` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hw
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9107/9131] Replayed OrtegaCerdaMultipliers.Multiplier.NearField
+⚠ [9106/9130] Replayed OrtegaCerdaMultipliers.Multiplier.NearField
 warning: OrtegaCerdaMultipliers/Multiplier/NearField.lean:433:70: Variable name `hM₀` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hM₀
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9108/9131] Replayed OrtegaCerdaMultipliers.Multiplier.CellBounds
+⚠ [9107/9130] Replayed OrtegaCerdaMultipliers.Multiplier.CellBounds
 warning: OrtegaCerdaMultipliers/Multiplier/CellBounds.lean:28:20: Variable name `w` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -524,7 +524,7 @@ warning: OrtegaCerdaMultipliers/Multiplier/CellBounds.lean:651:31: `Set.mem_setO
 
 Hint: Replace the deprecated name:
   S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
-⚠ [9109/9131] Replayed OrtegaCerdaMultipliers.Potential.Radial
+⚠ [9108/9130] Replayed OrtegaCerdaMultipliers.Potential.Radial
 warning: OrtegaCerdaMultipliers/Potential/Radial.lean:61:29: Variable name `hab` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -555,9 +555,9 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _ha
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9111/9131] Replayed OrtegaCerdaMultipliers.LogModulus
+⚠ [9110/9130] Replayed OrtegaCerdaMultipliers.LogModulus
 warning: OrtegaCerdaMultipliers/LogModulus.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [9114/9131] Replayed OrtegaCerdaMultipliers.Multiplier.Potential
+⚠ [9113/9130] Replayed OrtegaCerdaMultipliers.Multiplier.Potential
 warning: OrtegaCerdaMultipliers/Multiplier/Potential.lean:300:60: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
 
 Hint: Replace the deprecated name:
@@ -574,7 +574,7 @@ warning: OrtegaCerdaMultipliers/Multiplier/Potential.lean:821:25: `if_false` has
 
 Hint: Replace the deprecated name:
   i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-⚠ [9117/9131] Replayed OrtegaCerdaMultipliers.Multiplier.Nodes
+⚠ [9116/9130] Replayed OrtegaCerdaMultipliers.Multiplier.Nodes
 warning: OrtegaCerdaMultipliers/Multiplier/Nodes.lean:130:41: Variable name `hτ` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -601,7 +601,7 @@ Hint: Omit it from the simp argument list.
   [apply] simp [Multiset.map_replicate]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [9118/9131] Replayed OrtegaCerdaMultipliers.Multiplier.Theorem4
+⚠ [9117/9130] Replayed OrtegaCerdaMultipliers.Multiplier.Theorem4
 warning: OrtegaCerdaMultipliers/Multiplier/Theorem4.lean:25:18: Variable name `hx` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -632,7 +632,7 @@ warning: OrtegaCerdaMultipliers/Multiplier/Theorem4.lean:363:28: `MeasureTheory.
 
 Hint: Replace the deprecated name:
   measure_s̲diff_null
-⚠ [9119/9131] Replayed OrtegaCerdaMultipliers.SeveralMultipliers
+⚠ [9118/9130] Replayed OrtegaCerdaMultipliers.SeveralMultipliers
 warning: OrtegaCerdaMultipliers/SeveralMultipliers.lean:186:67: Variable name `hη` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -657,14 +657,14 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hη
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9121/9131] Replayed OrtegaCerdaMultipliers.Regularization
+⚠ [9120/9130] Replayed OrtegaCerdaMultipliers.Regularization
 warning: OrtegaCerdaMultipliers/Regularization.lean:418:44: Variable name `hR` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hR
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-Build completed successfully (9131 jobs).
+Build completed successfully (9130 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem5_uncond, BOC.theorem6, BOC.theorem6_uncond, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
 Running Lean default kernel on solution.
 Lean default kernel accepts the solution

@@ -407,3 +407,5 @@ Duke's Theorem 4 ([Be2]) is replaced by the multiplier method of the second auth
 For the weights `ψ₀ = ψ₀(S)` of M22, with `δ ≤ Δ̃ψ₀ ≤ M`, these two quantities depend only on `δ` and `M`, so RMI's bridge `OC.dbar_sup_estimate_C2_uniform` gives an `S`-independent constant. The rest of M22 is unchanged: the glued interpolant `f_S`, the Blaschke division, Weyl's lemma at the nodes and the normal-family limit.
 
 The M22 route needed Theorem G, the canonical solution and harmonic replacement. The new route needs none of these, nor a measurable weight. The canonical solution was only a means to an a.e. bound: any solution with that bound will do.
+
+**Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, commit `4224d14` of github.com/joaquimortega/MR1949832) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source; to update, copy its `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` again.

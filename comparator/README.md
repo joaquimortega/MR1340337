@@ -49,7 +49,7 @@ systemd-run --property=RestrictAddressFamilies=~AF_UNIX --user --pipe --wait -E 
   bash -c 'lake env /path/to/comparator comparator/config.json'
 ```
 
-**The RMI dependency.** `theorem6_uncond` uses the companion project `OrtegaCerdaMultipliers` ([joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832), pinned in `lakefile.toml`). Its own comparator modules are named `OCChallenge`/`OCSolution`, so they do not clash with this package's `Challenge`/`Solution`. Build the project (`lake build`) before running comparator, because the sandboxed run may only write to this package's `.lake/build`.
+**The RMI dependency.** `theorem6_uncond` uses the library `OrtegaCerdaMultipliers`, which is vendored in this repository from the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). `Solution` imports both libraries; `Challenge` imports only Mathlib.
 
 Expected final output:
 
@@ -59,4 +59,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; RMI at commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; vendored RMI library from commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
