@@ -221,3 +221,14 @@ No circle-average derivative and no periodicity bridge are needed.
 
 ### I-06 (M11) — The density transfer needs only an upper bound on Δφ
 The transfer from disc counts to smooth kernels uses only `Δφ ≤ M` (and `M ≥ 0`), not `Δφ ≥ 0`. This confirms N-06.
+
+### I-07 (M09) — A precedence bug in a statement, caught by its proof
+The first scaffold version of the Bochner–Kodaira identity read `∫ z, A z + ∫ z, B z`. Lean parses this as `∫ z, (A z + ∫ z', B z')`, which makes the statement false. The implementer proved the parenthesized version, and the statement was corrected. A scan of all statements found no other occurrence. (Formalization lesson, not a paper issue.)
+
+### I-08 (M08/M09) — The duality step needs no weighted measure
+The "standard functional analysis argument" (Appendix) is cleanest in the unweighted space `L²(Ω)`:
+- the operator is `γ ↦ w^{-1/2}∂̄γ`;
+- the solution is `U = w^{-1/2}·conj(u)`, with `u` the Riesz representative.
+
+The identity `∫_Ω |U|²w = ‖u‖²` then holds exactly, and no `withDensity` measure is needed. The Bochner–Kodaira pointwise identity closes by `ring` once conjugation is pushed through. It uses `∂∂̄γ = ∂̄∂γ` and `∂̄∂ψ = Δψ`.
+
