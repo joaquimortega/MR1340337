@@ -89,6 +89,174 @@ theorem c4_isWeakDbarSol_union {V W : Set ℂ} (hV : IsOpen V) (hW : IsOpen W) {
         rw [← integral_add j₁ j₂]
         congr 2; ext z; rw [← hsum z]; ring
 
+
+/-! ### The weighted space `L²(Ω, e^{-ψ})` -/
+
+/-- The measure `e^{-ψ} dm` on `Ω`. -/
+def c4_wmeas (Ω : Set ℂ) (ψ : ℂ → ℝ) : Measure ℂ :=
+  (volume.restrict Ω).withDensity (fun z ↦ ((Real.exp (-ψ z)).toNNReal : ℝ≥0∞))
+
+theorem c4_measurable_dens {ψ : ℂ → ℝ} (hψ : Measurable ψ) :
+    Measurable (fun z ↦ (Real.exp (-ψ z)).toNNReal) :=
+  (Real.measurable_exp.comp hψ.neg).real_toNNReal
+
+theorem c4_lintegral_wmeas {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) (g : ℂ → ℝ≥0∞) :
+    ∫⁻ z, g z ∂(c4_wmeas Ω ψ) = ∫⁻ z in Ω, ENNReal.ofReal (Real.exp (-ψ z)) * g z := by
+  rw [c4_wmeas, lintegral_withDensity_eq_lintegral_mul_non_measurable _
+    (c4_measurable_dens hψ).coe_nnreal_ennreal (ae_of_all _ fun _ ↦ ENNReal.coe_lt_top)]
+  rfl
+
+theorem c4_lintegral_sq_wmeas {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) (F : ℂ → ℂ) :
+    ∫⁻ z, ‖F z‖ₑ ^ (2 : ℝ) ∂(c4_wmeas Ω ψ) =
+      ∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
+  rw [c4_lintegral_wmeas hψ]
+  congr 1; ext z
+  rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_two,
+    ← ENNReal.ofReal_mul (Real.exp_pos _).le, mul_comm]
+
+theorem c4_wmeas_ac {Ω : Set ℂ} {ψ : ℂ → ℝ} : c4_wmeas Ω ψ ≪ volume.restrict Ω :=
+  withDensity_absolutelyContinuous _ _
+
+theorem c4_ac_wmeas {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) :
+    volume.restrict Ω ≪ c4_wmeas Ω ψ :=
+  withDensity_absolutelyContinuous' (c4_measurable_dens hψ).coe_nnreal_ennreal.aemeasurable
+    (ae_of_all _ fun z ↦ by simp [Real.exp_pos])
+
+theorem c4_memLp {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) {F : ℂ → ℂ}
+    (hF : AEStronglyMeasurable F (volume.restrict Ω))
+    (hfin : (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞) :
+    MemLp F 2 (c4_wmeas Ω ψ) := by
+  have hF' : AEStronglyMeasurable F (c4_wmeas Ω ψ) := hF.mono_ac c4_wmeas_ac
+  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hF',
+    ENNReal.toReal_ofNat, c4_lintegral_sq_wmeas hψ]
+  exact hfin
+
+theorem c4_lintegral_Lp_lt_top {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
+    (F : Lp ℂ 2 (c4_wmeas Ω ψ)) :
+    (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
+  rw [← c4_lintegral_sq_wmeas hψ]
+  have := (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (μ := c4_wmeas Ω ψ) two_ne_zero
+    ENNReal.ofNat_ne_top (Lp.aestronglyMeasurable F)).1 (Lp.eLpNorm_lt_top F)
+  rwa [ENNReal.toReal_ofNat] at this
+
+theorem c4_ofReal_norm_sq {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
+    (F : Lp ℂ 2 (c4_wmeas Ω ψ)) {f : ℂ → ℂ} (hf : F =ᵐ[c4_wmeas Ω ψ] f) :
+    ENNReal.ofReal (‖F‖ ^ 2) = ∫⁻ z in Ω, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (-ψ z)) := by
+  rw [Lp.norm_def, ENNReal.ofReal_pow ENNReal.toReal_nonneg,
+    ENNReal.ofReal_toReal (Lp.eLpNorm_lt_top F).ne, ← c4_lintegral_sq_wmeas hψ]
+  have h := eLpNorm_nnreal_pow_eq_lintegral (μ := c4_wmeas Ω ψ) (f := (F : ℂ → ℂ))
+    (p := 2) two_ne_zero (Lp.aestronglyMeasurable F)
+  simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat] at h
+  rw [← ENNReal.rpow_natCast, Nat.cast_ofNat, h]
+  refine lintegral_congr_ae ?_
+  filter_upwards [hf] with z hz
+  rw [hz]
+
+/-- Local integrability from a weighted `L²` bound when `e^{-ψ}` is bounded below on compacts. -/
+theorem c4_locallyIntegrableOn {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ}
+    (hloc : ∀ K ⊆ Ω, IsCompact K → ∃ c > 0, ∀ z ∈ K, c ≤ Real.exp (-ψ z)) {F : ℂ → ℂ}
+    (hF : AEStronglyMeasurable F (volume.restrict Ω))
+    (hfin : (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞) :
+    LocallyIntegrableOn F Ω := by
+  rw [locallyIntegrableOn_iff hΩ.isLocallyClosed]
+  intro k hkΩ hk
+  obtain ⟨c, hc, hck⟩ := hloc k hkΩ hk
+  have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
+  have hfk : AEStronglyMeasurable F (volume.restrict k) := hF.mono_set hkΩ
+  have h2 : MemLp F 2 (volume.restrict k) := by
+    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
+    calc ∫⁻ z in k, ‖F z‖ₑ ^ (2 : ℝ≥0∞).toReal
+        ≤ ∫⁻ z in k, ENNReal.ofReal c⁻¹ * ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
+          refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_
+          rw [← ENNReal.ofReal_mul (inv_nonneg.2 hc.le), ← ofReal_norm,
+            ENNReal.toReal_ofNat, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num)]
+          refine ENNReal.ofReal_le_ofReal ?_
+          rw [Real.rpow_two]
+          have hcz := hck z hz
+          calc ‖F z‖ ^ 2 = c⁻¹ * (‖F z‖ ^ 2 * c) := by field_simp
+            _ ≤ c⁻¹ * (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by gcongr
+      _ = ENNReal.ofReal c⁻¹ * ∫⁻ z in k, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ ENNReal.ofReal c⁻¹ * ∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
+          gcongr
+      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfin
+  exact memLp_one_iff_integrable.1 (h2.mono_exponent (by norm_num))
+
+/-- The `L²(e^{-ψ})` inner product in terms of representatives. -/
+theorem c4_inner_eq {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
+    (F₁ F₂ : Lp ℂ 2 (c4_wmeas Ω ψ)) {f₁ f₂ : ℂ → ℂ} (h₁ : F₁ =ᵐ[c4_wmeas Ω ψ] f₁)
+    (h₂ : F₂ =ᵐ[c4_wmeas Ω ψ] f₂) :
+    inner ℂ F₁ F₂ = ∫ z in Ω, f₂ z * conj (f₁ z) * ((Real.exp (-ψ z) : ℝ) : ℂ) := by
+  rw [MeasureTheory.L2.inner_def]
+  have e : ∫ z, inner ℂ (F₁ z) (F₂ z) ∂(c4_wmeas Ω ψ) =
+      ∫ z, conj (f₁ z) * f₂ z ∂(c4_wmeas Ω ψ) := by
+    refine integral_congr_ae ?_
+    filter_upwards [h₁, h₂] with z hz1 hz2
+    rw [hz1, hz2, RCLike.inner_apply']
+  rw [e, c4_wmeas, integral_withDensity_eq_integral_smul (c4_measurable_dens hψ)]
+  refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+  simp only [NNReal.smul_def, Real.coe_toNNReal _ (Real.exp_pos _).le, Complex.real_smul]
+  ring
+
+/-- Two functions that agree a.e. on `Ω` have the same pairing with `∂̄γ`, `γ` a test function. -/
+theorem c4_integral_mul_dbar_congr {Ω : Set ℂ} (hΩ : IsOpen Ω) {u v γ : ℂ → ℂ}
+    (huv : u =ᵐ[volume.restrict Ω] v) (hs : tsupport γ ⊆ Ω) :
+    ∫ z, u z * dbar γ z = ∫ z, v z * dbar γ z := by
+  refine integral_congr_ae ?_
+  have h' : ∀ᵐ z, z ∈ Ω → u z = v z := (ae_restrict_iff' hΩ.measurableSet).1 huv
+  filter_upwards [h'] with z hz
+  by_cases hzΩ : z ∈ Ω
+  · rw [hz hzΩ]
+  · have : dbar γ z = 0 := dbar_eq_zero_of_notMem_tsupport (fun h ↦ hzΩ (hs h))
+    simp [this]
+
+/-- The vector representing `F ↦ ∫ F ∂̄γ` in `L²(e^{-ψ})`. -/
+def c4_gfun (ψ : ℂ → ℝ) (γ : ℂ → ℂ) (z : ℂ) : ℂ :=
+  conj (dbar γ z) * ((Real.exp (ψ z) : ℝ) : ℂ)
+
+theorem c4_memLp_gfun {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
+    (hloc : ∀ K ⊆ Ω, IsCompact K → ∃ c > 0, ∀ z ∈ K, c ≤ Real.exp (-ψ z)) {γ : ℂ → ℂ}
+    (hγ : γ ∈ testFunctions Ω) : MemLp (c4_gfun ψ γ) 2 (c4_wmeas Ω ψ) := by
+  obtain ⟨hγd, hγc, hγs⟩ := hγ
+  have hd : Continuous (dbar γ) := (contDiff_dbar (contDiff_two_of_contDiff_top hγd)).continuous
+  refine c4_memLp hψ ?_ ?_
+  · exact ((continuous_conj.comp hd).measurable.mul
+      (Complex.measurable_ofReal.comp (Real.measurable_exp.comp hψ))).aestronglyMeasurable
+  obtain ⟨c, hc, hcK⟩ := hloc _ hγs hγc
+  obtain ⟨B, hB⟩ := hd.bounded_above_of_compact_support (hasCompactSupport_dbar hγc)
+  have hK : IsCompact (tsupport γ) := hγc
+  calc (∫⁻ z in Ω, ENNReal.ofReal (‖c4_gfun ψ γ z‖ ^ 2 * Real.exp (-ψ z)))
+      ≤ ∫⁻ z in Ω, (tsupport γ).indicator (fun _ ↦ ENNReal.ofReal (B ^ 2 / c)) z := by
+        refine lintegral_mono fun z ↦ ?_
+        by_cases hz : z ∈ tsupport γ
+        · rw [indicator_of_mem hz]
+          refine ENNReal.ofReal_le_ofReal ?_
+          have hcz := hcK z hz
+          have hn : ‖c4_gfun ψ γ z‖ = ‖dbar γ z‖ * Real.exp (ψ z) := by
+            rw [c4_gfun, norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (Real.exp_pos _)]
+          have he : Real.exp (ψ z) * Real.exp (-ψ z) = 1 := by
+            rw [← Real.exp_add]; simp
+          have hBz : ‖dbar γ z‖ ≤ B := hB z
+          have hB0 : 0 ≤ B := (norm_nonneg _).trans hBz
+          have hez : Real.exp (ψ z) ≤ 1 / c := by
+            rw [le_div_iff₀ hc]
+            calc Real.exp (ψ z) * c ≤ Real.exp (ψ z) * Real.exp (-ψ z) := by gcongr
+              _ = 1 := he
+          rw [hn]
+          calc (‖dbar γ z‖ * Real.exp (ψ z)) ^ 2 * Real.exp (-ψ z)
+              = ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) * (Real.exp (ψ z) * Real.exp (-ψ z)) := by ring
+            _ = ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) := by rw [he, mul_one]
+            _ ≤ B ^ 2 * (1 / c) := by gcongr
+            _ = B ^ 2 / c := by ring
+        · rw [indicator_of_notMem hz]
+          simp [c4_gfun, dbar_eq_zero_of_notMem_tsupport hz]
+    _ ≤ ∫⁻ z, (tsupport γ).indicator (fun _ ↦ ENNReal.ofReal (B ^ 2 / c)) z :=
+        setLIntegral_le_lintegral _ _
+    _ = ENNReal.ofReal (B ^ 2 / c) * volume (tsupport γ) :=
+        lintegral_indicator_const hK.measurableSet _
+    _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hK.measure_lt_top
+
 /-- **Existence of the canonical solution.** Any solution in `L²(Ω, e^{-ψ})` can be projected onto
 the orthogonal complement of the holomorphic `L²` functions; the result is the canonical solution,
 with smaller norm.  (`e^{-ψ}` bounded below on compact subsets of `Ω` makes `L²(Ω, e^{-ψ}) ⊆ L²_loc`,
