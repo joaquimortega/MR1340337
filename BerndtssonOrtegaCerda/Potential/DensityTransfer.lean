@@ -168,10 +168,56 @@ theorem IsSeparated.exists_kernelSum_bdd {Γ : Set ℂ} (hΓ : IsSeparated Γ) {
 theorem thin_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsSeparated Γ)
     (hM : ∀ z, lap φ z ≤ M) (h : IsThin φ Γ) :
     ∃ a b δ : ℝ, 0 < a ∧ a < b ∧ 0 < δ ∧ ∀ z, Real.pi * kernelSum a b Γ z ≤ lap φ z - δ := by
-  sorry
+  obtain ⟨r, hr, δ, hδ, h⟩ := h
+  have hcount0 : 0 ≤ ((Γ ∩ Metric.ball (0 : ℂ) r).ncard : ℝ) / r ^ 2 := by positivity
+  have hM0 : 0 < M := by linarith [(h 0).2, hM 0]
+  set η : ℝ := δ / (2 * (M + 1)) with hη
+  have hη0 : 0 < η := by positivity
+  have hηM : η * M ≤ δ / 2 := by
+    rw [hη, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have hr2 : 0 < r ^ 2 := by positivity
+  have ha : 0 < r ^ 2 / (1 + η) := by positivity
+  have hab : r ^ 2 / (1 + η) < r ^ 2 := by
+    rw [div_lt_iff₀ (by positivity)]; nlinarith
+  refine ⟨r ^ 2 / (1 + η), r ^ 2, δ / 2, ha, hab, by positivity, fun z ↦ ?_⟩
+  have hk := hΓ.kernelSum_le_ncard ha hab z
+  rw [Real.sqrt_sq hr.le] at hk
+  obtain ⟨-, hz⟩ := h z
+  set n : ℝ := ((Γ ∩ Metric.ball z r).ncard : ℝ)
+  have e : Real.pi * ((Real.pi * (r ^ 2 / (1 + η)))⁻¹ * n) = (1 + η) * (n / r ^ 2) := by
+    field_simp
+  have h1 : Real.pi * kernelSum (r ^ 2 / (1 + η)) (r ^ 2) Γ z ≤ (1 + η) * (n / r ^ 2) := by
+    rw [← e]; exact mul_le_mul_of_nonneg_left hk Real.pi_pos.le
+  have h2 : (1 + η) * (n / r ^ 2) ≤ (1 + η) * (lap φ z - δ) :=
+    mul_le_mul_of_nonneg_left hz.le (by positivity)
+  have h3 : η * (lap φ z - δ) ≤ η * M :=
+    mul_le_mul_of_nonneg_left (by linarith [hM z]) hη0.le
+  nlinarith
 theorem dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsSeparated Γ)
     (hM : ∀ z, lap φ z ≤ M) (h0 : ∀ z, 0 ≤ lap φ z) (h : IsDenseFor φ Γ) :
     ∃ a b δ : ℝ, 0 < a ∧ a < b ∧ 0 < δ ∧ ∀ z, lap φ z + δ ≤ Real.pi * kernelSum a b Γ z := by
-  sorry
+  obtain ⟨r, hr, δ, hδ, h⟩ := h
+  have hM0 : 0 ≤ M := (h0 0).trans (hM 0)
+  set η : ℝ := δ / (2 * M + δ + 1) with hη
+  have hη0 : 0 < η := by positivity
+  have hηeq : η * (2 * M + δ + 1) = δ := div_mul_cancel₀ _ (by positivity)
+  have hr2 : 0 < r ^ 2 := by positivity
+  have hab : r ^ 2 < r ^ 2 * (1 + η) := by nlinarith
+  refine ⟨r ^ 2, r ^ 2 * (1 + η), δ / 2, hr2, hab, by positivity, fun z ↦ ?_⟩
+  have hk := hΓ.ncard_le_kernelSum hr2 hab z
+  rw [Real.sqrt_sq hr.le] at hk
+  have hz := (h z).resolve_left (hΓ.finite_inter_ball z r).not_infinite
+  set n : ℝ := ((Γ ∩ Metric.ball z r).ncard : ℝ)
+  have e : Real.pi * ((Real.pi * (r ^ 2 * (1 + η)))⁻¹ * n) = n / r ^ 2 / (1 + η) := by
+    field_simp
+  have h1 : n / r ^ 2 / (1 + η) ≤ Real.pi * kernelSum (r ^ 2) (r ^ 2 * (1 + η)) Γ z := by
+    rw [← e]; exact mul_le_mul_of_nonneg_left hk Real.pi_pos.le
+  have h3 : η * (lap φ z + δ / 2) ≤ η * (M + δ / 2) :=
+    mul_le_mul_of_nonneg_left (by linarith [hM z]) hη0.le
+  have h2 : lap φ z + δ / 2 ≤ n / r ^ 2 / (1 + η) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith
+  exact h2.trans h1
 
 end BOC
