@@ -268,7 +268,90 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
     ∃ u : ℂ → ℂ, IsCanonicalSol Ω ψ u f ∧
       (∫⁻ z in Ω, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))) ≤
         ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by
-  sorry
+  classical
+  set μ := c4_wmeas Ω ψ with hμ
+  -- the vectors `G γ ∈ L²(e^{-ψ})` representing `F ↦ ∫ F ∂̄γ`
+  obtain ⟨G, hG⟩ : ∃ G : testFunctions Ω → Lp ℂ 2 μ, ∀ γ (F : Lp ℂ 2 μ) (f : ℂ → ℂ),
+      F =ᵐ[μ] f → inner ℂ (G γ) F = ∫ z, f z * dbar γ z := by
+    refine ⟨fun γ ↦ (c4_memLp_gfun hψ hloc γ.2).toLp _, fun γ F f hF ↦ ?_⟩
+    rw [c4_inner_eq hψ _ F (MemLp.coeFn_toLp _) hF]
+    obtain ⟨-, -, hγs⟩ := γ.2
+    calc (∫ z in Ω, f z * conj (c4_gfun ψ γ z) * ((Real.exp (-ψ z) : ℝ) : ℂ))
+        = ∫ z in Ω, f z * dbar γ z := by
+          refine setIntegral_congr_fun hΩ.measurableSet (fun z _ ↦ ?_)
+          have he : ((Real.exp (ψ z) : ℝ) : ℂ) * ((Real.exp (-ψ z) : ℝ) : ℂ) = 1 := by
+            rw [← Complex.ofReal_mul, ← Real.exp_add]; simp
+          simp only [c4_gfun, map_mul, Complex.conj_conj, Complex.conj_ofReal]
+          linear_combination (f z * dbar (γ : ℂ → ℂ) z) * he
+      _ = ∫ z, f z * dbar γ z := setIntegral_eq_integral_of_forall_compl_eq_zero (fun z hz ↦ by
+          rw [dbar_eq_zero_of_notMem_tsupport (fun h ↦ hz (hγs h)), mul_zero])
+  -- the closed subspace `A` of (classes of) weakly holomorphic functions
+  set K : Submodule ℂ (Lp ℂ 2 μ) := Submodule.span ℂ (Set.range G) with hK
+  set A : Submodule ℂ (Lp ℂ 2 μ) := Kᗮ with hA
+  have : CompleteSpace A := (Submodule.isClosed_orthogonal K).completeSpace_coe
+  have hmemA : ∀ F : Lp ℂ 2 μ, (∀ γ, inner ℂ (G γ) F = 0) → F ∈ A := by
+    intro F hF
+    rw [Submodule.mem_orthogonal]
+    intro v hv
+    induction hv using Submodule.span_induction with
+    | mem x hx => obtain ⟨γ, rfl⟩ := hx; exact hF γ
+    | zero => simp
+    | add x y _ _ hx hy => rw [inner_add_left, hx, hy, add_zero]
+    | smul c x _ hx => rw [inner_smul_left, hx, mul_zero]
+  have hAmem : ∀ F ∈ A, ∀ γ, inner ℂ (G γ) F = 0 := fun F hF γ ↦
+    Submodule.inner_right_of_mem_orthogonal
+      (Submodule.subset_span (Set.mem_range_self (f := G) γ)) hF
+  -- project `U` onto `A`
+  have hUL : MemLp U 2 μ := c4_memLp hψ hUm hfin
+  set UL : Lp ℂ 2 μ := hUL.toLp U with hULdef
+  set w : Lp ℂ 2 μ := A.starProjection UL with hwdef
+  have hwA : w ∈ A := A.starProjection_apply_mem UL
+  have huA : UL - w ∈ Aᗮ := A.sub_starProjection_mem_orthogonal UL
+  have hULae : (UL : ℂ → ℂ) =ᵐ[μ] U := MemLp.coeFn_toLp hUL
+  set u : ℂ → ℂ := fun z ↦ U z - w z with hudef
+  have huae : ((UL - w : Lp ℂ 2 μ) : ℂ → ℂ) =ᵐ[μ] u := by
+    filter_upwards [Lp.coeFn_sub UL w, hULae] with z h1 h2
+    rw [h1, Pi.sub_apply, h2]
+  -- `w` solves `∂̄w = 0` weakly
+  have hwm : AEStronglyMeasurable (w : ℂ → ℂ) (volume.restrict Ω) :=
+    (Lp.aestronglyMeasurable w).mono_ac (c4_ac_wmeas hψ)
+  have hwsol : IsWeakDbarSol Ω (w : ℂ → ℂ) 0 := by
+    refine ⟨c4_locallyIntegrableOn hΩ hloc hwm (c4_lintegral_Lp_lt_top hψ w),
+      locallyIntegrableOn_zero, fun α hα hc hs ↦ ?_⟩
+    let γ : testFunctions Ω := ⟨α, (mem_testFunctions (α := α)).2 ⟨hα, hc, hs⟩⟩
+    have h1 := hG γ w w (ae_eq_refl _)
+    rw [hAmem w hwA] at h1
+    simp only [Pi.zero_apply, zero_mul, integral_zero, neg_zero]
+    exact h1.symm
+  -- `‖U - w‖ ≤ ‖U‖`
+  have hnorm : ‖UL - w‖ ≤ ‖UL‖ := by
+    have h0 : inner ℂ w (UL - w) = 0 := Submodule.inner_right_of_mem_orthogonal hwA huA
+    have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero w (UL - w) h0
+    rw [add_sub_cancel] at h
+    nlinarith [norm_nonneg (UL - w), norm_nonneg UL, norm_nonneg w, mul_self_nonneg ‖w‖]
+  have hle : (∫⁻ z in Ω, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))) ≤
+      ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by
+    rw [← c4_ofReal_norm_sq hψ _ huae, ← c4_ofReal_norm_sq hψ _ hULae]
+    exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (norm_nonneg _) hnorm 2)
+  refine ⟨u, ⟨?_, hUm.sub hwm, hle.trans_lt hfin, ?_⟩, hle⟩
+  · have h1 := hU.sub hwsol
+    rw [sub_zero] at h1
+    exact h1
+  · intro H hH hHfin
+    have hHm : AEStronglyMeasurable H (volume.restrict Ω) :=
+      hH.continuousOn.aestronglyMeasurable hΩ.measurableSet
+    have hHL := c4_memLp hψ hHm hHfin
+    have hHA : hHL.toLp H ∈ A := by
+      refine hmemA _ fun γ ↦ ?_
+      rw [hG γ _ H (MemLp.coeFn_toLp hHL)]
+      obtain ⟨hγd, hγc, hγs⟩ := γ.2
+      have h1 := isWeakDbarSol_of_contDiffOn hΩ ((hH.contDiffOn (n := 1) hΩ).restrict_scalars ℝ)
+      have h2 := (h1.congr hΩ (g' := fun _ ↦ 0) (fun z hz ↦
+        dbar_eq_zero_of_differentiableAt (hH.differentiableAt (hΩ.mem_nhds hz)))).2.2 γ hγd hγc hγs
+      rw [h2]; simp
+    have h0 := Submodule.inner_right_of_mem_orthogonal hHA huA
+    rw [c4_inner_eq hψ _ _ (MemLp.coeFn_toLp hHL) huae] at h0
+    exact h0
 
 /-- **Removability of finitely many points for the weak `∂̄`-equation** when the right-hand side
 vanishes near them and the solution is `L²` against `|z - s|^{-2}` there. -/
