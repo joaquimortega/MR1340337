@@ -28,13 +28,13 @@ section Weight
 variable {a b : ℝ}
 
 /-- The smooth part `ψ₀ = φ + ∑_{w ∈ S} sFun a b (|z − w|²)` of the weight `ψ_S`. -/
-def t5Psi0 (φ : ℂ → ℝ) (a b : ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
+def t5_psi0Weight (φ : ℂ → ℝ) (a b : ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
   φ z + ∑ w ∈ S, sFun a b (‖z - w‖ ^ 2)
 
 /-- `ψ_S = φ + ∑_{w ∈ S} wFun a b (z − w)`, at every point (also at the poles). -/
 theorem t5_logPoleWeight_eq (φ : ℂ → ℝ) (a b : ℝ) (S : Finset ℂ) (z : ℂ) :
-    logPoleWeight (t5Psi0 φ a b S) S z = φ z + ∑ w ∈ S, wFun a b (z - w) := by
-  simp only [logPoleWeight, t5Psi0, wFun, wFn, sFun]
+    logPoleWeight (t5_psi0Weight φ a b S) S z = φ z + ∑ w ∈ S, wFun a b (z - w) := by
+  simp only [logPoleWeight, t5_psi0Weight, wFun, wFn, sFun]
   rw [add_assoc, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl fun w _ ↦ ?_
@@ -42,7 +42,7 @@ theorem t5_logPoleWeight_eq (φ : ℂ → ℝ) (a b : ℝ) (S : Finset ℂ) (z :
 
 /-- `ψ_S` is the interpolation weight of Theorem 1(a) for the finite set `S`. -/
 theorem t5_logPoleWeight_eq_interpWeight (φ : ℂ → ℝ) (a b : ℝ) (S : Finset ℂ) :
-    logPoleWeight (t5Psi0 φ a b S) S = interpWeight φ ↑S a b := by
+    logPoleWeight (t5_psi0Weight φ a b S) S = interpWeight φ ↑S a b := by
   funext z
   rw [t5_logPoleWeight_eq, interpWeight, Finset.tsum_subtype' S (fun w ↦ wFun a b (z - w))]
 
@@ -52,12 +52,12 @@ theorem t5_contDiff_sFun_sub (ha : 0 < a) (hab : a < b) (w : ℂ) :
     ((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const))
 
 theorem t5_contDiff_psi0 {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (ha : 0 < a) (hab : a < b)
-    (S : Finset ℂ) : ContDiff ℝ 2 (t5Psi0 φ a b S) :=
+    (S : Finset ℂ) : ContDiff ℝ 2 (t5_psi0Weight φ a b S) :=
   hφ.add (ContDiff.sum fun w _ ↦ t5_contDiff_sFun_sub ha hab w)
 
 theorem t5_lap_psi0 {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (ha : 0 < a) (hab : a < b)
     (S : Finset ℂ) (z : ℂ) :
-    lap (t5Psi0 φ a b S) z = lap φ z - Real.pi * ∑ w ∈ S, kernel a b (z - w) := by
+    lap (t5_psi0Weight φ a b S) z = lap φ z - Real.pi * ∑ w ∈ S, kernel a b (z - w) := by
   change lap (fun x ↦ φ x + ∑ w ∈ S, sFun a b (‖x - w‖ ^ 2)) z = _
   rw [lap_add hφ.contDiffAt (ContDiff.sum fun w _ ↦ t5_contDiff_sFun_sub ha hab w).contDiffAt,
     lap_finset_sum S (fun w x ↦ sFun a b (‖x - w‖ ^ 2))
@@ -92,7 +92,7 @@ theorem t5_sum_kernel_le {Γ : Set ℂ} (hΓ : IsSeparated Γ) (ha : 0 < a) (hab
 /-- `Δψ₀ ≥ δ` everywhere, uniformly in `S`. -/
 theorem t5_lap_psi0_ge {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {Γ : Set ℂ} (hΓ : IsSeparated Γ)
     (ha : 0 < a) (hab : a < b) {δ : ℝ} (hker : ∀ z, Real.pi * kernelSum a b Γ z ≤ lap φ z - δ)
-    {S : Finset ℂ} (hS : ↑S ⊆ Γ) (z : ℂ) : δ ≤ lap (t5Psi0 φ a b S) z := by
+    {S : Finset ℂ} (hS : ↑S ⊆ Γ) (z : ℂ) : δ ≤ lap (t5_psi0Weight φ a b S) z := by
   rw [t5_lap_psi0 hφ ha hab]
   have h1 := t5_sum_kernel_le hΓ ha hab hS z
   have h2 := hker z
@@ -115,7 +115,7 @@ theorem t5_sum_wFun_le (ha : 0 < a) (hab : a < b) (S : Finset ℂ) (z : ℂ) :
     linarith [abs_nonneg (sFun a b 0)]
 
 theorem t5_logPoleWeight_le (φ : ℂ → ℝ) (ha : 0 < a) (hab : a < b) (S : Finset ℂ) (z : ℂ) :
-    logPoleWeight (t5Psi0 φ a b S) S z ≤ φ z + |sFun a b 0| := by
+    logPoleWeight (t5_psi0Weight φ a b S) S z ≤ φ z + |sFun a b 0| := by
   rw [t5_logPoleWeight_eq]
   linarith [t5_sum_wFun_le ha hab S z]
 
@@ -156,7 +156,7 @@ theorem t5_logPoleWeight_ge {φ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsSeparated
     (hab : a < b) {η C₂ : ℝ} (hη : 0 < η)
     (hC₂ : ∀ z, (∀ w ∈ Γ, η ≤ ‖z - w‖) → φ z - C₂ ≤ interpWeight φ Γ a b z)
     {S : Finset ℂ} (hS : ↑S ⊆ Γ) {z : ℂ} (hz : ∀ w ∈ Γ, η ≤ ‖z - w‖) :
-    φ z - C₂ ≤ logPoleWeight (t5Psi0 φ a b S) S z := by
+    φ z - C₂ ≤ logPoleWeight (t5_psi0Weight φ a b S) S z := by
   have hzΓ : z ∉ Γ := fun h ↦ by have := hz z h; rw [sub_self, norm_zero] at this; linarith
   rw [t5_logPoleWeight_eq]
   have h1 := hC₂ z hz
@@ -396,7 +396,7 @@ theorem t5_dbar_glue_le {a b : ℝ} (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a
     (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀))
     (hGb : ∀ w, ∀ z ∈ ball w ε₀, |φ z - φ w - 2 * (G w z).re| ≤ K) (hD : 0 ≤ D)
     (hc : ∀ w ∈ Γ, ‖c w‖ * Real.exp (-φ w / 2) ≤ D) {S : Finset ℂ} (hS : ↑S ⊆ Γ) (z : ℂ) :
-    ‖dbar (glue ↑S χc G c) z‖ * Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤
+    ‖dbar (glue ↑S χc G c) z‖ * Real.exp (-logPoleWeight (t5_psi0Weight φ a b S) S z / 2) ≤
       Cχ * Real.exp (K / 2) * D * Real.exp (C₂ / 2) := by
   have hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w :=
     fun v hv w hw ↦ hsep v (hS hv) w (hS hw)
@@ -413,12 +413,12 @@ theorem t5_dbar_glue_le {a b : ℝ} (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a
     · have := lt_norm_sub_of_sep hsep (hS hw) hv hvw (z := z) (r := ε₀) hzw
       linarith
   have hψ := t5_logPoleWeight_ge hΓ ha hab (half_pos hε₀) hC₂ hS hall
-  have hexp : Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤
+  have hexp : Real.exp (-logPoleWeight (t5_psi0Weight φ a b S) S z / 2) ≤
       Real.exp (-φ z / 2) * Real.exp (C₂ / 2) := by
     rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by linarith)
   rw [dbar_glue_eq hε₀ hsepS hχs hχ0 hGd hw hzw, norm_mul]
   calc ‖dbar χc (z - w)‖ * ‖c w * Complex.exp (G w z)‖ *
-        Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2)
+        Real.exp (-logPoleWeight (t5_psi0Weight φ a b S) S z / 2)
       ≤ Cχ * ‖c w * Complex.exp (G w z)‖ * (Real.exp (-φ z / 2) * Real.exp (C₂ / 2)) :=
         mul_le_mul (mul_le_mul_of_nonneg_right (hCχ _) (norm_nonneg _)) hexp (by positivity)
           (by positivity)
@@ -488,12 +488,12 @@ solution `u_S`, and the entire function `H_S = f − u_S` interpolating `c` on `
 theorem t5_exists_H {φ : ℂ → ℝ} (hφ : GoodWeight φ) {a b δ ε₀ : ℝ} (ha : 0 < a) (hab : a < b)
     (hδ : 0 < δ) (hε₀ : 0 < ε₀) {S : Finset ℂ}
     (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w)
-    (hlap : ∀ z, δ ≤ lap (t5Psi0 φ a b S) z) {f : ℂ → ℂ} (hfs : ContDiff ℝ (⊤ : ℕ∞) f)
+    (hlap : ∀ z, δ ≤ lap (t5_psi0Weight φ a b S) z) {f : ℂ → ℂ} (hfs : ContDiff ℝ (⊤ : ℕ∞) f)
     (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f (ball w (ε₀ / 2))) {B R : ℝ}
-    (hfB : ∀ z, ‖dbar f z‖ * Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤ B)
+    (hfB : ∀ z, ‖dbar f z‖ * Real.exp (-logPoleWeight (t5_psi0Weight φ a b S) S z / 2) ≤ B)
     (hfR : ∀ z, dbar f z ≠ 0 → z ∈ closedBall 0 R) (c : ℂ → ℂ)
     (hfc : ∀ w ∈ (↑S : Set ℂ), f w = c w) :
-    ∃ u H : ℂ → ℂ, IsCanonicalSol univ (logPoleWeight (t5Psi0 φ a b S) S) u (dbar f) ∧
+    ∃ u H : ℂ → ℂ, IsCanonicalSol univ (logPoleWeight (t5_psi0Weight φ a b S) S) u (dbar f) ∧
       Differentiable ℂ H ∧ (∀ w ∈ S, H w = c w) ∧ ∀ᵐ z, f z - u z = H z := by
   rw [t5_logPoleWeight_eq_interpWeight] at hfB ⊢
   set ψ := interpWeight φ ↑S a b with hψ_def
@@ -644,7 +644,7 @@ theorem t5_exists_finite (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ
     HasCompactSupport.intro (isCompact_closedBall 0 _) fun z hz ↦ by
       by_contra h
       exact hz (hfR z h)
-  have hub := hCU (t5Psi0 φ a b S) S |sFun a b 0| B (t5_contDiff_psi0 hφ.contDiff ha hab S)
+  have hub := hCU (t5_psi0Weight φ a b S) S |sFun a b 0| B (t5_contDiff_psi0 hφ.contDiff ha hab S)
     (t5_lap_psi0_ge hφ.contDiff hΓ ha hab hker hS) (t5_logPoleWeight_le φ ha hab S) (dbar f) u
     (t5_contDiff_dbar_top hfs) hgc hfB hu
   refine ⟨H, hHd, hHc, t5_le_of_ae_le ?_ ?_⟩
