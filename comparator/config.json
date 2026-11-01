@@ -11,7 +11,9 @@
     "BOC.theorem3a",
     "BOC.theorem3b",
     "BOC.theorem4a",
-    "BOC.theorem4b"
+    "BOC.theorem4b",
+    "BOC.theorem5",
+    "BOC.theorem6"
   ],
   "permitted_axioms": [
     "propext",

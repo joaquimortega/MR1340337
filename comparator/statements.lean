@@ -51,3 +51,14 @@ theorem theorem4a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
 /-- **Theorem 4(b).** -/
 theorem theorem4b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDenseAvg φ Γ) : IsDiskSampling φ Γ := sorry
+
+/-- **Theorem 5** (conditional on Theorem F of [Be3], stated as `TheoremF`): a uniformly separated
+sequence satisfying the hypothesis of Theorem 2(a) is interpolating for `BF_φ`. -/
+theorem theorem5 (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
+    (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
+
+/-- **Theorem 6** (conditional on Theorem G of [Be2], stated as `TheoremG`): a separated sequence
+in the disc satisfying the hypothesis of Theorem 4(a) is interpolating for `BF_φ(𝔻)` (corrected
+definition, NOTEBOOK N-20). -/
+theorem theorem6 (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry

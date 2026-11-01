@@ -269,24 +269,28 @@ def logPoleWeightDisc (ψ₀ : ℂ → ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
 
 /-- **Theorem F** ([Be3]; paper, p. 125), in dimension one, for weights with finitely many
 logarithmic poles. Let `ψ = ψ₀ + ∑ log|z - s|²` with `ψ₀ ∈ C²` and `Δψ₀ ≥ δ`, so that `ψ` is
-subharmonic with `Δψ ≥ δ`. Let `u` be the canonical solution of `∂̄u = f` in `L²(ℂ, e^{-ψ})`. Then
-`sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`, with `ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only
-on `δ`. -/
+subharmonic with `Δψ ≥ δ`. Let `f` be smooth with compact support, and `u` the canonical solution of
+`∂̄u = f` in `L²(ℂ, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`, with
+`ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only on `δ`. (The paper's `ψ̃` uses the radius
+`ε₀/2 ≤ 1/2`; a larger radius gives a larger `ψ̃`, hence a weaker conclusion, so this version is
+implied by the paper's.) -/
 def TheoremF : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), ContDiff ℝ 2 ψ₀ →
     (∀ z, δ ≤ lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f →
       (∀ z, ‖f z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B) →
       IsCanonicalSol Set.univ (logPoleWeight ψ₀ S) u f →
       ∀ᵐ z, ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤ C * B
 
 /-- **Theorem G** ([Be2]; paper, p. 126), for weights with finitely many logarithmic poles in the
-disc. Let `ψ = ψ₀ + ∑ log|φ_s(z)|²` with `ψ₀ ∈ C²(𝔻)` subharmonic, and
-`η = min((1 - |z|) Δψ, 1/(1 - |z|))`. Let `u` be the canonical solution of `∂̄u = f` in
-`L²(𝔻, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with
+disc. Let `ψ = ψ₀ + ∑ log|φ_s(z)|²` with `ψ₀ ∈ C²(𝔻)` strictly subharmonic, and
+`η = min((1 - |z|) Δψ, 1/(1 - |z|))` (so `η > 0` on `𝔻`). Let `f` be smooth with compact support in
+`𝔻`, and `u` the canonical solution of `∂̄u = f` in `L²(𝔻, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup (|f|/η) e^{-ψ/2}`, with
 `ψ̃(z) = sup_{ρ(z,ζ) < 1/2} ψ(ζ)`. -/
 def TheoremG : Prop :=
   ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), (↑S : Set ℂ) ⊆ 𝔻 → ContDiffOn ℝ 2 ψ₀ 𝔻 →
-    (∀ z ∈ 𝔻, 0 ≤ lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+    (∀ z ∈ 𝔻, 0 < lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f → tsupport f ⊆ 𝔻 →
       (∀ z ∈ 𝔻, ‖f z‖ * Real.exp (-logPoleWeightDisc ψ₀ S z / 2) ≤
         B * min ((1 - ‖z‖) * lap ψ₀ z) (1 / (1 - ‖z‖))) →
       IsCanonicalSol 𝔻 (logPoleWeightDisc ψ₀ S) u f →
@@ -348,5 +352,16 @@ theorem theorem4a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
 /-- **Theorem 4(b).** -/
 theorem theorem4b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDenseAvg φ Γ) : IsDiskSampling φ Γ := sorry
+
+/-- **Theorem 5** (conditional on Theorem F of [Be3], stated as `TheoremF`): a uniformly separated
+sequence satisfying the hypothesis of Theorem 2(a) is interpolating for `BF_φ`. -/
+theorem theorem5 (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
+    (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
+
+/-- **Theorem 6** (conditional on Theorem G of [Be2], stated as `TheoremG`): a separated sequence
+in the disc satisfying the hypothesis of Theorem 4(a) is interpolating for `BF_φ(𝔻)` (corrected
+definition, NOTEBOOK N-20). -/
+theorem theorem6 (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
 
 end BOC
