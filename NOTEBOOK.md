@@ -90,7 +90,7 @@ The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − 
 `G_j` and `g_j = he^{-G_j}` are reused for a Riesz decomposition on `|z − z_j| < 1`, whereas on p. 114 `G_j` lives on a disc of radius `ε₀`. Uniformity in `j` again needs the argument of N-07.
 
 ### N-10d (G, minor) — p. 117: "The other inequality is trivial since we have assumed that Γ is separated"
-The upper sampling bound `∑|h(z_j)|²e^{-φ(z_j)} ≤ B‖h‖²` also needs `Δφ` bounded. Bounded `Δφ` controls the oscillation of φ on discs, through the local holomorphic approximation (N-07). Separation alone is not enough: for `φ = |z|⁴` and `Γ` the integer lattice the inequality fails. Our proof (M12 Step E) uses both.
+The upper sampling bound `∑|h(z_j)|²e^{-φ(z_j)} ≤ B‖h‖²` also needs `Δφ` bounded. Bounded `Δφ` controls the oscillation of φ on discs, through the local holomorphic approximation (N-07). Separation alone is not enough. Heuristically, for `φ = |z|⁴` the Bergman kernel on the diagonal grows like `Δφ(z) e^{φ(z)} ≍ |z|² e^{φ(z)}`. So normalized peak functions at the points of a lattice make the ratio grow like `|z_j|²`. Our proof (M12 Step E) uses both.
 
 ### N-11 (G, minor) — Theorem 1: the meaning of "Δφ(z)" in the density conditions
 For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` density, defined only almost everywhere. The conditions "for all z" in the definitions of thin/dense then need a convention. **Formalization:** we assume `φ ∈ C²` (D).
