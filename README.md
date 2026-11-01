@@ -13,7 +13,7 @@ All main results of the paper are formalized without `sorry`.
 - Section 4 uses two external results that the paper quotes as black boxes: Theorems F and G of Berndtsson's [Be3] and [Be2].
   - **Theorem F** is proved here in the one-variable form needed (`BOC.theoremF_holds`, blueprint M21).
   - **Theorem G** is not proved. `BOC.theorem6_of_theoremG` (the paper's route) is proved conditionally on it, stated as an explicit `Prop` hypothesis, never as an axiom. As in its source ([Be2], Duke 1992, Theorem 4), `TheoremG` is stated for `C²` weights. Theorem 6 divides out the nodes with a finite Blaschke product, so it only needs this case (blueprint M22).
-  - **`BOC.theorem6`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). A copy of its library `OrtegaCerdaMultipliers` is vendored here (`OrtegaCerdaMultipliers/`, from commit `4224d14`), so this repository builds on its own.
+  - **`BOC.theorem6`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). A copy of its library `OrtegaCerdaMultipliers` is vendored here (`OrtegaCerdaMultipliers/`, from commit `4aa833e`), so this repository builds on its own.
 
 All results depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
 
@@ -57,7 +57,7 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4224d14` of github.com/joaquimortega/MR1949832, same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
+Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832, same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
 
 ## License
 

@@ -114,7 +114,7 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Companion formalization of Ortega-Cerdà, Multipliers and weighted ∂̄-estimates (2002),
-      library OrtegaCerdaMultipliers. A copy of it (commit 4224d14) is vendored in this repository as the second Lean library OrtegaCerdaMultipliers, so the repository is self-contained. Its
+      library OrtegaCerdaMultipliers. A copy of it (commit 4aa833e) is vendored in this repository as the second Lean library OrtegaCerdaMultipliers, so the repository is self-contained. Its
       OC.theorem2_uniform gives Theorem 6 without the external Theorem G (BOC.theorem6,
       blueprint M23). It does not import this project.
 

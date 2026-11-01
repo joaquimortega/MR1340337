@@ -58,4 +58,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (log: `comparator/last_run.log`; vendored RMI library from commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (log: `comparator/last_run.log`; vendored RMI library from commit `4aa833e`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
