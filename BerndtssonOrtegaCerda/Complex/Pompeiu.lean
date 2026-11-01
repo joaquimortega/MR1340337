@@ -229,9 +229,6 @@ lemma support_dbar_subset (α : ℂ → ℂ) : Function.support (dbar α) ⊆ ts
 lemma tsupport_dbar_subset (α : ℂ → ℂ) : tsupport (dbar α) ⊆ tsupport α :=
   closure_minimal (support_dbar_subset α) (isClosed_tsupport α)
 
-lemma hasCompactSupport_dbar {α : ℂ → ℂ} (hc : HasCompactSupport α) : HasCompactSupport (dbar α) :=
-  hc.mono' (support_dbar_subset α)
-
 /-! ### The Cauchy transform as a convolution -/
 
 /-- The Cauchy kernel `z ↦ z⁻¹` is locally integrable. -/
