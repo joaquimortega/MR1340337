@@ -63,7 +63,7 @@ theorem IsSeparated.lap_tsum_sampQ (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a 
     hΓ.eventually_tsum_eq_sum_of_support_subset_ball (fun w z ↦ sampQ a b ε (z - w))
       (fun w _ ↦ support_sampQ_sub_subset ha hab hε hεa w) z₀
   have hQC : ContDiff ℝ 2 (sampQ a b ε) := (contDiff_sampQ ha hab hε).of_le (by simp)
-  rw [lap_congr hev, lap_finset_sum (F := fun w z ↦ sampQ a b ε (z - w)) T (fun w _ ↦ (hQC.comp
+  rw [lap_congr hev, lap_sum_finset (F := fun w z ↦ sampQ a b ε (z - w)) T (fun w _ ↦ (hQC.comp
     (contDiff_id.sub contDiff_const)).contDiffAt)]
   simp_rw [lap_comp_sub (sampQ a b ε), lap_sampQ ha hab hε]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]

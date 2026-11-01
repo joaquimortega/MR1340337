@@ -206,7 +206,7 @@ theorem lap_sub {φ ψ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) (h
   ring
 
 /-- `lap` of a finite sum. -/
-theorem lap_finset_sum {ι : Type*} (T : Finset ι) {F : ι → ℂ → ℝ} {z : ℂ}
+theorem lap_sum_finset {ι : Type*} (T : Finset ι) {F : ι → ℂ → ℝ} {z : ℂ}
     (hF : ∀ i ∈ T, ContDiffAt ℝ 2 (F i) z) :
     lap (fun w ↦ ∑ i ∈ T, F i w) z = ∑ i ∈ T, lap (F i) z := by
   classical
