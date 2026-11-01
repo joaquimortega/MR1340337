@@ -370,34 +370,257 @@ theorem invLap_comp_mobius {u : ℂ → ℝ} {a z : ℂ} (ha : a ∈ 𝔻) (hz :
     norm_deriv_mobius ha hz]
   field_simp
 
+/-! ### Pseudo-hyperbolic versus Euclidean discs -/
+
 theorem ball_subset_pseudoBall {a : ℂ} (ha : a ∈ 𝔻) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     Metric.ball a (s * (1 - ‖a‖ ^ 2) / 2) ⊆ {z ∈ 𝔻 | pseudoHyp a z < s} := by
-  sorry
+  intro z hz
+  rw [mem_ball, dist_eq_norm] at hz
+  have hr := norm_lt_one_of_mem_disc ha
+  have hr0 := norm_nonneg a
+  have hd0 := norm_nonneg (z - a)
+  have hzle : ‖z‖ ≤ ‖a‖ + ‖z - a‖ := by
+    calc ‖z‖ = ‖a + (z - a)‖ := by ring_nf
+    _ ≤ ‖a‖ + ‖z - a‖ := norm_add_le _ _
+  set r := ‖a‖
+  set d := ‖z - a‖
+  have h1r : 0 < 1 - r ^ 2 := one_sub_normSq_pos ha
+  have hd1 : d < (1 - r ^ 2) / 2 := by
+    have : s * (1 - r ^ 2) / 2 < (1 - r ^ 2) / 2 := by
+      have := mul_lt_mul_of_pos_right hs1 h1r
+      linarith
+    linarith
+  have hz1 : ‖z‖ < 1 := by nlinarith
+  refine ⟨mem_disc_iff_norm_lt_one.2 hz1, ?_⟩
+  have hD := one_sub_mul_le_norm_one_sub_conj_mul a z
+  have hrz : r * ‖z‖ ≤ r * (r + d) := mul_le_mul_of_nonneg_left hzle hr0
+  have hDlo : (1 - r ^ 2) - r * d ≤ ‖1 - conj a * z‖ := by nlinarith
+  have hDpos : 0 < ‖1 - conj a * z‖ := by nlinarith
+  have hsD : s * ((1 - r ^ 2) - r * d) ≤ s * ‖1 - conj a * z‖ :=
+    mul_le_mul_of_nonneg_left hDlo hs.le
+  have hsr : s * r ≤ 1 := by nlinarith
+  have hsrd : s * r * d ≤ d := mul_le_of_le_one_left hd0 hsr
+  unfold pseudoHyp mobius
+  rw [norm_div, div_lt_iff₀ hDpos, norm_sub_rev]
+  nlinarith
+
 theorem pseudoBall_subset_ball {a : ℂ} (ha : a ∈ 𝔻) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     {z ∈ 𝔻 | pseudoHyp a z < s} ⊆ Metric.ball a (s * (1 - ‖a‖ ^ 2) / (1 - s)) := by
-  sorry
+  rintro z ⟨hz, hρ⟩
+  obtain ⟨w, hw_def⟩ : ∃ w, w = mobius a z := ⟨_, rfl⟩
+  have hw : w ∈ 𝔻 := hw_def ▸ mobius_mem_disc ha hz
+  have hwn : ‖w‖ < s := by rw [hw_def]; exact hρ
+  have hzw : z = mobius a w := by rw [hw_def, mobius_mobius ha hz]
+  have hDw := one_sub_conj_mul_ne_zero_of_mem ha hw
+  have e : ‖z - a‖ * ‖1 - conj a * w‖ = ‖w‖ * (1 - ‖a‖ ^ 2) := by
+    rw [hzw, mobius_sub_self hDw, norm_div, norm_neg, norm_mul, norm_one_sub_conj_mul_self ha,
+      div_mul_cancel₀ _ (norm_ne_zero_iff.2 hDw)]
+  have hD := one_sub_mul_le_norm_one_sub_conj_mul a w
+  have ha1 := norm_lt_one_of_mem_disc ha
+  have haw : ‖a‖ * ‖w‖ ≤ ‖w‖ := mul_le_of_le_one_left (norm_nonneg w) ha1.le
+  have hD' : 1 - s < ‖1 - conj a * w‖ := by linarith
+  have h1r := one_sub_normSq_pos ha
+  rw [mem_ball, dist_eq_norm, lt_div_iff₀ (by linarith)]
+  calc ‖z - a‖ * (1 - s) ≤ ‖z - a‖ * ‖1 - conj a * w‖ :=
+        mul_le_mul_of_nonneg_left hD'.le (norm_nonneg _)
+    _ = ‖w‖ * (1 - ‖a‖ ^ 2) := e
+    _ < s * (1 - ‖a‖ ^ 2) := mul_lt_mul_of_pos_right hwn h1r
+
 theorem one_sub_normSq_comparable {a z : ℂ} (ha : a ∈ 𝔻) (hz : z ∈ 𝔻) {s : ℝ} (hs1 : s < 1)
     (hρ : pseudoHyp a z < s) :
     (1 - s) / (1 + s) * (1 - ‖a‖ ^ 2) ≤ 1 - ‖z‖ ^ 2 ∧
       1 - ‖z‖ ^ 2 ≤ (1 + s) / (1 - s) * (1 - ‖a‖ ^ 2) := by
-  sorry
+  have hs0 : 0 < s := lt_of_le_of_lt (pseudoHyp_nonneg a z) hρ
+  obtain ⟨w, hw_def⟩ : ∃ w, w = mobius a z := ⟨_, rfl⟩
+  have hw : w ∈ 𝔻 := hw_def ▸ mobius_mem_disc ha hz
+  have hwn : ‖w‖ < s := by rw [hw_def]; exact hρ
+  have hzw : z = mobius a w := by rw [hw_def, mobius_mobius ha hz]
+  have key : 1 - ‖z‖ ^ 2 = (1 - ‖a‖ ^ 2) * (1 - ‖w‖ ^ 2) / ‖1 - conj a * w‖ ^ 2 := by
+    rw [hzw]; exact one_sub_normSq_mobius ha hw
+  have hD1 := one_sub_mul_le_norm_one_sub_conj_mul a w
+  have hD2 := norm_one_sub_conj_mul_le a w
+  have hDpos := norm_one_sub_conj_mul_pos ha hw
+  have ha1 := norm_lt_one_of_mem_disc ha
+  have hApos := one_sub_normSq_pos ha
+  have hw0 := norm_nonneg w
+  have haw : ‖a‖ * ‖w‖ ≤ ‖w‖ := mul_le_of_le_one_left hw0 ha1.le
+  rw [key]
+  set t := ‖w‖
+  set D := ‖1 - conj a * w‖
+  set A := 1 - ‖a‖ ^ 2
+  have hDlo : 1 - t ≤ D := by linarith
+  have hDhi : D ≤ 1 + t := by linarith
+  have ht1 : 0 < 1 - t := by linarith
+  constructor
+  · rw [div_mul_eq_mul_div, div_le_div_iff₀ (by linarith) (by positivity)]
+    have h1 : D ^ 2 ≤ (1 + t) ^ 2 := pow_le_pow_left₀ hDpos.le hDhi 2
+    have h2 : (1 - s) * (1 + t) ≤ (1 - t) * (1 + s) := by nlinarith
+    have h3 : (1 - s) * D ^ 2 ≤ (1 - t ^ 2) * (1 + s) := by
+      have := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 1 - s)
+      have := mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℝ) ≤ 1 + t)
+      nlinarith
+    have := mul_le_mul_of_nonneg_left h3 hApos.le
+    nlinarith
+  · rw [div_le_iff₀ (by positivity), div_mul_eq_mul_div, div_mul_eq_mul_div,
+      le_div_iff₀ (by linarith)]
+    have h1 : (1 - t) ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ ht1.le hDlo 2
+    have h2 : (1 + t) * (1 - s) ≤ (1 + s) * (1 - t) := by nlinarith
+    have h3 : (1 - t ^ 2) * (1 - s) ≤ (1 + s) * D ^ 2 := by
+      have := mul_le_mul_of_nonneg_left h2 ht1.le
+      have := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 1 + s)
+      nlinarith
+    have := mul_le_mul_of_nonneg_left h3 hApos.le
+    nlinarith
+
 theorem integral_comp_mobius {f : ℂ → ℝ} {a : ℂ} (ha : a ∈ 𝔻) :
     ∫ ζ in 𝔻, f (mobius a ζ) * invDensity ζ = ∫ ζ in 𝔻, f ζ * invDensity ζ := by
   sorry
+/-! ### Separated sequences in the disc -/
+
+/-- Pseudo-hyperbolic separation gives Euclidean separation at scale `1 - |w|²`. -/
+theorem norm_sub_ge_of_le_pseudoHyp {w w' : ℂ} (hw : w ∈ 𝔻) (hw' : w' ∈ 𝔻) {ε : ℝ}
+    (h : ε ≤ pseudoHyp w w') : ε * (1 - ‖w‖ ^ 2) / 2 ≤ ‖w - w'‖ := by
+  have hD := norm_one_sub_conj_mul_pos hw hw'
+  have e : ‖w - w'‖ = pseudoHyp w w' * ‖1 - conj w * w'‖ := by
+    unfold pseudoHyp mobius
+    rw [norm_div, div_mul_cancel₀ _ hD.ne']
+  have h1 := one_sub_mul_le_norm_one_sub_conj_mul w w'
+  have hw1 := norm_lt_one_of_mem_disc hw
+  have hw'1 := norm_lt_one_of_mem_disc hw'
+  have hww' : ‖w‖ * ‖w'‖ ≤ ‖w‖ := mul_le_of_le_one_right (norm_nonneg w) hw'1.le
+  have h2 : (1 - ‖w‖ ^ 2) / 2 ≤ ‖1 - conj w * w'‖ := by nlinarith [norm_nonneg w]
+  have h3 : 0 ≤ (1 - ‖w‖ ^ 2) / 2 := by have := one_sub_normSq_pos hw; positivity
+  rw [e]
+  calc ε * (1 - ‖w‖ ^ 2) / 2 = ε * ((1 - ‖w‖ ^ 2) / 2) := by ring
+    _ ≤ pseudoHyp w w' * ‖1 - conj w * w'‖ := mul_le_mul h h2 h3 (pseudoHyp_nonneg _ _)
+
+/-- The counting lemma for `0 < s < 1`: the points of an `ε`-separated `Γ ⊆ 𝔻` in a
+pseudo-hyperbolic disc of radius `s` are finitely many, with an explicit bound independent of the
+centre. -/
+theorem finite_and_ncard_pseudoBall_le {Γ : Set ℂ} {ε : ℝ} (hΓ𝔻 : Γ ⊆ 𝔻) (hε0 : 0 < ε)
+    (hε : ∀ a ∈ Γ, ∀ b ∈ Γ, a ≠ b → ε ≤ pseudoHyp a b) {s : ℝ} (hs : 0 < s) (hs1 : s < 1)
+    {z : ℂ} (hz : z ∈ 𝔻) :
+    {w ∈ Γ | pseudoHyp z w < s}.Finite ∧
+      {w ∈ Γ | pseudoHyp z w < s}.ncard ≤ ⌊(4 * s * (1 + s) / (ε * (1 - s) ^ 2) + 1) ^ 2⌋₊ := by
+  have hz' := one_sub_normSq_pos hz
+  have hs1' : 0 < 1 - s := by linarith
+  have hδ : 0 < ε * ((1 - s) / (1 + s) * (1 - ‖z‖ ^ 2)) / 2 := by positivity
+  have hsep : ∀ a ∈ {w ∈ Γ | pseudoHyp z w < s}, ∀ b ∈ {w ∈ Γ | pseudoHyp z w < s}, a ≠ b →
+      ε * ((1 - s) / (1 + s) * (1 - ‖z‖ ^ 2)) / 2 ≤ dist a b := by
+    rintro a ⟨haΓ, haρ⟩ b ⟨hbΓ, hbρ⟩ hab
+    have ha𝔻 := hΓ𝔻 haΓ
+    have hb𝔻 := hΓ𝔻 hbΓ
+    have hcomp := (one_sub_normSq_comparable hz ha𝔻 hs1 haρ).1
+    have := norm_sub_ge_of_le_pseudoHyp ha𝔻 hb𝔻 (hε a haΓ b hbΓ hab)
+    rw [dist_eq_norm]
+    refine le_trans ?_ this
+    gcongr
+  have hSsub : {w ∈ Γ | pseudoHyp z w < s} =
+      {w ∈ Γ | pseudoHyp z w < s} ∩ ball z (s * (1 - ‖z‖ ^ 2) / (1 - s)) := by
+    refine (inter_eq_left.2 ?_).symm
+    rintro w ⟨hwΓ, hwρ⟩
+    exact pseudoBall_subset_ball hz hs hs1 ⟨hΓ𝔻 hwΓ, hwρ⟩
+  have hfin := finite_inter_ball_of_sep hδ hsep z (s * (1 - ‖z‖ ^ 2) / (1 - s))
+  have hcard := ncard_inter_ball_le_of_sep hδ hsep z (s * (1 - ‖z‖ ^ 2) / (1 - s))
+  have heq : 2 * (s * (1 - ‖z‖ ^ 2) / (1 - s)) / (ε * ((1 - s) / (1 + s) * (1 - ‖z‖ ^ 2)) / 2) =
+      4 * s * (1 + s) / (ε * (1 - s) ^ 2) := by
+    field_simp
+    ring
+  rw [← hSsub] at hfin hcard
+  rw [heq] at hcard
+  exact ⟨hfin, hcard⟩
+
 theorem IsDiskSeparated.exists_ncard_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {s : ℝ}
     (hs1 : s < 1) : ∃ N : ℕ, ∀ z ∈ 𝔻, {w ∈ Γ | pseudoHyp z w < s}.ncard ≤ N := by
-  sorry
+  obtain ⟨hΓ𝔻, ε, hε0, hε⟩ := hΓ
+  have hs' : (0 : ℝ) < max s (1 / 2) := lt_max_of_lt_right (by norm_num)
+  have hs'1 : max s (1 / 2) < 1 := max_lt hs1 (by norm_num)
+  refine ⟨⌊(4 * max s (1 / 2) * (1 + max s (1 / 2)) / (ε * (1 - max s (1 / 2)) ^ 2) + 1) ^ 2⌋₊,
+    fun z hz ↦ ?_⟩
+  obtain ⟨hfin, hcard⟩ := finite_and_ncard_pseudoBall_le hΓ𝔻 hε0 hε hs' hs'1 hz
+  refine le_trans (Set.ncard_le_ncard ?_ hfin) hcard
+  exact fun w ⟨hwΓ, hwρ⟩ ↦ ⟨hwΓ, lt_of_lt_of_le hwρ (le_max_left _ _)⟩
+
 theorem IsDiskSeparated.finite_pseudoBall {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {s : ℝ}
     (hs1 : s < 1) (z : ℂ) (hz : z ∈ 𝔻) : {w ∈ Γ | pseudoHyp z w < s}.Finite := by
-  sorry
+  obtain ⟨hΓ𝔻, ε, hε0, hε⟩ := hΓ
+  have hs' : (0 : ℝ) < max s (1 / 2) := lt_max_of_lt_right (by norm_num)
+  have hs'1 : max s (1 / 2) < 1 := max_lt hs1 (by norm_num)
+  refine (finite_and_ncard_pseudoBall_le hΓ𝔻 hε0 hε hs' hs'1 hz).1.subset ?_
+  exact fun w ⟨hwΓ, hwρ⟩ ↦ ⟨hwΓ, lt_of_lt_of_le hwρ (le_max_left _ _)⟩
+
+theorem IsDiskSeparated.countable {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) : Γ.Countable := by
+  have hsub : Γ ⊆ ⋃ n : ℕ, {w ∈ Γ | pseudoHyp 0 w < 1 - 1 / ((n : ℝ) + 2)} := by
+    intro w hw
+    have hw1 := norm_lt_one_of_mem_disc (hΓ.1 hw)
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hw1)
+    refine mem_iUnion.2 ⟨n, hw, ?_⟩
+    rw [pseudoHyp_zero_left]
+    have : 1 / ((n : ℝ) + 2) ≤ 1 / ((n : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity) (by linarith)
+    linarith
+  refine Set.Countable.mono hsub (Set.countable_iUnion fun n ↦ ?_)
+  have : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
+  exact (hΓ.finite_pseudoBall (by linarith) 0 (by simp)).countable
+
 theorem IsDiskSeparated.isOpen_diff {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) : IsOpen (𝔻 \ Γ) := by
-  sorry
-theorem IsDiskSeparated.volume_eq_zero {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) : volume Γ = 0 := by
-  sorry
+  rw [isOpen_iff_mem_nhds]
+  rintro x ⟨hx𝔻, hxΓ⟩
+  have hx' := one_sub_normSq_pos hx𝔻
+  have hsub := ball_subset_pseudoBall hx𝔻 (s := 1 / 2) (by norm_num) (by norm_num)
+  have hfin : (Γ ∩ ball x (1 / 2 * (1 - ‖x‖ ^ 2) / 2)).Finite :=
+    (hΓ.finite_pseudoBall (s := 1 / 2) (by norm_num) x hx𝔻).subset
+      fun w hw ↦ ⟨hw.1, (hsub hw.2).2⟩
+  have h1 : (Γ ∩ ball x (1 / 2 * (1 - ‖x‖ ^ 2) / 2))ᶜ ∈ 𝓝 x :=
+    hfin.isClosed.isOpen_compl.mem_nhds fun h ↦ hxΓ h.1
+  have h2 : ball x (1 / 2 * (1 - ‖x‖ ^ 2) / 2) ∈ 𝓝 x := ball_mem_nhds x (by positivity)
+  filter_upwards [h1, h2] with y hy1 hy2
+  exact ⟨(hsub hy2).1, fun hyΓ ↦ hy1 ⟨hyΓ, hy2⟩⟩
+
+theorem IsDiskSeparated.volume_eq_zero {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) : volume Γ = 0 :=
+  hΓ.countable.measure_zero volume
+
+theorem measurableSet_pseudoBall (w : ℂ) (s : ℝ) :
+    MeasurableSet {z ∈ 𝔻 | pseudoHyp w z < s} := by
+  have hm : Measurable (pseudoHyp w) := by
+    unfold pseudoHyp mobius
+    fun_prop
+  exact measurableSet_ball.inter (measurableSet_lt hm measurable_const)
+
 theorem IsDiskSeparated.exists_tsum_lintegral_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {s : ℝ}
     (hs1 : s < 1) : ∃ N : ℕ, ∀ F : ℂ → ℝ≥0∞, Measurable F →
       ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < s}, F z ≤ (N : ℝ≥0∞) * ∫⁻ z in 𝔻, F z := by
-  sorry
+  obtain ⟨N, hN⟩ := hΓ.exists_ncard_le hs1
+  have : Countable Γ := hΓ.countable.to_subtype
+  refine ⟨N, fun F hF ↦ ?_⟩
+  simp_rw [← lintegral_indicator (measurableSet_pseudoBall _ s)]
+  rw [← lintegral_tsum fun w ↦ (hF.indicator (measurableSet_pseudoBall _ s)).aemeasurable,
+    ← lintegral_indicator measurableSet_ball,
+    ← lintegral_const_mul _ (hF.indicator measurableSet_ball)]
+  refine lintegral_mono fun z ↦ ?_
+  by_cases hz : z ∈ 𝔻
+  · rw [indicator_of_mem hz]
+    refine ENNReal.summable.tsum_le_of_sum_le fun t ↦ ?_
+    classical
+    simp only [Set.indicator_apply]
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+    gcongr
+    have hfin := hΓ.finite_pseudoBall hs1 z hz
+    rw [← Finset.card_map (Function.Embedding.subtype _)]
+    calc _ ≤ {w ∈ Γ | pseudoHyp z w < s}.ncard := by
+          rw [← Set.ncard_coe_finset]
+          refine Set.ncard_le_ncard ?_ hfin
+          intro w hw
+          simp only [Finset.coe_map, Function.Embedding.coe_subtype, Finset.coe_filter,
+            mem_image, mem_ofPred_eq] at hw
+          obtain ⟨a, ⟨_, _, ha⟩, rfl⟩ := hw
+          exact ⟨a.2, by rw [pseudoHyp_comm]; exact ha⟩
+      _ ≤ N := hN z hz
+  · have h0 : ∀ w : Γ, {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < s}.indicator F z = 0 :=
+      fun w ↦ indicator_of_notMem (fun h ↦ hz h.1) _
+    rw [indicator_of_notMem hz, mul_zero]
+    simp only [h0, tsum_zero, le_refl]
+
 theorem lap_neg_log_one_sub_normSq {z : ℂ} (hz : z ∈ 𝔻) :
     lap (fun w ↦ -Real.log (1 - ‖w‖ ^ 2)) z = (1 - ‖z‖ ^ 2)⁻¹ ^ 2 := by
   sorry
