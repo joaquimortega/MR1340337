@@ -441,6 +441,163 @@ theorem t5_dbar_glue_support (hε₀ : 0 < ε₀) {S : Finset ℂ}
   have := norm_le_norm_sub_add z w
   linarith
 
+/-- Near a pole `w`, `e^{-ψ} ≳ |z − w|^{-2}`, so a function in `L²(e^{-ψ})` is `L²` against
+`|z − w|^{-2}` (the calc of `exists_removable_at`). -/
+theorem t5_lintegral_div_normSq_lt_top {Γ : Set ℂ} {ε₀ : ℝ} (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w) {ψ φ : ℂ → ℝ} (hφc : Continuous φ)
+    {C₁ : ℝ}
+    (hψ4 : ∀ w ∈ Γ, ∀ z ∈ ball w ε₀, z ≠ w → |ψ z - φ z - Real.log (‖z - w‖ ^ 2)| ≤ C₁)
+    {U : ℂ → ℂ} (hU : ∫⁻ z in Γᶜ, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) < ∞)
+    {w : ℂ} (hw : w ∈ Γ) :
+    ∫⁻ z in ball w (ε₀ / 2), ENNReal.ofReal (‖U z‖ ^ 2 / ‖z - w‖ ^ 2) < ∞ := by
+  have hsub := ball_diff_singleton_subset_compl hε₀ hsep hw
+  obtain ⟨Φ, hΦ⟩ := (isCompact_closedBall w ε₀).exists_bound_of_continuousOn hφc.continuousOn
+  set B := Real.exp (Φ + C₁)
+  have hs_meas : MeasurableSet (ball w (ε₀ / 2) \ {w}) :=
+    measurableSet_ball.diff (measurableSet_singleton w)
+  calc ∫⁻ z in ball w (ε₀ / 2), ENNReal.ofReal (‖U z‖ ^ 2 / ‖z - w‖ ^ 2)
+      = ∫⁻ z in ball w (ε₀ / 2) \ {w}, ENNReal.ofReal (‖U z‖ ^ 2 / ‖z - w‖ ^ 2) :=
+        setLIntegral_congr (sdiff_null_ae_eq_self (measure_singleton w)).symm
+    _ ≤ ∫⁻ z in ball w (ε₀ / 2) \ {w},
+          ENNReal.ofReal B * ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by
+        refine setLIntegral_mono' hs_meas fun z hz ↦ ?_
+        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        apply ENNReal.ofReal_le_ofReal
+        have hzw : z ≠ w := hz.2
+        have hz1 : z ∈ ball w ε₀ := ball_subset_ball (by linarith) hz.1
+        have hd : 0 < ‖z - w‖ ^ 2 := by
+          have : z - w ≠ 0 := sub_ne_zero.2 hzw
+          positivity
+        have hΦz : φ z ≤ Φ := by
+          have := hΦ z (ball_subset_closedBall hz1)
+          rw [Real.norm_eq_abs] at this
+          exact (le_abs_self _).trans this
+        have key := one_div_le_exp_mul_exp_neg hd (hψ4 w hw z hz1 hzw) hΦz
+        calc ‖U z‖ ^ 2 / ‖z - w‖ ^ 2 = ‖U z‖ ^ 2 * (1 / ‖z - w‖ ^ 2) := by ring
+          _ ≤ ‖U z‖ ^ 2 * (B * Real.exp (-ψ z)) := mul_le_mul_of_nonneg_left key (by positivity)
+          _ = B * (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by ring
+    _ = ENNReal.ofReal B *
+          ∫⁻ z in ball w (ε₀ / 2) \ {w}, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ ≤ ENNReal.ofReal B * ∫⁻ z in Γᶜ, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by
+        gcongr
+    _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hU
+
+/-- **Step 1 for a finite `S`**: Hörmander on `ℂ ∖ S`, extension across `S`, the canonical
+solution `u_S`, and the entire function `H_S = f − u_S` interpolating `c` on `S`. -/
+theorem t5_exists_H {φ : ℂ → ℝ} (hφ : GoodWeight φ) {a b δ ε₀ : ℝ} (ha : 0 < a) (hab : a < b)
+    (hδ : 0 < δ) (hε₀ : 0 < ε₀) {S : Finset ℂ}
+    (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hlap : ∀ z, δ ≤ lap (t5Psi0 φ a b S) z) {f : ℂ → ℂ} (hfs : ContDiff ℝ (⊤ : ℕ∞) f)
+    (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f (ball w (ε₀ / 2))) {B R : ℝ}
+    (hfB : ∀ z, ‖dbar f z‖ * Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤ B)
+    (hfR : ∀ z, dbar f z ≠ 0 → z ∈ closedBall 0 R) (c : ℂ → ℂ)
+    (hfc : ∀ w ∈ (↑S : Set ℂ), f w = c w) :
+    ∃ u H : ℂ → ℂ, IsCanonicalSol univ (logPoleWeight (t5Psi0 φ a b S) S) u (dbar f) ∧
+      Differentiable ℂ H ∧ (∀ w ∈ S, H w = c w) ∧ ∀ᵐ z, f z - u z = H z := by
+  rw [t5_logPoleWeight_eq_interpWeight] at hfB ⊢
+  set ψ := interpWeight φ ↑S a b with hψ_def
+  have hSsep : IsSeparated (↑S : Set ℂ) := ⟨2 * ε₀, by positivity, hsep⟩
+  obtain ⟨hψs, hψlap, -, ⟨C₁, hC₁⟩, -⟩ := interpWeight_spec hφ hSsep ha hab hε₀ hsep
+  have hφc : Continuous φ := hφ.contDiff.continuous
+  have hf1 : ContDiff ℝ 1 f := hfs.of_le (by simp)
+  have hSc : IsClosed (↑S : Set ℂ) := S.finite_toSet.isClosed
+  have hΩ : IsOpen (↑S : Set ℂ)ᶜ := hSc.isOpen_compl
+  have hnull : volume (↑S : Set ℂ) = 0 := S.finite_toSet.measure_zero _
+  have hcompl : ∀ᵐ z ∂volume, z ∈ (↑S : Set ℂ)ᶜ := compl_mem_ae_iff.2 hnull
+  have hrestr : volume.restrict (↑S : Set ℂ)ᶜ = volume :=
+    Measure.restrict_eq_self_of_ae_mem hcompl
+  set K₀ := |sFun a b 0|
+  have hle : ∀ z, ψ z ≤ φ z + K₀ := fun z ↦ by
+    rw [hψ_def, ← t5_logPoleWeight_eq_interpWeight]
+    exact t5_logPoleWeight_le φ ha hab S z
+  -- Hörmander's input is finite: `∂̄f` is bounded against `e^{-ψ/2}` and boundedly supported.
+  have hI : ∫⁻ z in (↑S : Set ℂ)ᶜ,
+      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) / δ) < ∞ := by
+    calc _ ≤ ∫⁻ z, (closedBall (0 : ℂ) R).indicator (fun _ ↦ ENNReal.ofReal (B ^ 2 / δ)) z := by
+          refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun z ↦ ?_)
+          by_cases h0 : dbar f z = 0
+          · simp [h0]
+          · rw [indicator_of_mem (hfR z h0)]
+            apply ENNReal.ofReal_le_ofReal
+            have h2 : 0 ≤ ‖dbar f z‖ * Real.exp (-ψ z / 2) := by positivity
+            have h3 : ‖dbar f z‖ ^ 2 * Real.exp (-ψ z) =
+                (‖dbar f z‖ * Real.exp (-ψ z / 2)) ^ 2 := by
+              rw [mul_pow, sq (Real.exp _), ← Real.exp_add]
+              ring_nf
+            rw [h3]
+            exact div_le_div_of_nonneg_right (pow_le_pow_left₀ h2 (hfB z) 2) hδ.le
+      _ = ENNReal.ofReal (B ^ 2 / δ) * volume (closedBall (0 : ℂ) R) :=
+          lintegral_indicator_const measurableSet_closedBall _
+      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_closedBall_lt_top
+  have hlapΩ : ∀ z ∈ (↑S : Set ℂ)ᶜ, δ ≤ lap ψ z := by
+    intro z hz
+    rw [hψlap z hz]
+    have h1 := hlap z
+    rw [t5_lap_psi0 hφ.contDiff ha hab] at h1
+    rwa [kernelSum, Finset.tsum_subtype' S (fun w ↦ kernel a b (z - w))]
+  obtain ⟨U, hU, hUsol⟩ := hormander (Λ := fun _ ↦ δ) hΩ hψs continuousOn_const
+    (fun _ _ ↦ hδ) hlapΩ (continuous_dbar hf1).aestronglyMeasurable hI
+  have hUfin : ∫⁻ z in (↑S : Set ℂ)ᶜ, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) < ∞ :=
+    hU.trans_lt hI
+  have hUm : AEStronglyMeasurable U volume := by
+    have := hUsol.1.aestronglyMeasurable
+    rwa [hrestr] at this
+  have hfinU : ∫⁻ z, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) < ∞ := by
+    rwa [hrestr] at hUfin
+  -- `U` is locally `L²` on all of `ℂ` (`e^{-ψ} ≥ e^{-(φ + K₀)}`).
+  have hUloc : LocallyIntegrableOn U univ := by
+    refine locallyIntegrableOn_of_lintegral_lt_top isOpen_univ
+      (v := fun z ↦ Real.exp (-(φ z + K₀))) (hφc.add continuous_const).neg.rexp.continuousOn
+      (fun z _ ↦ Real.exp_pos _) (by rwa [Measure.restrict_univ]) ?_
+    rw [Measure.restrict_univ]
+    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hfinU
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [hle z])) (by positivity)
+  -- Extension of the equation across `S`.
+  have hUsol' : IsWeakDbarSol univ U (dbar f) := by
+    refine IsWeakDbarSol.of_diff_finset isOpen_univ (S := S)
+      (by rw [← compl_eq_univ_sdiff]; exact hUsol) hUloc
+      ((continuous_dbar hf1).locallyIntegrable.locallyIntegrableOn _)
+      fun s hs _ ↦ ⟨ε₀ / 2, half_pos hε₀, fun z hz ↦ ?_,
+        t5_lintegral_div_normSq_lt_top hε₀ hsep hφc hC₁ hUfin hs⟩
+    exact dbar_eq_zero_of_differentiableAt
+      ((hfd s hs).differentiableAt (isOpen_ball.mem_nhds hz))
+  have hψm : Measurable ψ := by
+    rw [hψ_def, ← t5_logPoleWeight_eq_interpWeight]
+    exact (t5_contDiff_psi0 hφ.contDiff ha hab S).continuous.measurable.add
+      (Finset.measurable_sum S fun s _ ↦
+        ((continuous_id.sub continuous_const).norm.pow 2).measurable.log)
+  have hloc : ∀ Kc ⊆ (univ : Set ℂ), IsCompact Kc →
+      ∃ c > 0, ∀ z ∈ Kc, c ≤ Real.exp (-ψ z) := by
+    intro Kc _ hKc
+    obtain ⟨Φ, hΦ⟩ := hKc.exists_bound_of_continuousOn hφc.continuousOn
+    refine ⟨Real.exp (-(Φ + K₀)), Real.exp_pos _, fun z hz ↦ Real.exp_le_exp.2 ?_⟩
+    have := hΦ z hz
+    rw [Real.norm_eq_abs] at this
+    linarith [le_abs_self (φ z), hle z]
+  -- The canonical solution.
+  obtain ⟨u, hu, -⟩ := exists_canonicalSol isOpen_univ hψm hloc hUsol'
+    (by rwa [Measure.restrict_univ]) (by rwa [Measure.restrict_univ])
+  have hufin : ∫⁻ z in (↑S : Set ℂ)ᶜ, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z)) < ∞ := by
+    rw [hrestr]
+    have := hu.2.2.1
+    rwa [Measure.restrict_univ] at this
+  -- `f − u` is entire (Weyl), and equals `c` on `S` (removability).
+  have hfsol : IsWeakDbarSol univ f (dbar f) := isWeakDbarSol_of_contDiffOn isOpen_univ
+    hf1.contDiffOn
+  have h0 : IsWeakDbarSol univ (f - u) 0 :=
+    (hfsol.sub hu.1).congr isOpen_univ (fun z _ ↦ by simp)
+  obtain ⟨H₀, hH₀, hH₀ae⟩ := h0.exists_holomorphic isOpen_univ
+  rw [Measure.restrict_univ] at hH₀ae
+  have hae' : ∀ᵐ z ∂(volume.restrict (↑S : Set ℂ)ᶜ), f z - u z = H₀ z := by
+    rw [hrestr]; exact hH₀ae
+  obtain ⟨h, hhd, hhc, hhH⟩ := exists_entire_of_removable hSc hε₀ hsep hφc hC₁ hfd
+    (hH₀.mono (subset_univ _)) hae' hufin c hfc
+  refine ⟨u, h, hu, hhd, fun w hw ↦ hhc w hw, ?_⟩
+  filter_upwards [hH₀ae, hcompl] with z hz hzS
+  rw [hhH z hzS]
+  exact hz
+
 end Finite
 
 end BOC
