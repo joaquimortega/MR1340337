@@ -51,3 +51,10 @@ theorem lintegral_inv_norm_sub_le {c w : ℂ} {R : ℝ} (hw : w ∈ Metric.close
 theorem lintegral_inv_normSq_sub_ball_eq_top (a : ℂ) {R : ℝ} (hR : 0 < R) :
     ∫⁻ z in Metric.ball a R, ENNReal.ofReal (‖z - a‖⁻¹ ^ 2) = ∞
 ```
+
+## Notes from the independent review
+
+* Simpler radial route: `integral_fun_norm_addHaar` and `integrableOn_fun_norm_addHaar` (`HaarToSphere.lean`) give `∫ f(‖x‖) = 2·π·∫ y f(y)` in dimension 2 directly.
+* `Complex.volume_ball : volume (ball a r) = .ofReal r ^ 2 * NNReal.pi`. Our statement adds `0 ≤ r` (false for `r < 0` otherwise).
+* `locallyIntegrable_of_norm_le_rpow` gives local integrability of `1/z`.
+* **Area versus circle averages** (needed in M03 and M05; not in Mathlib): prove `∫_{ball c r} f dm = ∫₀ʳ 2π s · circleAverage f c s ds` for `f` integrable on the ball.

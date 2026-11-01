@@ -95,3 +95,17 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
         ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * K z) ∧
       IsWeakDbarSol Ω U g
 ```
+
+## Notes from the independent review (recommended Lean route)
+
+The `withDensity` route is awkward: `w` is only `ContinuousOn Ω`, and representatives of `u` are only defined a.e. for `w·dm`. Use instead:
+* `H := L²(volume.restrict Ω)` (`Lp ℂ 2 (volume.restrict Ω)`);
+* `A γ := w^{-1/2} · ∂̄γ`;
+* `U := w^{-1/2} · conj(u)` on `Ω`, and `0` off `Ω`.
+
+Then `‖Aγ‖² = ∫_Ω |∂̄γ|²/w`, `⟪u, Aγ⟫ = ∫ U ∂̄γ` and `∫_Ω |U|² w = ‖u‖²`.
+
+Further points:
+* Do Cauchy–Schwarz in `ℝ≥0∞` (`ENNReal.lintegral_mul_le_Lp_mul_Lq`, `enorm_integral_le_lintegral_enorm`) to match the `∫⁻` hypotheses.
+* Build `f₀` as `(ker A).liftQ ℓ h ∘ₗ A.quotKerEquivRange.symm`, then `LinearMap.mkContinuous`.
+* `MeasureTheory.L2.inner_def` gives `⟪f, g⟫ = ∫ ⟪f a, g a⟫`; on `ℂ`, `⟪x, y⟫ = conj x * y`.

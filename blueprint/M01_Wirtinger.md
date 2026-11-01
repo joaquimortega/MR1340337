@@ -37,7 +37,6 @@ Consequences:
 - **(W6) Real derivative of a real function.** For real `φ`: `Dφ(z) w = Re(D(cplx φ)(z) w) = Re(dz w + conj(dz) w̄) = 2 Re(dz φ · w)`.
 - **(W7) Translation.** `dbar (f ∘ (· − a)) z = dbar f (z − a)`, and the same for `dz` and `lap`.
 - **(W8) Second order.** Let `f` be `C²` at `z`, with `H = D²f(z)` symmetric. Write `∂_x = D·1` and `∂_y = D·i`. Then:
-  - `dz (dbar f) = ¼ (∂_x + ... )`;
   - concretely, `4 dz dbar f = (∂_x − i∂_y)(∂_x + i∂_y) f = ∂_xx f + ∂_yy f + i(∂_x∂_y − ∂_y∂_x) f = Δ_std f`, by symmetry;
   - likewise `4 dbar dz f = Δ_std f`.
 
@@ -190,3 +189,14 @@ theorem lap_normSq_mul_exp {h : ℂ → ℂ} {ψ : ℂ → ℝ} {z : ℂ} (hh : 
 * Prove (W1) with the explicit decomposition `L w = L (re w • 1 + im w • I)`.
 * (W8): use `fderiv ℝ (fun z ↦ fderiv ℝ f z v) z w = fderiv ℝ (fderiv ℝ f) z w v`, then `isSymmSndFDerivAt`. `iteratedFDeriv ℝ 2 f z ![v, w] = fderiv ℝ (fderiv ℝ f) z v w` (Mathlib `iteratedFDeriv_two_apply`).
 * For `lap` of real functions versus `dz dbar` of their complexification, go through `ContDiffAt.laplacian_CLM_comp_left` with `Complex.ofRealCLM`.
+
+## Notes from the independent review
+
+* **Added statements** needed downstream: `dz_cexp`, `dz_dbar_comm` (complex-valued `C²`; used in M09), and `integral_mul_dz` (the `dz` version of (W11); used in (W13)). `IsWeakDbarSol.congr` was added to M06. For `(Real.exp x : ℂ) = Complex.exp x` use Mathlib `Complex.ofReal_exp`.
+* **(W11) needs no cut-off.** Use `integral_bilinear_fderiv_right_eq_neg_left_of_integrable` (or the `hasFDerivAt` version) with `B = ContinuousLinearMap.mul ℝ ℂ`, `f = u`, `g = α`, and directions `v = 1` and `v = I`.
+  - Differentiability of `u` is only needed on `tsupport α`.
+  - The three integrands are continuous with compact support, since `α` vanishes near every point outside `Ω`.
+  - Note: `exists_smooth_tsupport_subset` does not exist; for cut-offs use `ContDiffBump` or `exists_contDiff_zero_iff_one_iff_of_isClosed`.
+* **(W2):** Mathlib `differentiableAt_complex_iff_differentiableAt_real` (`Analysis/Complex/Conformal.lean`): `fderiv ℝ f x I = I • fderiv ℝ f x 1`, which is equivalent to `dbar f = 0`.
+* `ContDiffAt.isSymmSndFDerivAt` needs `minSmoothness ℝ 2 ≤ n`, which holds for `n = 2`.
+* Current name: `notMem_tsupport_iff_eventuallyEq` (not `not_mem_…`).

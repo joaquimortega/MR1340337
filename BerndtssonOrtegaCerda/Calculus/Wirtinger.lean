@@ -157,4 +157,20 @@ theorem lap_normSq_mul_exp {h : ℂ → ℂ} {ψ : ℂ → ℝ} {z : ℂ} (hh : 
         - ‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z := by
   sorry
 
+/-- `∂/∂z` of `exp ∘ f`. -/
+theorem dz_cexp {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
+    dz (fun w ↦ Complex.exp (f w)) z = Complex.exp (f z) * dz f z := by
+  sorry
+
+/-- The Wirtinger derivatives commute on `C²` functions. -/
+theorem dz_dbar_comm {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffAt ℝ 2 f z) :
+    dz (dbar f) z = dbar (dz f) z := by
+  sorry
+
+/-- Integration by parts for `∂/∂z` (companion of `integral_mul_dbar`). -/
+theorem integral_mul_dz {Ω : Set ℂ} (hΩ : IsOpen Ω) {u α : ℂ → ℂ} (hu : ContDiffOn ℝ 1 u Ω)
+    (hα : ContDiff ℝ 1 α) (hc : HasCompactSupport α) (hs : tsupport α ⊆ Ω) :
+    ∫ z, u z * dz α z = -∫ z, dz u z * α z := by
+  sorry
+
 end BOC

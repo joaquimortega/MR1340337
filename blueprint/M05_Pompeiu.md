@@ -102,3 +102,10 @@ theorem differentiableOn_cauchyTransform {f : ℂ → ℂ} (hf : Integrable f)
     (hc : HasCompactSupport f) {U : Set ℂ} (hU : IsOpen U) (hdisj : Disjoint (tsupport f) U) :
     DifferentiableOn ℂ (cauchyTransform f) U
 ```
+
+## Notes from the independent review (Lean route)
+
+* **Pompeiu without differentiating under the integral.** For each fixed `θ`, apply FTC in `s` to `s ↦ α(w + s e^{iθ})` on `[0,R]`. Swap the order of integration (continuous integrand on a compact rectangle). Then use the Step 3 identity for `s > 0` and periodicity in `θ`.
+* `Complex.integral_comp_polarCoord_symm` uses `θ ∈ Ioo (−π) π`, while `circleMap` uses `[0, 2π]`. Bridge with `Function.Periodic.intervalIntegral_add_eq`.
+* The interval-integral version of differentiation under the integral sign is `intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
+* **M05.4.** Write `C[β] = β ⋆[ContinuousLinearMap.mul ℝ ℂ] k` with `k z = (π z)⁻¹`. `HasCompactSupport.hasFDerivAt_convolution_left` returns `(fderiv ℝ β ⋆[L.precompL ℂ] k) x₀`; a small lemma evaluating this at `v` gives `C[Dβ·v]`. Local integrability of `k`: `locallyIntegrable_of_norm_le_rpow`, or M02.

@@ -24,7 +24,7 @@ In particular
 
 Verification. Using (W3)–(W5) and `\overline{∂̄ψ} = ∂ψ` (ψ real):
 - `∂̄(γ \overline{∂̄γ} e^ψ) = |∂̄γ|²e^ψ + γ \overline{∂(∂̄γ)} e^ψ + γ \overline{∂̄γ} ∂̄ψ e^ψ`;
-- `∂(γ \overline{(∂γ + γ∂ψ)} e^ψ) = |∂γ|²e^ψ + γ∂ψ\overline{∂γ}e^ψ + γ \overline{∂̄(∂γ + γ∂ψ)} e^ψ + γ \overline{(∂γ+γ∂ψ)} ∂ψ e^ψ`;
+- `∂(γ \overline{(∂γ + γ∂ψ)} e^ψ) = ∂γ \overline{(∂γ + γ∂ψ)} e^ψ + γ \overline{∂̄(∂γ + γ∂ψ)} e^ψ + γ \overline{(∂γ+γ∂ψ)} ∂ψ e^ψ`. The first term is `|∂γ|² e^ψ + γ̄ ∂γ ∂̄ψ e^ψ`. (Corrected after review: an earlier version wrote `γ∂ψ\overline{∂γ}`, the conjugate of the right term.)
 - `∂̄(∂γ + γ∂ψ) = ∂̄∂γ + ∂̄γ ∂ψ + γ ψ_{zz̄}`.
 
 Subtracting and using `∂∂̄γ = ∂̄∂γ` (C²):
@@ -75,3 +75,8 @@ theorem hormander {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ Λ : ℂ → ℝ} (hψ : 
 ```
 
 (`apriori_identity` is optional; only `apriori_estimate` is used downstream.)
+
+## Notes from the independent review
+
+* The identity needs `dz_dbar_comm` for the complex-valued `γ` (added to M01). Expect about 15 differentiability side goals in the pointwise identity; prove a helper lemma "`C¹` with support in `Ω`, extended by zero ⇒ `C¹` on ℂ".
+* Converting the Bochner integrals in (AP1) into the `∫⁻` form of M08: off `Ω` the integrand is `(junk)·|γ|² = 0`.

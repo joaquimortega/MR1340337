@@ -85,3 +85,10 @@ Use mollification. Let `u_ε = u ⋆ η_ε` with radial bumps `η_ε`.
 - `u_ε` is smooth on `Ω_ε` with `∂̄u_ε = 0` (test the weak equation against `η_ε(x − ·)`). By (W2), `u_ε` is holomorphic.
 - `u_ε ⋆ η_δ = u_ε` (mean value property over radial bumps), and `(u ⋆ η_ε) ⋆ η_δ = (u ⋆ η_δ) ⋆ η_ε` by Fubini. Hence `u_ε = u_δ` on `Ω_{ε+δ}`.
 - `u_ε → u` a.e. by `ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable`.
+
+## Notes from the independent review (Lean route)
+
+* `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` uses *real* test functions `g : E → ℝ` (with `g x • f x`) and concludes `∀ᵐ x ∂μ, x ∈ U → f x = 0`. Take `β = ofReal ∘ g`.
+* Gluing: `MeasureTheory.Measure.eqOn_open_of_ae_eq` and `TopologicalSpace.countable_cover_nhdsWithin`.
+* Removability: `|u(z)|² ≤ 9I/π` for all `0 < |z − a| < R/3` gives `BddAbove` for `Complex.differentiableOn_update_limUnder_of_bddAbove` directly. `U(a) = 0` follows from M02.4: otherwise `∫|U|²/|z−a|² = ∞`.
+* `IsWeakDbarSol.congr` (new): the right-hand side only matters on `Ω`. Used in M07 step 3.

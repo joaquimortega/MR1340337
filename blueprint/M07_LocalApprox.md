@@ -68,3 +68,8 @@ Proof:
 - `|g|² = |h|² e^{-2Re G} ≤ |h|² e^{-φ} e^{φ(a)} e^{32M}`.
 - Apply M03.1 to `g` on `B(a, s)`.
 - The constant `e^{64M}` leaves room for slack.
+
+## Notes from the independent review
+
+* In step 2 one may apply M05.3 with centre `a` and radius `R₂` (allowed, since `w ∈ B(a,R) ⊆ closedBall a R₂`). This gives `|T| ≤ 4MR₂ < 4MR'` and the constant `8MRR'`. The stated `16MRR'` remains true; keep it.
+* Use `IsWeakDbarSol.congr` (M06) to replace the right-hand side `lap φ − χ lap φ` by `0` on `B(a, R₁)`.
