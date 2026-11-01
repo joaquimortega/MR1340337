@@ -244,3 +244,12 @@ Summing the local estimates over the discs `B(z_j, 1)` uses the bounded overlap 
 
 *Mathlib note:* in Mathlib v4.35.0, `ContinuousENorm (ℂ →L[ℝ] ℂ →L[ℝ] ℝ)` fails to synthesize. Lemmas about integrals of second derivatives were therefore stated generically for `ℂ →L[ℝ] E` and then instantiated.
 
+### I-11 (M13) — Theorem 1(a) fully formalized
+Confirms N-03, N-06 and N-08. In the paper's step "the right hand side is dominated by some constant times `∫|∂̄f|²e^{-φ}`" (p. 115), one needs the *lower* bound `ψ ≥ φ − C` on the support of `∂̄f`. The paper never states it. It follows from (ii) on the annuli `ε₀/2 ≤ |z − z_j| < ε₀`, together with separation (the other points are at distance `≥ ε₀`). See also N-10b.
+
+The final interpolating function is assembled as follows:
+- `h := H` off Γ, where `H` is the holomorphic representative of `f − U` given by Weyl on `Γᶜ`;
+- `h(z_j) := c_j`.
+
+`h` is holomorphic across each `z_j` because `f − H` has a removable singularity with value 0 there (L² removability, M06).
+
