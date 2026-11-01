@@ -166,4 +166,175 @@ theorem t5_logPoleWeight_ge {φ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsSeparated
 
 end Weight
 
+/-! ## Taylor polynomials and harmonic real parts -/
+
+section Taylor
+
+/-- A holomorphic function on `ball a 3` is uniformly approximated on `ball a 2` by a polynomial
+(a partial sum of its Taylor series), which is entire. -/
+theorem t5_exists_poly_approx {G : ℂ → ℂ} {a : ℂ} (hG : DifferentiableOn ℂ G (ball a 3)) :
+    ∃ P : ℂ → ℂ, Differentiable ℂ P ∧ ∀ z ∈ ball a 2, ‖P z - G z‖ < 1 / 2 := by
+  have hd : DifferentiableOn ℂ G (closedBall a ((5 / 2 : ℝ≥0) : ℝ)) :=
+    hG.mono (closedBall_subset_ball (by norm_num))
+  have hps := hd.hasFPowerSeriesOnBall (by norm_num)
+  have hu := hps.tendstoUniformlyOn' (r' := 2) (ENNReal.coe_lt_coe.2 (by norm_num))
+  rw [Metric.tendstoUniformlyOn_iff] at hu
+  obtain ⟨n, hn⟩ := (hu (1 / 2) (by norm_num)).exists
+  refine ⟨fun y ↦ (cauchyPowerSeries G a (5 / 2)).partialSum n (y - a), ?_, fun z hz ↦ ?_⟩
+  · simp only [FormalMultilinearSeries.partialSum,
+      FormalMultilinearSeries.apply_eq_pow_smul_coeff]
+    fun_prop
+  · have := hn z (by simpa using hz)
+    rwa [dist_comm, dist_eq_norm] at this
+
+/-- The real part of an entire function is harmonic: `C²` with vanishing Laplacian. -/
+theorem t5_harmonic_re {P : ℂ → ℂ} (hP : Differentiable ℂ P) (z : ℂ) :
+    ContDiffAt ℝ 2 (fun x ↦ (P x).re) z ∧ lap (fun x ↦ (P x).re) z = 0 := by
+  have h := (hP.analyticAt z).harmonicAt_re
+  refine ⟨h.1, ?_⟩
+  simp only [lap, h.2.eq_of_nhds, Pi.zero_apply, mul_zero]
+
+theorem t5_contDiff_re {P : ℂ → ℂ} (hP : Differentiable ℂ P) :
+    ContDiff ℝ 2 (fun x ↦ (P x).re) :=
+  contDiff_iff_contDiffAt.2 fun z ↦ (t5_harmonic_re hP z).1
+
+/-- Twisting `ψ₀` by `- 2 Re P` (`P` entire) does not change the Laplacian. -/
+theorem t5_lap_sub_re {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiff ℝ 2 ψ₀) {P : ℂ → ℂ}
+    (hP : Differentiable ℂ P) (z : ℂ) :
+    lap (fun x ↦ ψ₀ x - 2 * (P x).re) z = lap ψ₀ z := by
+  have e : (fun x ↦ ψ₀ x - 2 * (P x).re) = fun x ↦ ψ₀ x + (-2) * (P x).re := by
+    funext x; ring
+  have hre := t5_harmonic_re hP z
+  rw [e, lap_add hψ₀.contDiffAt (contDiffAt_const.mul hre.1), lap_const_mul _ hre.1, hre.2]
+  ring
+
+end Taylor
+
+/-! ## The uniform estimate (Step 2) -/
+
+section Uniform
+
+/-- The exponential bookkeeping of Step 2. -/
+theorem t5_arith {x pr gr s φz φa K K₀ CB : ℝ} (hx : 0 ≤ x)
+    (h : x * Real.exp (-pr) * Real.exp (-s / 2) ≤ CB) (hs : s ≤ φa + K + K₀ + 1)
+    (hφ : φa + 2 * gr - K ≤ φz) (hp : pr ≤ gr + 1 / 2) :
+    x * Real.exp (-φz / 2) ≤ CB * Real.exp (K + K₀ / 2 + 1) := by
+  have hCB : 0 ≤ CB := le_trans (by positivity) h
+  have e : x * Real.exp (-pr) * Real.exp (-s / 2) * Real.exp (pr + s / 2 - φz / 2) =
+      x * Real.exp (-φz / 2) := by
+    rw [mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add]
+    congr 2
+    ring
+  rw [← e]
+  calc _ ≤ CB * Real.exp (pr + s / 2 - φz / 2) :=
+        mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+    _ ≤ CB * Real.exp (K + K₀ / 2 + 1) :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith)) hCB
+
+/-- A continuous function bounded a.e. is bounded everywhere. -/
+theorem t5_le_of_ae_le {g : ℂ → ℝ} (hg : Continuous g) {C : ℝ} (h : ∀ᵐ z, g z ≤ C) :
+    ∀ z, g z ≤ C := by
+  have hopen : IsOpen {z | C < g z} := isOpen_lt continuous_const hg
+  have hnull : volume {z | C < g z} = 0 := by
+    rw [ae_iff] at h
+    simpa only [not_le] using h
+  have hempty := (hopen.measure_eq_zero_iff volume).1 hnull
+  intro z
+  by_contra hz
+  have hmem : z ∈ {z | C < g z} := not_le.1 hz
+  rw [hempty] at hmem
+  exact hmem
+
+/-- A property holding a.e. on every ball `ball a (1/2)` holds a.e. (countably many centres). -/
+theorem t5_ae_of_forall_ball {p : ℂ → Prop} (h : ∀ a : ℂ, ∀ᵐ z, z ∈ ball a (1 / 2) → p z) :
+    ∀ᵐ z, p z := by
+  obtain ⟨A, hAc, hAd⟩ := TopologicalSpace.exists_countable_dense ℂ
+  have hall : ∀ᵐ z, ∀ a ∈ A, z ∈ ball a (1 / 2) → p z := (ae_ball_iff hAc).2 fun a _ ↦ h a
+  filter_upwards [hall] with z hz
+  obtain ⟨a, haA, hza⟩ := hAd.exists_dist_lt z (by norm_num : (0 : ℝ) < 1 / 2)
+  exact hz a haA (by rwa [mem_ball])
+
+/-- **Step 2 for one centre `a`** (the paper's harmonic replacement): Theorem F applied to the
+twisted canonical solution `u e^{-P_a}` gives `|u| e^{-φ/2} ≲ B` a.e. on `ball a (1/2)`. -/
+theorem t5_ae_bound_ball {δ CF : ℝ}
+    (hCF : ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), ContDiff ℝ 2 ψ₀ → (∀ z, δ ≤ lap ψ₀ z) →
+      ∀ (f u : ℂ → ℂ) (B : ℝ), ContDiff ℝ (⊤ : ℕ∞) f → HasCompactSupport f →
+      (∀ z, ‖f z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B) →
+      IsCanonicalSol Set.univ (logPoleWeight ψ₀ S) u f →
+      ∀ᵐ z, ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤ CF * B)
+    {φ : ℂ → ℝ} {a : ℂ} {K : ℝ} {G : ℂ → ℂ} (hGd : DifferentiableOn ℂ G (ball a 3))
+    (hGb : ∀ z ∈ ball a 3, |φ z - φ a - 2 * (G z).re| ≤ K)
+    {ψ₀ : ℂ → ℝ} {S : Finset ℂ} {K₀ B : ℝ} (hψ₀ : ContDiff ℝ 2 ψ₀) (hlap : ∀ z, δ ≤ lap ψ₀ z)
+    (hle : ∀ z, logPoleWeight ψ₀ S z ≤ φ z + K₀) {g u : ℂ → ℂ} (hgs : ContDiff ℝ (⊤ : ℕ∞) g)
+    (hgc : HasCompactSupport g) (hg : ∀ z, ‖g z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B)
+    (hu : IsCanonicalSol univ (logPoleWeight ψ₀ S) u g) :
+    ∀ᵐ z, z ∈ ball a (1 / 2) →
+      ‖u z‖ * Real.exp (-φ z / 2) ≤ CF * B * Real.exp (K + K₀ / 2 + 1) := by
+  obtain ⟨P, hP, hPG⟩ := t5_exists_poly_approx hGd
+  have hre : ∀ z ∈ ball a 2, |(P z).re - (G z).re| < 1 / 2 := fun z hz ↦
+    lt_of_le_of_lt (by rw [← sub_re]; exact abs_re_le_norm _) (hPG z hz)
+  have hcan := hu.twist isOpen_univ hP.differentiableOn
+  set ψ₀' : ℂ → ℝ := fun z ↦ ψ₀ z - 2 * (P z).re with hψ₀'
+  have hw : logPoleWeight ψ₀' S = fun z ↦ logPoleWeight ψ₀ S z - 2 * (P z).re := by
+    funext z
+    simp only [logPoleWeight, hψ₀']
+    ring
+  rw [← hw] at hcan
+  have hc2 : ContDiff ℝ 2 ψ₀' := hψ₀.sub (contDiff_const.mul (t5_contDiff_re hP))
+  have hlap' : ∀ z, δ ≤ lap ψ₀' z := fun z ↦ by rw [hψ₀', t5_lap_sub_re hψ₀ hP]; exact hlap z
+  have hg' : ∀ z, ‖g z * Complex.exp (-P z)‖ * Real.exp (-logPoleWeight ψ₀' S z / 2) ≤ B := by
+    intro z
+    have e : Real.exp (-(P z).re) * Real.exp (-(logPoleWeight ψ₀ S z - 2 * (P z).re) / 2) =
+        Real.exp (-logPoleWeight ψ₀ S z / 2) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [hw, norm_mul, Complex.norm_exp, neg_re, mul_assoc, e]
+    exact hg z
+  have hPs : ContDiff ℝ (⊤ : ℕ∞) (fun z ↦ Complex.exp (-P z)) :=
+    ((hP.neg.cexp).contDiff (n := (⊤ : ℕ∞))).restrict_scalars ℝ
+  have hae := hCF ψ₀' S hc2 hlap' _ _ B (hgs.mul hPs) (hgc.mul_right) hg' hcan
+  filter_upwards [hae] with z hz hza
+  have hza' : z ∈ ball a 3 := ball_subset_ball (by norm_num) hza
+  have hza2 : z ∈ ball a 2 := ball_subset_ball (by norm_num) hza
+  rw [norm_mul, Complex.norm_exp, neg_re] at hz
+  refine t5_arith (norm_nonneg _) hz (φa := φ a) (K₀ := K₀) (gr := (G z).re) ?_ ?_ ?_
+  · have : Nonempty (ball z 1) := ⟨⟨z, mem_ball_self one_pos⟩⟩
+    refine ciSup_le fun ζ ↦ ?_
+    have hζ2 : (ζ : ℂ) ∈ ball a 2 := by
+      have h1 : dist (ζ : ℂ) z < 1 := ζ.2
+      have h2 : dist z a < 1 / 2 := hza
+      rw [mem_ball]
+      linarith [dist_triangle (ζ : ℂ) z a]
+    have hζ3 : (ζ : ℂ) ∈ ball a 3 := ball_subset_ball (by norm_num) hζ2
+    rw [hw]
+    have h1 := hle ζ
+    have h2 := (abs_le.1 (hGb ζ hζ3)).2
+    have h3 := (abs_lt.1 (hre ζ hζ2)).1
+    dsimp only
+    linarith
+  · linarith [(abs_le.1 (hGb z hza')).1]
+  · linarith [(abs_lt.1 (hre z hza2)).2]
+
+/-- **Step 2** (uniform estimate): the constant depends only on `φ` and `δ`. -/
+theorem t5_uniform_bound (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ) (K₀ B : ℝ), ContDiff ℝ 2 ψ₀ →
+      (∀ z, δ ≤ lap ψ₀ z) → (∀ z, logPoleWeight ψ₀ S z ≤ φ z + K₀) → ∀ g u : ℂ → ℂ,
+      ContDiff ℝ (⊤ : ℕ∞) g → HasCompactSupport g →
+      (∀ z, ‖g z‖ * Real.exp (-logPoleWeight ψ₀ S z / 2) ≤ B) →
+      IsCanonicalSol univ (logPoleWeight ψ₀ S) u g →
+      ∀ᵐ z, ‖u z‖ * Real.exp (-φ z / 2) ≤ C * B * Real.exp (K₀ / 2) := by
+  obtain ⟨CF, hCF⟩ := hF δ hδ
+  obtain ⟨M, hM⟩ := abs_lap_le_of_goodWeight hφ
+  choose G hGd _ hGb using fun a : ℂ ↦
+    exists_local_holo_approx (φ := φ) (a := a) (R := 3) (R' := 4) (M := M) (by norm_num)
+      (by norm_num) hφ.contDiff.contDiffOn (fun z _ ↦ hM z)
+  refine ⟨CF * Real.exp (16 * M * 3 * 4 + 1),
+    fun ψ₀ S K₀ B hψ₀ hlap hle g u hgs hgc hg hu ↦ ?_⟩
+  refine t5_ae_of_forall_ball fun a ↦ ?_
+  filter_upwards [t5_ae_bound_ball hCF (hGd a) (hGb a) hψ₀ hlap hle hgs hgc hg hu] with z hz hza
+  refine (hz hza).trans (le_of_eq ?_)
+  rw [show 16 * M * 3 * 4 + K₀ / 2 + 1 = (16 * M * 3 * 4 + 1) + K₀ / 2 by ring, Real.exp_add]
+  ring
+
+end Uniform
+
 end BOC
