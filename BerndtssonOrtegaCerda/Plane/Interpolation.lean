@@ -7,6 +7,7 @@ import BerndtssonOrtegaCerda.Complex.LocalApprox
 import BerndtssonOrtegaCerda.Dbar.Hormander
 import BerndtssonOrtegaCerda.Potential.Radial
 import BerndtssonOrtegaCerda.Potential.DensityTransfer
+import BerndtssonOrtegaCerda.Plane.InterpolationAux
 
 /-!
 # M13 — Theorem 1(a): thin ⇒ interpolating in `F²_φ(ℂ)`
@@ -34,7 +35,31 @@ theorem interpWeight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ
     (∃ C₁ : ℝ, ∀ w ∈ Γ, ∀ z ∈ Metric.ball w ε₀, z ≠ w →
       |interpWeight φ Γ a b z - φ z - Real.log (‖z - w‖ ^ 2)| ≤ C₁) ∧
     (∃ C₂ : ℝ, ∀ z, (∀ w ∈ Γ, ε₀ / 2 ≤ ‖z - w‖) → φ z - C₂ ≤ interpWeight φ Γ a b z) := by
-  sorry
+  have hT := hΓ.contDiffOn_tsum_wFun ha hab
+  have hopen : IsOpen Γᶜ := hΓ.isClosed.isOpen_compl
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact hφ.contDiff.contDiffOn.add (hT.of_le (by simp))
+  · intro z hz
+    have hTz : ContDiffAt ℝ 2 (fun x ↦ ∑' w : Γ, wFun a b (x - w)) z :=
+      (hT.contDiffAt (hopen.mem_nhds hz)).of_le (by simp)
+    change lap (fun x ↦ φ x + ∑' w : Γ, wFun a b (x - w)) z = _
+    rw [lap_add hφ.contDiff.contDiffAt hTz, hΓ.lap_tsum_wFun ha hab hz]
+    ring
+  · intro z hz
+    have := tsum_wFun_sub_nonpos (Γ := Γ) ha hab hz
+    simp only [interpWeight]
+    linarith
+  · obtain ⟨C₁, hC₁⟩ := hΓ.exists_abs_tsum_wFun_sub_log_le ha hab hε₀ hsep
+    refine ⟨C₁, fun w hw z hz hzw ↦ ?_⟩
+    have := hC₁ w hw z hz hzw
+    simp only [interpWeight]
+    convert this using 2
+    ring
+  · obtain ⟨C₂, hC₂⟩ := hΓ.exists_tsum_wFun_ge ha hab (half_pos hε₀)
+    refine ⟨C₂, fun z hz ↦ ?_⟩
+    have := hC₂ z hz
+    simp only [interpWeight]
+    linarith
 
 /-- Steps 1–2: a smooth interpolant with controlled `∂̄`. -/
 theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) {ε₀ : ℝ}
