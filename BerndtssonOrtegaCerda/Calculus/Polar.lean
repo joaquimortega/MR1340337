@@ -173,6 +173,17 @@ end Bochner
 
 /-! ### Radial functions -/
 
+/-- `∫₀ʳ s ds = r²/2`, as a lower integral. -/
+theorem lintegral_Ioo_ofReal_id {r : ℝ} (hr : 0 ≤ r) :
+    ∫⁻ s in Ioo (0 : ℝ) r, ENNReal.ofReal s = ENNReal.ofReal (r ^ 2 / 2) := by
+  rw [← ofReal_integral_eq_lintegral_ofReal]
+  · rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr, integral_id]
+    ring_nf
+  · exact (continuous_id.integrableOn_Icc (a := 0) (b := r)).mono_set Ioo_subset_Icc_self
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    exact hs.1.le
+
+
 theorem lintegral_comp_norm_sub (a : ℂ) {F : ℝ → ℝ≥0∞} (hF : Measurable F) :
     ∫⁻ z : ℂ, F ‖z - a‖ =
       ENNReal.ofReal (2 * Real.pi) * ∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal s * F s := by
