@@ -39,9 +39,9 @@
 | `MemBF`, `IsBFInterpolating` | p. 124 | |
 | `MemDiskBF`, `IsDiskBFInterpolating` | p. 125 | **Corrected** data condition, without the factor `(1−|z_j|²)`; see NOTEBOOK. |
 
-## Fidelity checks (proved in M01 / M11)
+## Fidelity checks (proved in M01 / M15)
 
-1. `lap (fun z ↦ α * ‖z‖^2) z = α`, so for `φ = α|z|²` the condition "Γ thin" reads `n(Γ ∩ Δ(z,r))/(πr²) < α/π − δ/π`. This is the `D⁺(Γ) < α/π` of Theorem A.
+1. `lap (fun z ↦ α * ‖z‖^2) z = α` (M01, `lap_const_mul_normSq`). So for `φ = α|z|²` the condition "Γ thin" reads `n(Γ ∩ Δ(z,r))/(πr²) < α/π − δ/π` for one `r`. By the averaging argument on p. 111 this is equivalent to `D⁺(Γ) < α/π` of Theorem A. Only the computation of `lap` is formalized; the equivalence with `D⁺` is not.
 2. For `φ = α log 1/(1−|z|²)`: `invLap φ = α`. This matches Theorem C (`D⁺ < α`). Proved in M15 (`invLap_log_bergman`).
 
 ## Lean statements

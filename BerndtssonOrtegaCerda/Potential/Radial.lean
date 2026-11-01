@@ -32,6 +32,8 @@ structure IsProfile (p : ℝ → ℝ) (b : ℝ) : Prop where
   smooth : ContDiff ℝ (⊤ : ℕ∞) p
   nonneg : ∀ t, 0 ≤ p t
   vanish : ∀ t, b ≤ t → p t = 0
+  /-- `p` is constant near and below `0` (so `z ↦ p(|z|²)` and `gFn p` are smooth). -/
+  const_near_zero : ∃ c > 0, ∀ t < c, p t = p 0
   mass : ∫ t in (0 : ℝ)..b, p t = 1
 
 /-! ## Plane instance (parameters `0 < a < b`; `t` stands for `|z|²`) -/
@@ -109,14 +111,14 @@ theorem IsProfile.wFn_eq_zero {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {
 theorem IsProfile.contDiffOn_wFn {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
     ContDiffOn ℝ (⊤ : ℕ∞) (wFn p b) {0}ᶜ := by
   sorry
-theorem IsProfile.exists_abs_sFn_le {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
-    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) b, |sFn p b t| ≤ C := by
+theorem IsProfile.exists_abs_sFn_le {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) (B : ℝ) :
+    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFn p b t| ≤ C := by
   sorry
 theorem IsProfile.exists_wFn_ge {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {η : ℝ} (hη : 0 < η) :
     ∃ C : ℝ, ∀ z : ℂ, η ≤ ‖z‖ → -C ≤ wFn p b z := by
   sorry
 theorem sFn_le_sFn_of_gFn_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (h₁ : IsProfile p₁ b₁)
-    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, gFn p₂ τ ≤ gFn p₁ τ) (t : ℝ) :
+    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, 0 ≤ τ → gFn p₂ τ ≤ gFn p₁ τ) {t : ℝ} (ht : 0 ≤ t) :
     sFn p₂ b₂ t ≤ sFn p₁ b₁ t := by
   sorry
 -- plane instance
@@ -134,8 +136,8 @@ theorem sFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) :
 theorem lap_sFun_normSq (ha : 0 < a) (hab : a < b) (z : ℂ) :
     lap (fun w ↦ sFun a b (‖w‖ ^ 2)) z = -Real.pi * kernel a b z := by
   sorry
-theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) :
-    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) b, |sFun a b t| ≤ C := by
+theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) (B : ℝ) :
+    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFun a b t| ≤ C := by
   sorry
 
 theorem contDiffOn_wFun (ha : 0 < a) (hab : a < b) :

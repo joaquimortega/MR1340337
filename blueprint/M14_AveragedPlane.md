@@ -58,3 +58,11 @@ theorem theorem2b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ :
 ## Remark (generalization for free)
 
 Steps 1–4 show that Thm 2 is equivalent to Thm 1 applied to the smoothed weight. The proof needs only `|Δφ| ≤ M`, not `Δφ ≥ 0`, except to keep `GoodWeight` as stated. See NOTEBOOK for the observation that subharmonicity is never used.
+
+## Notes from the independent review (Lean route for step 1)
+
+`HasCompactSupport.contDiff_convolution_left` needs the `C²` factor to be compactly supported, which `φ` is not. Two options:
+- *(Preferred.)* Differentiate under the integral sign twice over the bounded set `ball 0 r` (`hasFDerivAt_integral_of_dominated_of_fderiv_le`), with continuity from `continuous_parametric_integral_of_continuous`.
+- Localize: near `z₀`, replace `φ` by `χφ` with `χ = 1` on `ball z₀ (r + 1)`, and use the convolution lemmas.
+
+The constant `128 M r²` could be `64 M r²` with the sharper M07 bound. Keep 128; it is correct.

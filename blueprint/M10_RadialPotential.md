@@ -14,7 +14,7 @@ The paper uses `χ_r = (πr²)⁻¹ 1_{Δ(0,r)}` and the explicit potential [p. 
 `u_r(z) = (1/π)(|z|²/r² − 1 + log(r²/|z|²))` for `|z| < r`, and `0` otherwise.
 It satisfies `Δu_r = 1/πr² − δ₀`, `u_r ≥ 0`, and `u_r = ∂u_r/∂n = 0` on `|z| = r`.
 
-`u_r` is only `C^{1,1}` across `|z| = r`. We replace `χ_r` by a smooth radial kernel `ρ` and compute its potential explicitly. Up to the factor `−π`, `w = −π u_ρ` is the analogue of `−π u_r = π(χ_r ∗ ... )`, i.e. `πv` for a single point mass.
+`u_r` is only `C^{1,1}` across `|z| = r`. We replace `χ_r` by a smooth radial kernel `ρ` and compute its potential explicitly. Up to the factor `−π`, `w = −π u_ρ` is the analogue of `−π u_r = π(δ₀ − χ_r) ∗ E`, i.e. `πv` for a single point mass.
 
 ## Generic profiles
 
@@ -43,6 +43,8 @@ structure IsProfile (p : ℝ → ℝ) (b : ℝ) : Prop where
   smooth : ContDiff ℝ (⊤ : ℕ∞) p
   nonneg : ∀ t, 0 ≤ p t
   vanish : ∀ t, b ≤ t → p t = 0
+  /-- `p` is constant near and below `0` (so `z ↦ p(|z|²)` and `gFn p` are smooth). -/
+  const_near_zero : ∃ c > 0, ∀ t < c, p t = p 0
   mass : ∫ t in (0 : ℝ)..b, p t = 1
 ```
 
@@ -142,12 +144,12 @@ theorem IsProfile.wFn_eq_zero {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {
     (hz : b ≤ ‖z‖ ^ 2) : wFn p b z = 0
 theorem IsProfile.contDiffOn_wFn {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
     ContDiffOn ℝ (⊤ : ℕ∞) (wFn p b) {0}ᶜ
-theorem IsProfile.exists_abs_sFn_le {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) :
-    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) b, |sFn p b t| ≤ C
+theorem IsProfile.exists_abs_sFn_le {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) (B : ℝ) :
+    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFn p b t| ≤ C
 theorem IsProfile.exists_wFn_ge {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {η : ℝ} (hη : 0 < η) :
     ∃ C : ℝ, ∀ z : ℂ, η ≤ ‖z‖ → -C ≤ wFn p b z
 theorem sFn_le_sFn_of_gFn_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (h₁ : IsProfile p₁ b₁)
-    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, gFn p₂ τ ≤ gFn p₁ τ) (t : ℝ) :
+    (h₂ : IsProfile p₂ b₂) (hg : ∀ τ, 0 ≤ τ → gFn p₂ τ ≤ gFn p₁ τ) {t : ℝ} (ht : 0 ≤ t) :
     sFn p₂ b₂ t ≤ sFn p₁ b₁ t
 -- plane instance
 theorem isProfile_planeProfile (ha : 0 < a) (hab : a < b) : IsProfile (planeProfile a b) b
@@ -158,8 +160,8 @@ theorem sFun_of_ge (ha : 0 < a) (hab : a < b) {t : ℝ} (ht : b ≤ t) :
     sFun a b t = -Real.log t
 theorem lap_sFun_normSq (ha : 0 < a) (hab : a < b) (z : ℂ) :
     lap (fun w ↦ sFun a b (‖w‖ ^ 2)) z = -Real.pi * kernel a b z
-theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) :
-    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) b, |sFun a b t| ≤ C
+theorem exists_abs_sFun_le (ha : 0 < a) (hab : a < b) (B : ℝ) :
+    ∃ C : ℝ, ∀ t ∈ Set.Icc (0 : ℝ) B, |sFun a b t| ≤ C
 
 theorem contDiffOn_wFun (ha : 0 < a) (hab : a < b) :
     ContDiffOn ℝ (⊤ : ℕ∞) (wFun a b) {0}ᶜ
@@ -178,3 +180,14 @@ theorem sFun_scale (ha : 0 < a) (hab : a < b) {ε : ℝ} (hε : 0 < ε) (t : ℝ
 theorem kernel_scale (ha : 0 < a) (hab : a < b) {ε : ℝ} (hε : 0 < ε) (z : ℂ) :
     kernel (ε ^ 2 * a) (ε ^ 2 * b) z = kernel a b (z / ε) / ε ^ 2
 ```
+
+## Notes from the independent review
+
+* **Smoothness of `gFn` (important).** Mathlib has no `ContDiff` lemma for parametric integrals. Hence the field `IsProfile.const_near_zero : ∃ c > 0, ∀ t < c, p t = p 0` was added. It holds for both instances: `cutProfile = 1` on `(−∞, a]`, and the disc profile vanishes on `(−∞, t₁)`. Then:
+  - `gFn p = p 0` on `(−∞, c)`;
+  - `gFn p = massFn p / t` on `(0, ∞)`;
+  - `massFn` is `C^∞` by FTC (`contDiff_infty_iff_deriv` and `intervalIntegral.integral_hasDerivAt_right`).
+
+  Glue the two pieces with `contDiff_iff_contDiffAt` and `ContDiffAt.congr_of_eventuallyEq`.
+* `sFn_le_sFn_of_gFn_le` now assumes the comparison only for `τ ≥ 0` and concludes for `t ≥ 0`. Only `τ ∈ [t, T]` is used.
+* `exists_abs_sFn_le` / `exists_abs_sFun_le` now take an arbitrary bound `B`. M13 property 4 needs `S` bounded on `[0, ε₀²]`, which may exceed `b`. `S` is continuous, hence bounded on compacts.

@@ -65,3 +65,11 @@ theorem dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsSepara
     (hM : ∀ z, lap φ z ≤ M) (h0 : ∀ z, 0 ≤ lap φ z) (h : IsDenseFor φ Γ) :
     ∃ a b δ : ℝ, 0 < a ∧ a < b ∧ 0 < δ ∧ ∀ z, lap φ z + δ ≤ Real.pi * kernelSum a b Γ z
 ```
+
+## Notes from the independent review
+
+* **Smoothness of locally finite sums** (also M12.1, M13.1). Mathlib's `contDiff_tsum` needs summable global derivative bounds, which fail for translates over infinite Γ. Prove smoothness pointwise instead:
+  - on a neighbourhood of `z₀`, the sum equals a finite sum (`tsum_eq_sum` with the finite set `Γ ∩ ball z₀ (√b + 1)`, by M04.6);
+  - this gives `ContDiffAt` at each point;
+  - finish with `contDiff_iff_contDiffAt`.
+* In `dense_kernel` only `M ≥ 0` is really needed, not `lap φ ≥ 0`.

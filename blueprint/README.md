@@ -22,13 +22,14 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
 | Thm 5, 6 (§4) | uniform norms, conditional on Thm F [Be3] and Thm G [Be2] | `BOC.theorem5_of_F`, `BOC.theorem6_of_G` | M20 | P5 (stretch) |
 
-Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. M00 contains sanity lemmas showing that our density notions specialize correctly for `φ = α|z|²`.
+Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. Sanity lemmas (`lap_const_mul_normSq` in M01, `invLap_log_bergman` in M15) check the Laplacian normalisation for the model weights `α|z|²` and `α log 1/(1−|z|²)`.
 
 Theorems F and G are external results: F is from [Be3] (Berndtsson, J. Geom. Anal.), G from [Be2] (Berndtsson, Duke Math. J. 66, 1992). They are not proved here. If §4 is attempted, F and G enter as explicit `Prop` hypotheses of the §4 theorems, never as `axiom`s. That way `comparator`'s `permitted_axioms` stays `[propext, Quot.sound, Classical.choice]`.
 
 ## 2. Global design decisions
 
 1. **C² weights.** The paper's Thm 1/2 allow any subharmonic `φ` with bounded `Δφ`; that is a `C^{1,α}` class with `Δφ` defined only a.e. We assume `φ ∈ C²(ℂ)` (`BOC.GoodWeight`). For the disc we assume `φ ∈ C²(𝔻)`, as the paper itself does for Thm 3/4. This makes the pointwise conditions "for all z" in the density definitions meaningful.
+   For Theorems 2 and 4 this is a genuine loss of scope. Their averaged hypotheses make sense for any subharmonic `φ` with `Δφ ∈ L^∞`, whereas we require `C²`.
 2. **Paper's Laplacian.** `BOC.lap φ = ¼ Δ_std φ = ∂²φ/∂z∂z̄`. Sanity check (M01): `lap (α‖z‖²) = α`.
 3. **`ℝ≥0∞`-valued norms and sums.** These avoid junk values. Counts use `Set.ncard` together with an explicit finiteness clause.
 4. **Smooth radial kernels instead of `χ_r`, `ξ_r`.** The paper's auxiliary weight `ψ = φ + πv` with `v = (ν − ν∗χ_r)∗E` is only `C^{1,1}` off `Γ`, because `χ_r` is discontinuous. Hörmander's estimate needs second derivatives of the weight. We therefore replace `χ_r` by a smooth radial kernel `ρ`, and replace the paper's step-function smoothing of `ν` (p. 116) by smooth bumps. The single-radius density hypothesis transfers to `ρ` by a pointwise comparison `ρ ≤ (1+η)χ_r` (thin case) or `ρ ≥ (1−η)χ_r` (dense case); see M11. The same trick is used in the disc (M17).

@@ -34,7 +34,9 @@ The text says "As before `ψ ≤ φ` but this time we have `Δψ ≤ ν − δ`"
 
 This is harmless, since the constant is absorbed in (4).
 
-### N-03 (G, confirmed) — p. 113–116: regularity of the auxiliary weights
+### N-03 (G, confirmed; refined after review) — p. 113–116: regularity of the auxiliary weights
+(Precisely: for the paper's φ, which is only `C^{1,α}`, the correct statement is "`ψ − φ` is `C^{1,1}` off Γ". Even for smooth `φ` the weight `ψ` is not `C²`.)
+
 - `u_r = (χ_r − δ₀)∗E` is only `C^{1,1}` across `|z| = r`. So `ψ = πv + φ` is `C^{1,1}` off Γ, not `C²`.
 - In the sampling part, `ν = t∑(πε²)⁻¹ χ_{Δ(0,ε)}(z − z_j)` has a discontinuous density, so `ψ` is again only `C^{1,1}`.
 
@@ -80,6 +82,15 @@ The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − 
 
 ### N-10 (G, minor) — p. 117: Cauchy's estimate
 "`sup_{|z−z_j|<ε} |g_j'|² e^{-φ(z_j)} ≤ C ∫_{|z−z_j|<1} |g_j|² e^{-φ(z_j)}`" is valid for `ε ≤ 1/2`, say, with `C` absolute. The final choice "ε small enough" makes this automatic.
+
+### N-10b (T, minor) — p. 115, middle display
+"`∫|∂̄f|²e^{-φ} ≤ C′∑|c_j|²e^{-φ(z_j)}|∂̄g(z−z_j)|² ≤ C″A`" lacks an integral sign in the middle term. The same sentence silently uses `ψ ≥ φ − C` on the support of `∂̄f`, i.e. the annuli `ε₀/2 ≤ |z − z_j| ≤ ε₀`. That follows from (ii).
+
+### N-10c (G, minor) — p. 116–117: notation
+`G_j` and `g_j = he^{-G_j}` are reused for a Riesz decomposition on `|z − z_j| < 1`, whereas on p. 114 `G_j` lives on a disc of radius `ε₀`. Uniformity in `j` again needs the argument of N-07.
+
+### N-10d (G, minor) — p. 117: "The other inequality is trivial since we have assumed that Γ is separated"
+The upper sampling bound `∑|h(z_j)|²e^{-φ(z_j)} ≤ B‖h‖²` also needs `Δφ` bounded. Bounded `Δφ` controls the oscillation of φ on discs, through the local holomorphic approximation (N-07). Separation alone is not enough: for `φ = |z|⁴` and `Γ` the integer lattice the inequality fails. Our proof (M12 Step E) uses both.
 
 ### N-11 (G, minor) — Theorem 1: the meaning of "Δφ(z)" in the density conditions
 For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` density, defined only almost everywhere. The conditions "for all z" in the definitions of thin/dense then need a convention. **Formalization:** we assume `φ ∈ C²` (D).
@@ -176,7 +187,9 @@ Hörmander's estimate (p. 115), Theorem E (p. 121) and the "standard functional 
 - the Appendix computation for Theorem E.
 
 ### N-24 (S) — Potentials by one-dimensional formulas
-All potentials of radial kernels can be written explicitly through the mass function `m(t)` of the kernel: `w(z) = log|z|² + S(|z|²)` with `S' = −m(t)/t`. Then `Δ w = πδ₀ − (kernel)` and `w ≤ 0` follow from `(tS')' = −m'` and `m ≤ 1`. This replaces convolution with the fundamental solution and the sub-mean-value argument for `v ≤ 0`. The comparison needed for `v ≤ 0` in the sampling weight reduces to a comparison of mass functions.
+All potentials of radial kernels can be written explicitly through the mass function `m(t)` of the kernel: `w(z) = log|z|² + S(|z|²)` with `S' = −m(t)/t`. Then:
+- `Δw = πδ₀ − πρ`, where `ρ` is the kernel's probability density, follows from `(tS')' = −m'`;
+- `w ≤ 0` follows from `W' = (1 − m)/t ≥ 0` and `W(b) = 0`. This replaces convolution with the fundamental solution and the sub-mean-value argument for `v ≤ 0`. The comparison needed for `v ≤ 0` in the sampling weight reduces to a comparison of mass functions.
 
 ---
 

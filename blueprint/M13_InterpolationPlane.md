@@ -120,3 +120,8 @@ theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodW
 theorem theorem1a (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
     (ht : IsThin φ Γ) : IsInterpolating φ Γ
 ```
+
+## Notes from the independent review
+
+* If `χ` is a `ContDiffBump`, `tsupport χ ⊆ ball 0 ε₀` needs `rOut < ε₀` (e.g. `rIn = ε₀/2`, `rOut = 3ε₀/4`). The annuli become `ε₀/2 ≤ |z − w| ≤ 3ε₀/4`, which is harmless.
+* Property 4: the distance from `z ∈ ball w₀ ε₀` to the other points `w ∈ Γ` is `≥ ε₀`, by `hsep` (`2ε₀ ≤ dist`), not "`≥ ε_s/2`". The own-term bound needs `S` bounded on `[0, ε₀²]` (`exists_abs_sFun_le` with `B = ε₀²`).
