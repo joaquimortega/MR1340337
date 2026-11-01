@@ -1,6 +1,12 @@
 # M18 — Theorem 3: thin ⇒ interpolating, dense ⇒ sampling in `F²_φ(𝔻)`
 
-**Lean file:** `BerndtssonOrtegaCerda/Disc/Theorem3.lean`
+**Lean files:**
+- `BerndtssonOrtegaCerda/Disc/Local.lean`: the shared preliminaries (`disc_local_holo_approx`, `disc_local_bergman`);
+- `Disc/Theorem3Interp.lean`: `theorem3a`;
+- `Disc/Theorem3Sampling.lean`: `theorem3b`;
+- `Disc/Theorem3.lean`: imports both.
+
+The split lets (a) and (b) be implemented in parallel.
 **Depends on:**
 - M01: (W13) Green, (W14);
 - M03;
@@ -93,13 +99,26 @@ Mirror of M12.
 ## Lean statements
 
 ```lean
-/-- **Theorem 3(a).** -/
+-- Disc/Local.lean
+theorem disc_local_holo_approx {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
+    (hM : ∀ z ∈ 𝔻, |invLap φ z| ≤ M) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ w ∈ 𝔻, ∃ G : ℂ → ℂ,
+      DifferentiableOn ℂ G {z ∈ 𝔻 | pseudoHyp w z < s} ∧ G w = 0 ∧
+      ∀ z ∈ 𝔻, pseudoHyp w z < s → |φ z - φ w - 2 * (G z).re| ≤ C
+theorem disc_local_bergman {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
+    (hM : ∀ z ∈ 𝔻, |invLap φ z| ≤ M) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 → ∀ w ∈ 𝔻,
+      ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) ≤
+        ENNReal.ofReal C * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < s},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
+-- Disc/Theorem3Interp.lean
 theorem theorem3a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (ht : IsDiskThin φ Γ) : IsDiskInterpolating φ Γ
-
-/-- **Theorem 3(b).** -/
+-- Disc/Theorem3Sampling.lean
 theorem theorem3b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDense φ Γ) : IsDiskSampling φ Γ
 ```
 
-Intermediate lemmas (names indicative): `disc_local_holo_approx`, `disc_local_bergman`, `disc_integral_lap_nonneg`, `discInterpWeight_spec`, `discSamplingWeight_spec`, `disc_upper_sampling`.
+`disc_local_holo_approx`: apply M07 to `u = φ ∘ mobius w` on `ball 0 s` with `R' = (1+s)/2`. Then `|lap u(ζ)| = |invLap φ(mobius w ζ)|/(1−|ζ|²)² ≤ M/(1−R'²)²` (G4), and `C = 16·M/(1−R'²)²·s·R'`. Set `G = G̃ ∘ mobius w`, which is holomorphic on the pseudo-disc because `|mobius w z| = pseudoHyp w z`.
+
+Names of the intermediate lemmas of (a) and (b) are at the implementers' discretion.
