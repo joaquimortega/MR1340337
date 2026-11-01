@@ -19,6 +19,7 @@ import BerndtssonOrtegaCerda.Disc.Geometry
 import BerndtssonOrtegaCerda.Disc.Ohsawa
 import BerndtssonOrtegaCerda.Disc.Potential
 import BerndtssonOrtegaCerda.Disc.Local
+import BerndtssonOrtegaCerda.Disc.Theorem3InterpAux
 import BerndtssonOrtegaCerda.Disc.Theorem3Interp
 import BerndtssonOrtegaCerda.Disc.Theorem3Sampling
 import BerndtssonOrtegaCerda.Disc.Theorem3
