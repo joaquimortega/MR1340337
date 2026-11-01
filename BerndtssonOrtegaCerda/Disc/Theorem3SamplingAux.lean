@@ -1276,4 +1276,117 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
   have : 0 ≤ 18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by positivity
   linarith
 
+/-! ### Summing over `Γ`; the upper bound -/
+
+theorem t3b_continuousOn_bergman_integrand {φ : ℂ → ℝ} (hφc : ContinuousOn φ 𝔻) {h : ℂ → ℂ}
+    (hh : DifferentiableOn ℂ h 𝔻) :
+    ContinuousOn (fun z ↦ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) 𝔻 :=
+  t3b_continuousOn_one_sub_normSq_inv
+    ((hh.continuousOn.norm.pow 2).mul (Real.continuous_exp.comp_continuousOn hφc.neg))
+
+/-- Bounded overlap of the pseudo-hyperbolic discs `Δ_ρ(w, 1/2)`, for the Bergman integrand. -/
+theorem t3b_tsum_pseudoBall_le {φ : ℂ → ℝ} {Γ : Set ℂ} {N₁ : ℕ}
+    (hN₁ : ∀ F : ℂ → ℝ≥0∞, Measurable F →
+      ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, F z ≤ (N₁ : ℝ≥0∞) * ∫⁻ z in 𝔻, F z)
+    (hφc : ContinuousOn φ 𝔻) {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h 𝔻) :
+    ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+        ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
+      (N₁ : ℝ≥0∞) * bergmanNormSq φ h := by
+  set Fφ : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) with hFφ
+  have hF : Measurable (𝔻.indicator fun z ↦ ENNReal.ofReal (Fφ z)) := by
+    classical
+    refine ContinuousOn.measurable_piecewise ?_ continuous_const.continuousOn measurableSet_ball
+    exact ENNReal.continuous_ofReal.comp_continuousOn
+      (t3b_continuousOn_bergman_integrand hφc hh)
+  have hsum := hN₁ _ hF
+  have e1 : ∀ w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+      𝔻.indicator (fun z ↦ ENNReal.ofReal (Fφ z)) z =
+      ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, ENNReal.ofReal (Fφ z) := fun w ↦
+    setLIntegral_congr_fun (measurableSet_pseudoBall _ _) fun z hz ↦ indicator_of_mem hz.1 _
+  have e2 : ∫⁻ z in 𝔻, 𝔻.indicator (fun z ↦ ENNReal.ofReal (Fφ z)) z = bergmanNormSq φ h :=
+    setLIntegral_congr_fun measurableSet_ball fun z hz ↦ indicator_of_mem hz _
+  rw [e2, tsum_congr e1] at hsum
+  exact hsum
+
+/-- Step C summed over `Γ` (Step D). -/
+theorem t3b_sum_local_estimate {φ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {C₂ : ℝ}
+    {N₁ : ℕ}
+    (hloc : ∀ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 → ∀ w ∈ 𝔻, ∀ ε ∈ Set.Ioc (0 : ℝ) (1 / 16),
+      ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
+        ENNReal.ofReal (C₂ * ε ^ 2 * (‖h w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2))) +
+        ENNReal.ofReal (C₂ * ε ^ 4) *
+          ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)))
+    (hC₂ : 0 < C₂)
+    (hN₁ : ∀ F : ℂ → ℝ≥0∞, Measurable F →
+      ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, F z ≤ (N₁ : ℝ≥0∞) * ∫⁻ z in 𝔻, F z)
+    (hφc : ContinuousOn φ 𝔻) {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h 𝔻) {ε : ℝ}
+    (hε : ε ∈ Set.Ioc (0 : ℝ) (1 / 16)) :
+    ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+        ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
+      ENNReal.ofReal (C₂ * ε ^ 2) * diskSeqNormSq φ Γ h +
+        ENNReal.ofReal (C₂ * ε ^ 4 * N₁) * bergmanNormSq φ h := by
+  have hε0 := hε.1
+  calc ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+        ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
+      ≤ ∑' w : Γ, (ENNReal.ofReal (C₂ * ε ^ 2) *
+          ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖(w : ℂ)‖ ^ 2)) +
+          ENNReal.ofReal (C₂ * ε ^ 4) * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))) := by
+        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        exact hloc h hh w (hΓ.1 w.2) ε hε
+    _ = ENNReal.ofReal (C₂ * ε ^ 2) * diskSeqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
+          ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rfl
+    _ ≤ ENNReal.ofReal (C₂ * ε ^ 2) * diskSeqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
+          ((N₁ : ℝ≥0∞) * bergmanNormSq φ h) := by
+        gcongr
+        exact t3b_tsum_pseudoBall_le hN₁ hφc hh
+    _ = _ := by
+        rw [← mul_assoc, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
+
+theorem t3b_invLap_nonneg {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {z : ℂ} (hz : z ∈ 𝔻) :
+    0 ≤ invLap φ z :=
+  mul_nonneg (sq_nonneg _) (hφ.lap_nonneg z hz)
+
+/-- Step E: the upper sampling inequality. -/
+theorem t3b_upper {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodDiskWeight φ) (hΓ : IsDiskSeparated Γ) :
+    ∃ B : ℝ≥0, ∀ h : ℂ → ℂ, MemBergman φ h →
+      diskSeqNormSq φ Γ h ≤ (B : ℝ≥0∞) * bergmanNormSq φ h := by
+  obtain ⟨M, hM⟩ := hφ.invLap_bdd
+  have hM' : ∀ z ∈ 𝔻, |invLap φ z| ≤ M := fun z hz ↦ by
+    rw [abs_of_nonneg (t3b_invLap_nonneg hφ hz)]; exact hM z hz
+  obtain ⟨C, hC, hloc⟩ := disc_local_bergman hφ.contDiffOn hM' (s := 1 / 2) (by norm_num)
+    (by norm_num)
+  obtain ⟨N₁, hN₁⟩ := hΓ.exists_tsum_lintegral_le (s := 1 / 2) (by norm_num)
+  refine ⟨Real.toNNReal (C * N₁), fun h hh ↦ ?_⟩
+  calc diskSeqNormSq φ Γ h
+      ≤ ∑' w : Γ, ENNReal.ofReal C * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) :=
+        ENNReal.tsum_le_tsum fun w ↦ hloc h hh.1 w (hΓ.1 w.2)
+    _ = ENNReal.ofReal C * ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) :=
+        ENNReal.tsum_mul_left
+    _ ≤ ENNReal.ofReal C * ((N₁ : ℝ≥0∞) * bergmanNormSq φ h) := by
+        gcongr
+        exact t3b_tsum_pseudoBall_le hN₁ hφ.contDiffOn.continuousOn hh.1
+    _ = _ := by
+        rw [← mul_assoc, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul hC.le]
+        rfl
+
+/-- `K̃(ζ) = (1 - |ζ|²)² p(|ζ|²)` for the disc profile. -/
+theorem t3b_discKernel_eq {t₁ t₂ t₃ t₄ : ℝ} (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃)
+    (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1) {ζ : ℂ} (hζ : ‖ζ‖ < 1) :
+    discKernel t₁ t₂ t₃ t₄ ζ = t3bKappa (discProfile t₁ t₂ t₃ t₄) ζ := by
+  have hc := (discConst_pos h₁ h₁₂ h₂₃ h₃₄ h₄).ne'
+  have h1 : (1 - ‖ζ‖ ^ 2) ≠ 0 := by
+    have : ‖ζ‖ ^ 2 < 1 := by nlinarith [norm_nonneg ζ]
+    linarith
+  unfold discKernel t3bKappa discProfile
+  field_simp
+
 end BOC
