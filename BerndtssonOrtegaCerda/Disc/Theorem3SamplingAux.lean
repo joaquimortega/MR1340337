@@ -1114,4 +1114,166 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
           ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (Fφ z)) := by gcongr
     _ = _ := by rw [← mul_assoc, ← ENNReal.ofReal_mul ht]
 
+/-! ### The local estimate (Step C) -/
+
+/-- Step C in the disc: for `0 < ε ≤ 1/16`,
+`∫_{Δ_ρ(w,ε)} |h|² e^{-φ}/(1-|z|²) ≤ C ε² |h(w)|² e^{-φ(w)} (1-|w|²) +
+  C ε⁴ ∫_{Δ_ρ(w,1/2)} |h|² e^{-φ}/(1-|z|²)`. -/
+theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
+    (hM : ∀ z ∈ 𝔻, |invLap φ z| ≤ M) :
+    ∃ C : ℝ, 0 < C ∧ ∀ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 → ∀ w ∈ 𝔻,
+      ∀ ε ∈ Set.Ioc (0 : ℝ) (1 / 16),
+      ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
+        ENNReal.ofReal (C * ε ^ 2 * (‖h w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2))) +
+        ENNReal.ofReal (C * ε ^ 4) *
+          ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+  obtain ⟨C₀, hC₀⟩ := disc_local_holo_approx hφ hM (s := 1 / 2) (by norm_num) (by norm_num)
+  set A : ℝ := Real.exp C₀ with hA
+  have hA0 : 0 < A := Real.exp_pos _
+  set C : ℝ := 24 * Real.pi * A + 18874368 * A ^ 2 with hC
+  refine ⟨C, by positivity, fun h hh w hw ε hε ↦ ?_⟩
+  obtain ⟨hε0, hε1⟩ := hε
+  set r := 1 - ‖w‖ ^ 2 with hr
+  have hr0 : 0 < r := one_sub_normSq_pos hw
+  set Δh := {z ∈ 𝔻 | pseudoHyp w z < 1 / 2} with hΔh
+  set I₁ := ∫⁻ z in Δh, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) with hI₁
+  by_cases htop : I₁ = ⊤
+  · rw [htop, ENNReal.mul_top (by rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity)]
+    simp
+  obtain ⟨G, hGd, hG0, hGb⟩ := hC₀ w hw
+  set g : ℂ → ℂ := fun z ↦ h z * Complex.exp (-G z) with hg
+  set R := r / 4 with hR
+  have hR0 : 0 < R := by positivity
+  have hballR : ball w R ⊆ Δh := by
+    have := ball_subset_pseudoBall hw (s := 1 / 2) (by norm_num) (by norm_num)
+    rw [show 1 / 2 * (1 - ‖w‖ ^ 2) / 2 = R by rw [hR, hr]; ring] at this
+    exact this
+  have hΔhD : Δh ⊆ 𝔻 := fun z hz ↦ hz.1
+  have hgd : DifferentiableOn ℂ g (ball w R) :=
+    (hh.mono (hballR.trans hΔhD)).mul (hGd.mono hballR).neg.cexp
+  have hgw : g w = h w := by simp [hg, hG0]
+  have hb : ∀ z ∈ Δh, ‖h z‖ ^ 2 * Real.exp (-φ z) ≤ A * Real.exp (-φ w) * ‖g z‖ ^ 2 ∧
+      ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
+    fun z hz ↦ local_g_bounds (hGb z hz.1 hz.2) h
+  have hcomp : ∀ z ∈ Δh, r / 3 ≤ 1 - ‖z‖ ^ 2 ∧ 1 - ‖z‖ ^ 2 ≤ 3 * r := by
+    intro z hz
+    have := one_sub_normSq_comparable hw hz.1 (s := 1 / 2) (by norm_num) hz.2
+    rw [← hr] at this
+    have e1 : (1 - 1 / 2) / (1 + 1 / 2) * r = r / 3 := by ring
+    have e2 : (1 + 1 / 2) / (1 - 1 / 2) * r = 3 * r := by ring
+    rw [e1, e2] at this
+    exact this
+  set J := I₁.toReal with hJ
+  have hJ0 : 0 ≤ J := ENNReal.toReal_nonneg
+  have hI₁J : I₁ = ENNReal.ofReal J := (ENNReal.ofReal_toReal htop).symm
+  have hgint : ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2) ≤
+      ENNReal.ofReal (3 * A * Real.exp (φ w) * r * J) := by
+    calc ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2)
+        ≤ ∫⁻ z in Δh, ENNReal.ofReal (‖g z‖ ^ 2) := lintegral_mono_set hballR
+      _ ≤ ∫⁻ z in Δh, ENNReal.ofReal (3 * A * Real.exp (φ w) * r) *
+            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+          refine setLIntegral_mono' (measurableSet_pseudoBall w _) fun z hz ↦ ?_
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          apply ENNReal.ofReal_le_ofReal
+          have h1 := (hb z hz).2
+          have h2 := (hcomp z hz).2
+          have hz2 := one_sub_normSq_pos hz.1
+          have e : ‖h z‖ ^ 2 * Real.exp (-φ z) =
+              (1 - ‖z‖ ^ 2) * (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+            field_simp
+          have hq : 0 ≤ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) := by positivity
+          calc ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)) := h1
+            _ = A * Real.exp (φ w) * (1 - ‖z‖ ^ 2) *
+                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+                  rw [mul_assoc (A * Real.exp (φ w)), ← e]
+            _ ≤ A * Real.exp (φ w) * (3 * r) *
+                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by gcongr
+            _ = 3 * A * Real.exp (φ w) * r *
+                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by ring
+      _ = ENNReal.ofReal (3 * A * Real.exp (φ w) * r) * I₁ :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ = _ := by rw [hI₁J, ← ENNReal.ofReal_mul (by positivity)]
+  set D2 : ℝ := 256 / (Real.pi * R ^ 4) * (3 * A * Real.exp (φ w) * r * J) with hD2
+  have hD20 : 0 ≤ D2 := by positivity
+  have hderiv : ∀ z ∈ ball w (R / 2), ‖deriv g z‖ ≤ Real.sqrt D2 := by
+    intro z hz
+    have h1 := norm_deriv_sq_le hR0 hgd hz
+    have h2 : ENNReal.ofReal (‖deriv g z‖ ^ 2) ≤ ENNReal.ofReal D2 := by
+      refine h1.trans ?_
+      rw [hD2, ENNReal.ofReal_mul (by positivity)]
+      gcongr
+    rw [ENNReal.ofReal_le_ofReal_iff hD20] at h2
+    exact Real.le_sqrt_of_sq_le h2
+  have hsub : {z ∈ 𝔻 | pseudoHyp w z < ε} ⊆ ball w (2 * ε * r) := by
+    refine (pseudoBall_subset_ball hw hε0 (by linarith)).trans (ball_subset_ball ?_)
+    rw [div_le_iff₀ (by linarith), ← hr]
+    nlinarith [mul_nonneg (mul_pos hε0 hr0).le (by linarith : (0 : ℝ) ≤ 1 - 2 * ε)]
+  have hsub2 : ball w (2 * ε * r) ⊆ ball w (R / 2) := ball_subset_ball (by rw [hR]; nlinarith)
+  have hΔεh : {z ∈ 𝔻 | pseudoHyp w z < ε} ⊆ Δh := fun z hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+  set Y : ℝ := 3 * A * Real.exp (-φ w) / r * (2 * ‖h w‖ ^ 2 + 2 * (2 * ε * r) ^ 2 * D2)
+    with hY
+  have hpt : ∀ z ∈ {z ∈ 𝔻 | pseudoHyp w z < ε},
+      ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) ≤ Y := by
+    intro z hz
+    have hzb : z ∈ ball w (2 * ε * r) := hsub hz
+    have hzR : z ∈ ball w (R / 2) := hsub2 hzb
+    have hzh : z ∈ Δh := hΔεh hz
+    have hmv : ‖g z - g w‖ ≤ Real.sqrt D2 * ‖z - w‖ := by
+      refine Convex.norm_image_sub_le_of_norm_deriv_le (fun x hx ↦ ?_) hderiv
+        (convex_ball _ _) (mem_ball_self (by positivity)) hzR
+      exact hgd.differentiableAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) hx))
+    have hzw' : ‖z - w‖ ≤ 2 * ε * r := by rw [← dist_eq_norm]; exact (mem_ball.1 hzb).le
+    have hgz : ‖g z‖ ≤ ‖h w‖ + Real.sqrt D2 * (2 * ε * r) := by
+      have := norm_le_norm_add_norm_sub' (g z) (g w)
+      rw [hgw] at this hmv
+      nlinarith [Real.sqrt_nonneg D2]
+    have hgz2 : ‖g z‖ ^ 2 ≤ 2 * ‖h w‖ ^ 2 + 2 * (2 * ε * r) ^ 2 * D2 := by
+      have hs := Real.sq_sqrt hD20
+      have h0 : 0 ≤ ‖g z‖ := norm_nonneg _
+      nlinarith [sq_nonneg (‖h w‖ - Real.sqrt D2 * (2 * ε * r)), Real.sqrt_nonneg D2]
+    have hz2 := one_sub_normSq_pos hz.1
+    have hinv : 1 / (1 - ‖z‖ ^ 2) ≤ 3 / r := by
+      rw [div_le_div_iff₀ hz2 hr0]; linarith [(hcomp z hzh).1]
+    have hpos1 : 0 ≤ ‖h z‖ ^ 2 * Real.exp (-φ z) := by positivity
+    calc ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)
+        = ‖h z‖ ^ 2 * Real.exp (-φ z) * (1 / (1 - ‖z‖ ^ 2)) := by ring
+      _ ≤ A * Real.exp (-φ w) * ‖g z‖ ^ 2 * (3 / r) :=
+          mul_le_mul (hb z hzh).1 hinv (by positivity) (by positivity)
+      _ ≤ A * Real.exp (-φ w) * (2 * ‖h w‖ ^ 2 + 2 * (2 * ε * r) ^ 2 * D2) * (3 / r) := by
+          gcongr
+      _ = Y := by rw [hY]; ring
+  have hint : ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+      ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
+      ENNReal.ofReal (Y * (Real.pi * (2 * ε * r) ^ 2)) := by
+    calc ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
+        ≤ ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal Y :=
+          setLIntegral_mono' (measurableSet_pseudoBall w ε) fun z hz ↦
+            ENNReal.ofReal_le_ofReal (hpt z hz)
+      _ = ENNReal.ofReal Y * volume {z ∈ 𝔻 | pseudoHyp w z < ε} := setLIntegral_const _ _
+      _ ≤ ENNReal.ofReal Y * volume (ball w (2 * ε * r)) := by gcongr
+      _ = ENNReal.ofReal Y * ENNReal.ofReal (Real.pi * (2 * ε * r) ^ 2) := by
+          rw [volume_ball_eq_ofReal w (by positivity)]
+      _ = _ := by rw [← ENNReal.ofReal_mul (by rw [hY]; positivity)]
+  set X : ℝ := ‖h w‖ ^ 2 * Real.exp (-φ w) * r with hX
+  have hX0 : 0 ≤ X := by positivity
+  have hYeq : Y * (Real.pi * (2 * ε * r) ^ 2) =
+      24 * Real.pi * A * ε ^ 2 * X + 18874368 * A ^ 2 * ε ^ 4 * J := by
+    rw [hY, hD2, hR, hX, Real.exp_neg]
+    field_simp
+    ring
+  refine hint.trans ?_
+  rw [hI₁J, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+    (by positivity)]
+  apply ENNReal.ofReal_le_ofReal
+  rw [hYeq, hC]
+  have : (24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 2 * X +
+      (24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 4 * J -
+      (24 * Real.pi * A * ε ^ 2 * X + 18874368 * A ^ 2 * ε ^ 4 * J) =
+      18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by ring
+  have : 0 ≤ 18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by positivity
+  linarith
+
 end BOC
