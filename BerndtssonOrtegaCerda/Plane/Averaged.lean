@@ -177,12 +177,12 @@ theorem lap_integral_ball_add {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : 
 
 theorem contDiff_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) :
     ContDiff ℝ 2 (phiAvg φ r) := by
-  have _ := hr
+  have _ := hr -- `hr` is not needed: the statement holds for every `r`
   exact contDiff_const.mul (contDiff_integral_ball_add hφ r)
 
 theorem lap_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) (z : ℂ) :
     lap (phiAvg φ r) z = avgLap φ z r := by
-  have _ := hr
+  have _ := hr -- `hr` is not needed: the statement holds for every `r`
   have h := lap_const_mul (Real.pi * r ^ 2)⁻¹
     ((contDiff_integral_ball_add hφ r).contDiffAt (x := z))
   rw [show phiAvg φ r = fun w ↦ (Real.pi * r ^ 2)⁻¹ * ∫ v in ball (0 : ℂ) r, φ (w + v) from rfl,
