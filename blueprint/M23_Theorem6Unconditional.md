@@ -1,10 +1,10 @@
 # M23 — Theorem 6 without Theorem G (via the RMI project)
 
-**Status:** planned. It depends on the companion project `../RMI` (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), which is being formalized now.
+**Status:** done (sorry-free; `#print axioms BOC.theorem6_uncond`: `propext`, `Classical.choice`, `Quot.sound`). It depends on the companion project `../RMI` (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), through `OC.dbar_sup_estimate_C2_uniform` (RMI M11, a corollary of `OC.theorem2_uniform`).
 
-**Lean files (planned):**
+**Lean files:**
 - `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean`: `theorem theorem6_uncond`, the statement of `theorem6` without the hypothesis `hG : TheoremG`;
-- `lakefile.toml`: `[[require]] name = "OrtegaCerdaMultipliers"`, `path = "../RMI"` (later the RMI GitHub repository). Same Lean/Mathlib version (v4.35.0).
+- `lakefile.toml`: `[[require]] name = "OrtegaCerdaMultipliers"`, `path = "../RMI"` (later the RMI GitHub repository). Same Lean/Mathlib version (v4.35.0); the shared Mathlib is not re-downloaded. Only `Theorem6Unconditional.lean` imports RMI (`OrtegaCerdaMultipliers.Theorem2`); RMI does not import BOC.
 
 **Depends on:**
 - M22 (`Uniform/Theorem6Aux.lean`): the Blaschke-division finite step;
@@ -44,3 +44,15 @@ RMI's Theorem 2 gives such a `W` from an explicit kernel built with multipliers,
   - Theorem G: no longer a literature dependency for `theorem6_uncond`;
   - add RMI as a dependency project.
 - NOTEBOOK: an entry on replacing Duke's Theorem 4 by the multiplier method of the second author's later paper.
+
+## 5. As implemented
+
+- **Bridge.** `disc_eq_oc`, `dbar_eq_oc`, `isWeakDbarSol_iff_oc`, `lap_eq_oc`, `invLap_eq_oc`: all `rfl`/`Iff.rfl`.
+- **`t6u_dbar_sup_estimate`.** RMI's `dbar_sup_estimate_C2_uniform` restated for data `g` that is smooth on `𝔻` and vanishes off a compact `L ⊆ 𝔻`, with `|g| e^{-ψ₀/2} ≤ A/(1−|z|²)`. RMI wants a globally smooth `g`, so `g` is extended by `0` off `𝔻` (as in `t6_ae_bound`). Its premise `|g|(1−|z|)e^{-ψ₀/2} ≤ A` follows from `1−|z| ≤ 1−|z|²`. Constant: RMI's `C(δ, M)`.
+- **`t6u_finite_step`.** A copy of `t6_finite_step` with the Ohsawa / canonical-solution / Theorem-G block replaced by one call to `t6u_dbar_sup_estimate` (with `A = B_c D`). The final constant is `e^{K/2} + C(δ, M) B_c`. The harmonic replacement `t6_exists_P` and the factor `m = min(δ/4, 1)` are no longer needed.
+- **No measurability hypothesis.** Only the canonical solution needed `φ` measurable on `ℂ`. So `t6u_isDiskBFInterpolating_of_thin` drops `hφm`, and `theorem6_uncond` drops the extension of the smoothed weight by `0` off `𝔻`.
+- The M22 declarations (`t6_finite_step`, `theorem6`, …) are unchanged.
+
+### The `Challenge` / `Solution` module names
+
+Both projects have root modules named `Challenge` and `Solution`. In `lake env`, `LEAN_PATH` lists the dependency's `lib/lean` before the root package's. So `lean4export Challenge` run under plain `lake env` loads RMI's `Challenge.olean`, not BOC's; see `comparator/README.md` for how comparator is run. `lake build Challenge` and `lake build Solution` do resolve to BOC's own libraries.

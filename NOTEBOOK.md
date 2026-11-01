@@ -398,3 +398,12 @@ The same argument does **not** give Theorem G in the disc. Twists compatible wit
 - **No removability.** Ohsawa's estimate is applied on all of `𝔻`, so the removability step (`of_diff_finset`) disappears from Theorem 6. The values at the nodes come from Weyl's lemma on a small ball around each node, where `∂̄W = 0`.
 - **A uniform harmonic-replacement constant.** The local holomorphic approximation `disc_local_holo_approx` had to be re-proved with its constant chosen *before* the weight (`t6_disc_local_holo_approx`). The constant must be uniform over the family `ψ₀ = ψ₀(S)`, and the original lemma fixed the weight first.
 - **No junk constant.** The final constant no longer involves Lean's junk value of the singular weight at the nodes. The bound uses `|B_S| e^{-ψ_S/2} = e^{-ψ₀/2}` and `ψ_S ≤ φ'` off `S`.
+
+### I-21 (M23) — Theorem 6 without Theorem G, via Ortega-Cerdà (2002)
+`theorem6_uncond` (`Uniform/Theorem6Unconditional.lean`) is `theorem6` without the hypothesis `TheoremG`. It uses only the standard axioms.
+
+Duke's Theorem 4 ([Be2]) is replaced by the multiplier method of the second author's later paper. In *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), Theorem 2 gives a solution of `∂̄u = f` in `𝔻` with `sup |u| e^{-φ} ≲ sup |f| (1−|z|) e^{-φ}`, for weights whose Laplacian is a locally doubling measure. That paper is formalized in the companion project `../RMI` (library `OrtegaCerdaMultipliers`). Its uniform form `OC.theorem2_uniform` has a constant that depends only on the doubling constant and the mass radius.
+
+For the weights `ψ₀ = ψ₀(S)` of M22, with `δ ≤ Δ̃ψ₀ ≤ M`, these two quantities depend only on `δ` and `M`, so RMI's bridge `OC.dbar_sup_estimate_C2_uniform` gives an `S`-independent constant. The rest of M22 is unchanged: the glued interpolant `f_S`, the Blaschke division, Weyl's lemma at the nodes and the normal-family limit.
+
+The M22 route needed Theorem G, the canonical solution and harmonic replacement. The new route needs none of these, nor a measurable weight. The canonical solution was only a means to an a.e. bound: any solution with that bound will do.

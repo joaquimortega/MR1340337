@@ -15,7 +15,8 @@
     "BOC.theorem5",
     "BOC.theoremF_holds",
     "BOC.theorem5_uncond",
-    "BOC.theorem6"
+    "BOC.theorem6",
+    "BOC.theorem6_uncond"
   ],
   "permitted_axioms": [
     "propext",

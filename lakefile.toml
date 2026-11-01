@@ -12,6 +12,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
 
+# The companion project (Ortega-Cerdà 2002): `OC.theorem2_uniform` replaces Theorem G (M23).
+[[require]]
+name = "OrtegaCerdaMultipliers"
+path = "/home/quim/cloud/papers/Lean/RMI"
+
 [[lean_lib]]
 name = "BerndtssonOrtegaCerda"
 

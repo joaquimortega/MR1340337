@@ -70,3 +70,9 @@ in the disc satisfying the hypothesis of Theorem 4(a) is interpolating for `BF_�
 definition, NOTEBOOK N-20). -/
 theorem theorem6 (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
+
+/-- **Theorem 6** (unconditional): `theorem6` without the hypothesis `TheoremG`; the weighted sup
+estimate for `∂̄` comes from Theorem 2 of Ortega-Cerdà (2002), proved in the companion project
+`OrtegaCerdaMultipliers` (blueprint M23). -/
+theorem theorem6_uncond (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
