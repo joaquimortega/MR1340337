@@ -72,10 +72,24 @@ theorem isDiskInterpolating_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ} 
 /-- **Theorem 4(a).** -/
 theorem theorem4a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (ht : IsDiskThinAvg φ Γ) : IsDiskInterpolating φ Γ := by
-  sorry
+  obtain ⟨r, hr, hr1, δ, hδ, hthin⟩ := ht
+  obtain ⟨φ', hφ', ⟨C, hC⟩, hclose⟩ := t4_smoothed_weight hφ hr hr1 hδ
+  have hthin' : IsDiskThin φ' Γ := by
+    refine ⟨r, hr, hr1, δ / 2, by positivity, fun z hz ↦ ?_⟩
+    have h := hclose z hz
+    change |invLap φ' z - invConvXi (invLap φ) r z| ≤ δ / 2 at h
+    exact (hthin z hz).trans_le (ENNReal.ofReal_le_ofReal (by linarith [(abs_le.1 h).1]))
+  exact isDiskInterpolating_of_abs_sub_le hC (theorem3a φ' hφ' Γ hΓ hthin')
 /-- **Theorem 4(b).** -/
 theorem theorem4b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDenseAvg φ Γ) : IsDiskSampling φ Γ := by
-  sorry
+  obtain ⟨r, hr, hr1, δ, hδ, hdense⟩ := hd
+  obtain ⟨φ', hφ', ⟨C, hC⟩, hclose⟩ := t4_smoothed_weight hφ hr hr1 hδ
+  have hdense' : IsDiskDense φ' Γ := by
+    refine ⟨r, hr, hr1, δ / 2, by positivity, fun z hz ↦ ?_⟩
+    have h := hclose z hz
+    change |invLap φ' z - invConvXi (invLap φ) r z| ≤ δ / 2 at h
+    exact (ENNReal.ofReal_le_ofReal (by linarith [(abs_le.1 h).2])).trans_lt (hdense z hz)
+  exact isDiskSampling_of_abs_sub_le hC (theorem3b φ' hφ' Γ hΓ hdense')
 
 end BOC
