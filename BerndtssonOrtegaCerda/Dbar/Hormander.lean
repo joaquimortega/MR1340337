@@ -132,13 +132,13 @@ theorem apriori_identity' {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (h
         (hγ.continuous.continuousOn.mul hdzψ.continuousOn)).norm.pow 2).mul hEc
     · simp [T₂, image_eq_zero_of_notMem_tsupport hz, dz_eq_zero_of_notMem_tsupport hz]
   have hd₁ : Integrable (dbar A₁) :=
-    (continuousOn_univ.1 (continuousOn_dbar isOpen_univ hA₁.contDiffOn)).integrable_of_hasCompactSupport
-      (hasCompactSupport_dbar hc₁)
+    (continuousOn_univ.1 (continuousOn_dbar isOpen_univ hA₁.contDiffOn)
+      ).integrable_of_hasCompactSupport (hasCompactSupport_dbar hc₁)
   have hd₂ : Integrable (dz A₂) :=
-    (continuousOn_univ.1 (continuousOn_dz isOpen_univ hA₂.contDiffOn)).integrable_of_hasCompactSupport
-      (hasCompactSupport_dz hc₂)
-  rw [← Complex.ofReal_inj, Complex.ofReal_add, ← integral_complex_ofReal, ← integral_complex_ofReal,
-    ← integral_complex_ofReal]
+    (continuousOn_univ.1 (continuousOn_dz isOpen_univ hA₂.contDiffOn)
+      ).integrable_of_hasCompactSupport (hasCompactSupport_dz hc₂)
+  rw [← Complex.ofReal_inj, Complex.ofReal_add, ← integral_complex_ofReal,
+    ← integral_complex_ofReal, ← integral_complex_ofReal]
   have hfun : (fun z ↦ (T z : ℂ)) = fun z ↦ ((T₁ z : ℂ) + (T₂ z : ℂ)) + (dbar A₁ z - dz A₂ z) :=
     funext hpt
   have hi₁₂ : Integrable fun z ↦ (T₁ z : ℂ) + (T₂ z : ℂ) := hi₁.ofReal.add hi₂.ofReal
@@ -176,6 +176,65 @@ theorem hormander {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ Λ : ℂ → ℝ} (hψ : 
       ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) ≤
         ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) / Λ z) ∧
       IsWeakDbarSol Ω U g := by
-  sorry
+  have hψc : ContinuousOn ψ Ω := hψ.continuousOn
+  have hw : ContinuousOn (fun z ↦ Real.exp (-ψ z)) Ω := hψc.neg.rexp
+  have hw0 : ∀ z ∈ Ω, 0 < Real.exp (-ψ z) := fun z _ ↦ Real.exp_pos _
+  have hK : ContinuousOn (fun z ↦ Real.exp (-ψ z) / Λ z) Ω :=
+    hw.div hΛ fun z hz ↦ (hΛ0 z hz).ne'
+  have hK0 : ∀ z ∈ Ω, 0 < Real.exp (-ψ z) / Λ z := fun z hz ↦ div_pos (Real.exp_pos _) (hΛ0 z hz)
+  have hI' : ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * (Real.exp (-ψ z) / Λ z)) =
+      ∫⁻ z in Ω, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) / Λ z) := by
+    simp_rw [mul_div_assoc]
+  have hAP : ∀ γ : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) γ → HasCompactSupport γ → tsupport γ ⊆ Ω →
+      ∫⁻ z in Ω, ENNReal.ofReal (‖γ z‖ ^ 2 / (Real.exp (-ψ z) / Λ z)) ≤
+        ∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / Real.exp (-ψ z)) := by
+    intro γ hγ hc hs
+    have hγ2 : ContDiff ℝ 2 γ := contDiff_two_of_contDiff_top hγ
+    have hEc : ContinuousOn (fun z ↦ Real.exp (ψ z)) Ω := hψc.rexp
+    have hi₁ : Integrable fun z ↦ lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) := by
+      refine integrable_of_continuousOn_of_eq_zero hΩ hc hs ?_ fun z hz ↦ ?_
+      · exact ((continuousOn_lap hΩ hψ).mul (hγ2.continuous.norm.pow 2).continuousOn).mul hEc
+      · simp [image_eq_zero_of_notMem_tsupport hz]
+    have hi₂ : Integrable fun z ↦ ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) := by
+      refine integrable_of_continuousOn_of_eq_zero hΩ hc hs ?_ fun z hz ↦ ?_
+      · exact ((contDiff_dbar hγ2).continuous.norm.pow 2).continuousOn.mul hEc
+      · simp [dbar_eq_zero_of_notMem_tsupport hz]
+    have hnn : ∀ z, 0 ≤ lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) := by
+      intro z
+      by_cases hz : z ∈ Ω
+      · have := (hΛ0 z hz).trans_le (hΛψ z hz)
+        positivity
+      · simp [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hs h)]
+    have hsupp₁ : Function.support
+        (fun z ↦ ENNReal.ofReal (lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z))) ⊆ Ω := by
+      intro z hz
+      by_contra hzΩ
+      exact hz (by simp [image_eq_zero_of_notMem_tsupport fun h ↦ hzΩ (hs h)])
+    have hsupp₂ : Function.support
+        (fun z ↦ ENNReal.ofReal (‖dbar γ z‖ ^ 2 * Real.exp (ψ z))) ⊆ Ω := by
+      intro z hz
+      by_contra hzΩ
+      exact hz (by simp [dbar_eq_zero_of_notMem_tsupport fun h ↦ hzΩ (hs h)])
+    calc ∫⁻ z in Ω, ENNReal.ofReal (‖γ z‖ ^ 2 / (Real.exp (-ψ z) / Λ z))
+        ≤ ∫⁻ z in Ω, ENNReal.ofReal (lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) := by
+          refine setLIntegral_mono' hΩ.measurableSet fun z hz ↦ ENNReal.ofReal_le_ofReal ?_
+          rw [div_div_eq_mul_div, Real.exp_neg, div_inv_eq_mul, mul_comm (‖γ z‖ ^ 2) (Λ z)]
+          have := hΛψ z hz
+          gcongr
+      _ = ∫⁻ z, ENNReal.ofReal (lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) :=
+          setLIntegral_eq_of_support_subset hsupp₁
+      _ = ENNReal.ofReal (∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) :=
+          (ofReal_integral_eq_lintegral_ofReal hi₁ (Filter.Eventually.of_forall hnn)).symm
+      _ ≤ ENNReal.ofReal (∫ z, ‖dbar γ z‖ ^ 2 * Real.exp (ψ z)) :=
+          ENNReal.ofReal_le_ofReal (apriori_estimate hΩ hψ hγ2 hc hs)
+      _ = ∫⁻ z, ENNReal.ofReal (‖dbar γ z‖ ^ 2 * Real.exp (ψ z)) :=
+          ofReal_integral_eq_lintegral_ofReal hi₂
+            (Filter.Eventually.of_forall fun z ↦ by positivity)
+      _ = ∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 * Real.exp (ψ z)) :=
+          (setLIntegral_eq_of_support_subset hsupp₂).symm
+      _ = ∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / Real.exp (-ψ z)) := by
+          simp_rw [Real.exp_neg, div_inv_eq_mul]
+  obtain ⟨U, hU, hUsol⟩ := weighted_dbar_duality hΩ hw hw0 hK hK0 hAP hg (hI'.trans_lt hI)
+  exact ⟨U, hU.trans_eq hI', hUsol⟩
 
 end BOC

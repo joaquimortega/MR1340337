@@ -96,11 +96,11 @@ theorem dz_eq_zero_of_notMem_tsupport {f : ℂ → ℂ} {z : ℂ} (hz : z ∉ ts
   rw [dz_congr (notMem_tsupport_iff_eventuallyEq.1 hz)]
   simp [dz]
 
-theorem tsupport_dbar_subset (f : ℂ → ℂ) : tsupport (dbar f) ⊆ tsupport f :=
+theorem tsupport_dbar_subset_tsupport (f : ℂ → ℂ) : tsupport (dbar f) ⊆ tsupport f :=
   closure_minimal (fun _ hz ↦ by_contra fun h ↦ hz (dbar_eq_zero_of_notMem_tsupport h))
     (isClosed_tsupport f)
 
-theorem tsupport_dz_subset (f : ℂ → ℂ) : tsupport (dz f) ⊆ tsupport f :=
+theorem tsupport_dz_subset_tsupport (f : ℂ → ℂ) : tsupport (dz f) ⊆ tsupport f :=
   closure_minimal (fun _ hz ↦ by_contra fun h ↦ hz (dz_eq_zero_of_notMem_tsupport h))
     (isClosed_tsupport f)
 
@@ -123,7 +123,8 @@ theorem locallyIntegrableOn_of_lintegral_lt_top {Ω : Set ℂ} (hΩ : IsOpen Ω)
   have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
   have hfk : AEStronglyMeasurable f (volume.restrict k) := hf.mono_set hkΩ
   have h2 : MemLp f 2 (volume.restrict k) := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
+    rw [memLp_iff,
+      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖f z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal (v z₀)⁻¹ * ENNReal.ofReal (‖f z‖ ^ 2 * v z) := by
           refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_
@@ -167,7 +168,7 @@ theorem memLp_wfac_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw :
   obtain ⟨hγd, hc, hs⟩ := hγ
   have hd : Continuous (dbar γ) := (contDiff_dbar (contDiff_two_of_contDiff_top hγd)).continuous
   exact (continuous_mul_of_tsupport_subset hΩ (continuousOn_wfac hw hw0) hd
-    ((tsupport_dbar_subset γ).trans hs)).memLp_of_hasCompactSupport
+    ((tsupport_dbar_subset_tsupport γ).trans hs)).memLp_of_hasCompactSupport
     ((hasCompactSupport_dbar hc).mul_left)
 
 /-- The operator `A γ = w^{-1/2} ∂̄γ` from test functions on `Ω` to `L²(Ω)`. -/
