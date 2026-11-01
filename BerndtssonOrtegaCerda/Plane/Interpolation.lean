@@ -61,6 +61,8 @@ theorem interpWeight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ
     simp only [interpWeight]
     linarith
 
+-- The hypothesis `ε₀ ≤ 1/2` is not needed by this construction.
+set_option linter.unusedVariables false in
 /-- Steps 1–2: a smooth interpolant with controlled `∂̄`. -/
 theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) {ε₀ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀1 : ε₀ ≤ 1 / 2)
@@ -120,6 +122,43 @@ theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodW
 /-- **Theorem 1(a).** -/
 theorem theorem1a (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
     (ht : IsThin φ Γ) : IsInterpolating φ Γ := by
-  sorry
+  intro c hc
+  obtain ⟨M, hM⟩ := hφ.lap_bdd
+  obtain ⟨a, b, δ, ha, hab, hδ, hker⟩ := thin_kernel hΓ hM ht
+  obtain ⟨εs, hεs, hsepε⟩ := id hΓ
+  set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
+  have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
+  have hε₀1 : ε₀ ≤ 1 / 2 := min_le_right _ _
+  have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w := fun v hv w hw hne ↦
+    le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
+  obtain ⟨hψs, hψlap, hψle, ⟨C₁, hC₁⟩, ⟨C₂, hC₂⟩⟩ := interpWeight_spec hφ hΓ ha hab hε₀ hsep
+  set ψ := interpWeight φ Γ a b with hψ_def
+  obtain ⟨C, hC⟩ := exists_smooth_interpolant hφ hε₀ hε₀1 hsep
+  obtain ⟨f, hfs, hfc, hfd, hfdbar, hfnorm, hfdbarnorm⟩ := hC c
+  have hΩ : IsOpen Γᶜ := hΓ.isClosed.isOpen_compl
+  have hφc : Continuous φ := hφ.contDiff.continuous
+  have hf1 : ContDiff ℝ 1 f := hfs.of_le (by simp)
+  -- Step 3: Hörmander on `Ω = Γᶜ` with `Λ ≡ δ`.
+  have hI : ∫⁻ z in Γᶜ, ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) / δ) < ∞ := by
+    refine (lintegral_dbar_div_le hsep hδ hC₂ hfdbar).trans_lt ?_
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (hfdbarnorm.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hc))
+  obtain ⟨U, hU, hUsol⟩ := hormander (Λ := fun _ ↦ δ) hΩ hψs continuousOn_const
+    (fun _ _ ↦ hδ) (fun z hz ↦ by rw [hψlap z hz]; linarith [hker z])
+    (continuous_dbar hf1).aestronglyMeasurable hI
+  have hUfin : ∫⁻ z in Γᶜ, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) < ∞ := hU.trans_lt hI
+  -- Step 4: Weyl's lemma on `Ω`.
+  have hfsol : IsWeakDbarSol Γᶜ f (dbar f) := isWeakDbarSol_of_contDiffOn hΩ hf1.contDiffOn
+  have h0 : IsWeakDbarSol Γᶜ (f - U) 0 :=
+    (hfsol.sub hUsol).congr hΩ (fun z _ ↦ by simp)
+  obtain ⟨H, hH, hHae⟩ := h0.exists_holomorphic hΩ
+  -- Steps 5–6: removability at the points of `Γ`.
+  obtain ⟨h, hhd, hhc, hhH⟩ := exists_entire_of_removable hΓ.isClosed hε₀ hsep hφc hC₁ hfd hH
+    hHae hUfin c hfc
+  refine ⟨h, ⟨hhd, ?_⟩, hhc⟩
+  -- Step 7: the norm.
+  refine (fockNormSq_le_of_ae_eq hΓ.volume_eq_zero hφc hψle hfs.continuous hHae hhH).trans_lt ?_
+  refine ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (by simp) ?_, ENNReal.mul_lt_top (by simp) hUfin⟩
+  exact hfnorm.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hc)
 
 end BOC
