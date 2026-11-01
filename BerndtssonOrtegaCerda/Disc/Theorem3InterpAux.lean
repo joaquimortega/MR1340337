@@ -647,4 +647,165 @@ theorem t3a_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
 
 end Glue
 
+/-! ## Integration over unions of pseudo-hyperbolic discs -/
+
+/-- Integrating over `𝔻` a function bounded on each pseudo-disc `Δ_ρ(w, r)` (`w ∈ Γ`) by
+`D A(w) / (1 − |w|²)²` and nonpositive off these discs. -/
+theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countable) (hΓD : Γ ⊆ 𝔻)
+    {r D : ℝ} (hr : 0 < r) (hr1 : r < 1) (hD : 0 ≤ D) (F A : ℂ → ℝ)
+    (hA : ∀ w ∈ Γ, 0 ≤ A w)
+    (h0 : ∀ z ∈ 𝔻, (∀ w ∈ Γ, r ≤ pseudoHyp w z) → F z ≤ 0)
+    (h1 : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < r → F z ≤ D * A w / (1 - ‖w‖ ^ 2) ^ 2) :
+    ∫⁻ z in 𝔻, ENNReal.ofReal (F z) ≤
+      ENNReal.ofReal (D * (Real.pi * (r / (1 - r)) ^ 2)) * ∑' w : Γ, ENNReal.ofReal (A w) := by
+  have := hΓc.to_subtype
+  set P : ℂ → Set ℂ := fun w ↦ {z ∈ 𝔻 | pseudoHyp w z < r} with hP
+  set B : ℂ → ℝ≥0∞ := fun w ↦ ENNReal.ofReal (D * A w / (1 - ‖w‖ ^ 2) ^ 2) with hB
+  calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z)
+      ≤ ∫⁻ z in 𝔻, ∑' w : Γ, (P w).indicator (fun _ ↦ B w) z := by
+        refine setLIntegral_mono' measurableSet_ball fun z hz ↦ ?_
+        by_cases hzw : ∃ w ∈ Γ, pseudoHyp w z < r
+        · obtain ⟨w, hw, hzw⟩ := hzw
+          refine le_trans ?_ (ENNReal.le_tsum (⟨w, hw⟩ : Γ))
+          rw [indicator_of_mem (show z ∈ P w from ⟨hz, hzw⟩)]
+          exact ENNReal.ofReal_le_ofReal (h1 w hw z hz hzw)
+        · push Not at hzw
+          rw [ENNReal.ofReal_of_nonpos (h0 z hz hzw)]
+          exact zero_le
+    _ ≤ ∫⁻ z, ∑' w : Γ, (P w).indicator (fun _ ↦ B w) z := setLIntegral_le_lintegral _ _
+    _ = ∑' w : Γ, ∫⁻ z, (P w).indicator (fun _ ↦ B w) z := by
+        rw [lintegral_tsum fun w : Γ ↦
+          (measurable_const.indicator (measurableSet_pseudoBall (w : ℂ) r)).aemeasurable]
+    _ = ∑' w : Γ, B w * volume (P w) := by
+        refine tsum_congr fun w ↦ ?_
+        rw [lintegral_indicator_const (measurableSet_pseudoBall w r)]
+    _ ≤ ∑' w : Γ, ENNReal.ofReal (D * (Real.pi * (r / (1 - r)) ^ 2)) *
+          ENNReal.ofReal (A w) := by
+        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        have hwD := hΓD w.2
+        have hw2 := one_sub_normSq_pos hwD
+        have hAw := hA w w.2
+        calc B w * volume (P w)
+            ≤ B w * ENNReal.ofReal (Real.pi * (r / (1 - r)) ^ 2 * (1 - ‖(w : ℂ)‖ ^ 2) ^ 2) := by
+              gcongr
+              exact t3a_volume_pseudoBall_le hwD hr hr1
+          _ = _ := by
+              rw [hB]
+              dsimp only
+              rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+              congr 1
+              field_simp
+    _ = _ := ENNReal.tsum_mul_left
+
+/-- `1/(1 − |z|²) ≤ ((1 + s)/(1 − s)) / (1 − |w|²)` on `Δ_ρ(w, s)`. -/
+theorem t3a_inv_one_sub_normSq_le {w z : ℂ} (hw : w ∈ 𝔻) (hz : z ∈ 𝔻) {s : ℝ} (hs1 : s < 1)
+    (hzw : pseudoHyp w z < s) :
+    1 / (1 - ‖z‖ ^ 2) ≤ (1 + s) / (1 - s) / (1 - ‖w‖ ^ 2) := by
+  have hz2 := one_sub_normSq_pos hz
+  have hw2 := one_sub_normSq_pos hw
+  have hs0 : 0 ≤ s := (pseudoHyp_nonneg w z).trans hzw.le
+  have hs1' : 0 < 1 - s := by linarith
+  have h := (one_sub_normSq_comparable hw hz hs1 hzw).1
+  rw [div_le_div_iff₀ hz2 hw2, one_mul]
+  calc 1 - ‖w‖ ^ 2 = (1 + s) / (1 - s) * ((1 - s) / (1 + s) * (1 - ‖w‖ ^ 2)) := by
+        field_simp
+    _ ≤ (1 + s) / (1 - s) * (1 - ‖z‖ ^ 2) := by gcongr
+
+/-- Steps 1–2: a smooth interpolant with controlled `∂̄`. -/
+theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodDiskWeight φ)
+    (hΓ : IsDiskSeparated Γ) {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w) :
+    ∃ C : ℝ, ∀ c : ℂ → ℂ, ∃ f : ℂ → ℂ, ContDiffOn ℝ 2 f 𝔻 ∧ (∀ w ∈ Γ, f w = c w) ∧
+      (∀ w ∈ Γ, DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2}) ∧
+      (∀ z ∈ 𝔻, dbar f z ≠ 0 → ∃ w ∈ Γ, ε₀ / 2 ≤ pseudoHyp w z ∧ pseudoHyp w z < ε₀) ∧
+      bergmanNormSq φ f ≤ ENNReal.ofReal C * diskSeqNormSq φ Γ c ∧
+      ∫⁻ z in 𝔻, ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2)) ≤
+        ENNReal.ofReal C * diskSeqNormSq φ Γ c := by
+  have hΓD := hΓ.1
+  have hΓc := hΓ.countable
+  obtain ⟨M, hM⟩ := hφ.invLap_bdd
+  have hM' : ∀ z ∈ 𝔻, |invLap φ z| ≤ M := fun z hz ↦ by
+    have h0 : 0 ≤ invLap φ z := mul_nonneg (sq_nonneg _) (hφ.lap_nonneg z hz)
+    rw [abs_of_nonneg h0]
+    exact hM z hz
+  obtain ⟨K, hK⟩ := disc_local_holo_approx hφ.contDiffOn hM' hε₀ hε₀1
+  have hK' : ∀ w : ℂ, ∃ G : ℂ → ℂ, w ∈ 𝔻 →
+      DifferentiableOn ℂ G {z ∈ 𝔻 | pseudoHyp w z < ε₀} ∧ G w = 0 ∧
+        ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G z).re| ≤ K := by
+    intro w
+    by_cases hw : w ∈ 𝔻
+    · obtain ⟨G, hG⟩ := hK w hw
+      exact ⟨G, fun _ ↦ hG⟩
+    · exact ⟨0, fun h ↦ absurd h hw⟩
+  choose G hG using hK'
+  have hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀} :=
+    fun w hw ↦ (hG w (hΓD hw)).1
+  have hG0 : ∀ w ∈ Γ, G w w = 0 := fun w hw ↦ (hG w (hΓD hw)).2.1
+  have hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K :=
+    fun w hw ↦ (hG w (hΓD hw)).2.2
+  obtain ⟨χc, hχs, hχ1, hχ0, hχb, Cχ, hCχ⟩ := exists_cutoff hε₀
+  set Q : ℝ := (1 + ε₀) / (1 - ε₀) with hQ_def
+  have hQ : 0 ≤ Q := by rw [hQ_def]; exact div_nonneg (by linarith) (by linarith)
+  set D : ℝ := (1 + Cχ ^ 2) * Real.exp K * Q with hD_def
+  have hD : 0 ≤ D := by positivity
+  refine ⟨D * (Real.pi * (ε₀ / (1 - ε₀)) ^ 2), fun c ↦ ?_⟩
+  have hA : ∀ w ∈ Γ, 0 ≤ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2) := fun w hw ↦ by
+    have := one_sub_normSq_pos (hΓD hw); positivity
+  -- the key algebraic step `X / (1 - |z|²) ≤ D A(w) / (1 - |w|²)²`
+  have hkey : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → ∀ X : ℝ, 0 ≤ X →
+      X ≤ (1 + Cχ ^ 2) * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) →
+      X / (1 - ‖z‖ ^ 2) ≤ D * (‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) /
+        (1 - ‖w‖ ^ 2) ^ 2 := by
+    intro w hw z hz hzw X hX hXle
+    have hw2 := one_sub_normSq_pos (hΓD hw)
+    have hinv := t3a_inv_one_sub_normSq_le (hΓD hw) hz hε₀1 hzw
+    have hz2 := one_sub_normSq_pos hz
+    calc X / (1 - ‖z‖ ^ 2) = X * (1 / (1 - ‖z‖ ^ 2)) := by ring
+      _ ≤ ((1 + Cχ ^ 2) * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w))) *
+            (Q / (1 - ‖w‖ ^ 2)) := by
+          gcongr
+      _ = _ := by rw [hD_def]; field_simp
+  refine ⟨t3a_glue Γ χc G c,
+    t3a_contDiffOn_glue hΓD hε₀ hsep hχs hχ0 hGd,
+    fun w hw ↦ t3a_glue_apply_of_mem hΓD hε₀ hsep hχ1 hχ0 hG0 hw,
+    fun w hw ↦ t3a_differentiableOn_glue hΓD hε₀ hsep hχ1 hχ0 hGd hw,
+    fun z hz ↦ t3a_dbar_glue_ne_zero hΓD hε₀ hsep hχ1 hχ0 hGd hz, ?_, ?_⟩
+  · unfold bergmanNormSq diskSeqNormSq
+    refine t3a_lintegral_le_of_forall_pseudoBall hΓc hΓD hε₀ hε₀1 hD
+      (fun z ↦ ‖t3a_glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
+      (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) hA ?_ ?_
+    · intro z hz hfar
+      rw [t3a_glue_eq_zero_of_far hχ0 fun w hw ↦ by linarith [hfar w hw]]
+      simp
+    · intro w hw z hz hzw
+      refine hkey w hw z hz hzw _ (by positivity) ?_
+      refine (t3a_glue_bound hΓD hsep hχ0 hχb hGb hw hz hzw).trans ?_
+      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+      nlinarith [Real.exp_pos K, sq_nonneg Cχ]
+  · unfold diskSeqNormSq
+    refine t3a_lintegral_le_of_forall_pseudoBall hΓc hΓD hε₀ hε₀1 hD
+      (fun z ↦ ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2))
+      (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) hA ?_ ?_
+    · intro z hz hfar
+      by_cases h0 : dbar (t3a_glue Γ χc G c) z = 0
+      · simp [h0]
+      · exfalso
+        obtain ⟨w, hw, -, hzw⟩ := t3a_dbar_glue_ne_zero hΓD hε₀ hsep hχ1 hχ0 hGd hz h0
+        linarith [hfar w hw]
+    · intro w hw z hz hzw
+      have hz2 := one_sub_normSq_pos hz
+      have hb := t3a_dbar_glue_bound hΓD hsep hχs hχ0 hCχ hGd hGb hw hz hzw (c := c) (φ := φ)
+      have e : ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) =
+          (‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2) /
+            (1 - ‖z‖ ^ 2) := by
+        field_simp
+      rw [e]
+      refine hkey w hw z hz hzw _ (by positivity) ?_
+      have hb' : ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2 ≤
+          Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) := by
+        rw [le_div_iff₀ (by positivity)] at hb
+        exact hb
+      refine hb'.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      nlinarith [Real.exp_pos K, sq_nonneg Cχ]
+
 end BOC
