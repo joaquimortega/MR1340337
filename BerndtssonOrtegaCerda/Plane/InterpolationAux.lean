@@ -487,8 +487,8 @@ theorem exists_cutoff {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
     simp only [cplx, Complex.norm_real, Real.norm_eq_abs]
     rw [abs_of_nonneg χ.nonneg]
     exact χ.le_one
-  · exact (hasCompactSupport_dbar (hasCompactSupport_cplx χ.hasCompactSupport)).exists_bound_of_continuous
-      (continuous_dbar (hs.of_le (by simp)))
+  · exact (hasCompactSupport_dbar (hasCompactSupport_cplx χ.hasCompactSupport))
+      |>.exists_bound_of_continuous (continuous_dbar (hs.of_le (by simp)))
 
 /-! ## Solving `∂̄`, removability, and the entire interpolant -/
 
@@ -612,7 +612,8 @@ theorem exists_entire_of_removable (hΓc : IsClosed Γ) (hε₀ : 0 < ε₀)
     (hfc : ∀ w ∈ Γ, f w = c w) :
     ∃ h : ℂ → ℂ, Differentiable ℂ h ∧ (∀ w ∈ Γ, h w = c w) ∧ ∀ z ∉ Γ, h z = H z := by
   classical
-  refine ⟨fun z ↦ if z ∈ Γ then c z else H z, ?_, fun w hw ↦ ite_eq_left hw, fun z hz ↦ ite_eq_right hz⟩
+  refine ⟨fun z ↦ if z ∈ Γ then c z else H z, ?_, fun w hw ↦ ite_eq_left hw,
+    fun z hz ↦ ite_eq_right hz⟩
   intro z
   by_cases hz : z ∈ Γ
   · obtain ⟨V, hVd, hV0, hVeq⟩ :=
