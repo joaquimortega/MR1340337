@@ -23,8 +23,9 @@ project:
     of Berndtsson [Be3], [Be2].
       - Theorem F is proved here, in the one-variable form needed (blueprint M21), so Theorem 5 is
         unconditional.
-      - Theorem G is not proved. Theorem 6 is proved conditionally on it, stated as an explicit
-        Prop hypothesis, never as an axiom.
+      - Theorem G is not proved. Theorem 6 is proved unconditionally all the same, with Theorem 2
+        of Ortega-Cerdà (2002), formalized in a companion project, in place of G (blueprint M23).
+        A version conditional on G, stated as an explicit Prop hypothesis, is also kept.
 
     Tools. The ∂̄-estimates used in the proofs are also formalized:
       - Hörmander's L² estimate on arbitrary open subsets of ℂ;
@@ -47,7 +48,7 @@ sources:
       - "Joaquim Ortega-Cerdà"
     id: "J. reine angew. Math. 464 (1995), 109–128; doi:10.1515/crll.1995.464.109"
     type: "article"
-    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorem 5; Theorem 6 conditional on Theorem G), Appendix (proof of Theorem E)"
+    location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorems 5, 6), Appendix (proof of Theorem E)"
     relationship: "formalizes"
     note: >-
       Faithful statements of Theorems 1–4 and E for C² weights. Hörmander's estimate, which the
@@ -86,15 +87,36 @@ sources:
     location: "Theorem 4 (p. 241), quoted as Theorem G on p. 126 of the article"
     relationship: "background"
     note: >-
-      Not proved. Used as an explicit hypothesis (BOC.TheoremG) of BOC.theorem6. It is stated for
+      Not proved. Used as an explicit hypothesis (BOC.TheoremG) of BOC.theorem6 only;
+      BOC.theorem6_uncond does not use it (it uses Ortega-Cerdà 2002, below). It is stated for
       C² weights with Δψ > 0, as in [Be2] (which assumes ψ ∈ C²). An independent referee checked it
       against the source: it is implied by [Be2, Theorem 4]. The article applies G to weights with
       log poles (NOTEBOOK N-30). The formalization avoids this by dividing out the nodes with a
       finite Blaschke product (blueprint M22). Proving G would need [Be2]'s ∂̄-Neumann kernel
       estimates, which use boundary regularity of the Dirichlet problem; this is not in Mathlib.
     author_endorsement: "n/a"
+  - title: "Multipliers and weighted ∂̄-estimates"
+    authors:
+      - "Joaquim Ortega-Cerdà"
+    id: "Rev. Mat. Iberoamericana 18 (2002), no. 2, 355–377; doi:10.4171/RMI/322; arXiv:math/9912139"
+    type: "article"
+    location: "Theorem 2 (the weighted sup estimate for ∂̄ in the disc)"
+    relationship: "background"
+    note: >-
+      Not assumed. Formalized in the companion project OrtegaCerdaMultipliers (Lake dependency,
+      ../RMI). Its uniform form OC.theorem2_uniform, through the bridge
+      OC.dbar_sup_estimate_C2_uniform for C² weights with δ ≤ Δ̃ψ₀ ≤ M, replaces Theorem G of [Be2]
+      in BOC.theorem6_uncond (blueprint M23). The multiplier method needs no boundary regularity.
+    author_endorsement: "n/a"
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/joaquimortega/MR1949832"
+    relationship: "other"
+    note: >-
+      Companion formalization of Ortega-Cerdà, Multipliers and weighted ∂̄-estimates (2002),
+      library OrtegaCerdaMultipliers, required by path (../RMI) in lakefile.toml. Its
+      OC.theorem2_uniform gives Theorem 6 without the external Theorem G (BOC.theorem6_uncond,
+      blueprint M23). It does not import this project.
 
 classification:
   arxiv: ["math.CV", "math.FA"]
@@ -106,9 +128,10 @@ status:
       - Proved unconditionally: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b), Theorem E (with its
         Appendix proof), Hörmander's estimate, Theorem F of [Be3] in the one-variable form needed
         (BOC.theoremF_holds), and Theorem 5 (BOC.theorem5_uncond).
-      - Proved conditionally: Theorem 6 (uniform norms in the disc), on the external Theorem G of
-        [Be2]. It is stated as an explicit Prop hypothesis (BOC.TheoremG), formulated so that it is
-        implied by the statement it comes from.
+      - Theorem 6 (uniform norms in the disc) is proved unconditionally as BOC.theorem6_uncond,
+        using the companion formalization of Ortega-Cerdà (2002), Theorem 2 (blueprint M23).
+        It is also proved (BOC.theorem6) conditionally on the external Theorem G of [Be2], stated
+        as an explicit Prop hypothesis (BOC.TheoremG) that is implied by its source.
       - Theorem 6 uses a corrected definition of interpolation for BF_φ(𝔻): as printed, the
         property fails for every infinite Γ (NOTEBOOK N-20).
   sorry_count: 0
@@ -203,6 +226,12 @@ status:
       literature_dependencies:
         - statement: "Theorem G = [Be2, Theorem 4] (sup-norm estimate for the canonical solution of ∂̄ in the disc with η = min((1−|z|)Δψ, 1/(1−|z|))), for weights ψ ∈ C²(𝔻) with Δψ > 0 and smooth compactly supported data; formalized as the hypothesis BOC.TheoremG"
           source: "Weighted estimates for ∂̄ in C"
+    - declaration: "BOC.theorem6_uncond"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -288,7 +317,7 @@ fidelity:
        - The local Riesz decomposition is replaced by a Cauchy-transform construction (blueprint
          M07).
        - Theorem 4 uses the invariant convolution with a smooth kernel close to ξ_r.
-    5. Section 4: Theorem 5 is unconditional; Theorem 6 is conditional on Theorem G.
+    5. Section 4: Theorems 5 and 6 are unconditional (Theorem 6 also in a form conditional on G).
        - Theorems F and G enter as Prop hypotheses of BOC.theorem5 and BOC.theorem6. TheoremF is
          then proved (BOC.theoremF_holds, blueprint M21), giving BOC.theorem5_uncond.
        - Both Props are restricted to smooth compactly supported data, with pointwise premises
@@ -299,6 +328,9 @@ fidelity:
        - Theorem 6 needs G only for smooth weights: the nodes are divided out with a finite
          Blaschke product (blueprint M22). This also bridges a small gap in the article, which
          applies G to weights with log poles (NOTEBOOK N-30).
+       - BOC.theorem6_uncond replaces G by Theorem 2 of Ortega-Cerdà (2002), formalized in a
+         companion project that is a Lake dependency (blueprint M23, NOTEBOOK I-21). Only some
+         solution of ∂̄ with a uniform weighted sup bound is needed, not the canonical one.
        - The definition of interpolation for BF_φ(𝔻) corrects an erratum of the paper (NOTEBOOK
          N-20: as printed, the property fails for every infinite Γ).
        - The paper's "normal family argument" is done with an Arzelà–Ascoli/ultrafilter argument.
@@ -402,15 +434,15 @@ alignment:
       status: "proved"
       note: "blueprint M21"
     - source: "Theorem 6 (Section 4)"
-      lean: "BOC.theorem6"
-      module: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
-      status: "literature-dependency"
-      note: "proved, with Theorem G of [Be2] (smooth weights, as in the source) as the explicit hypothesis BOC.TheoremG; Blaschke division of the nodes (blueprint M22); corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
+      lean: "BOC.theorem6_uncond (and BOC.theorem6 : TheoremG → …)"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean"
+      status: "proved"
+      note: "BOC.theorem6_uncond uses OC.theorem2_uniform (Ortega-Cerdà 2002, companion project ../RMI) instead of Theorem G (blueprint M23); BOC.theorem6 keeps Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG (blueprint M22). Blaschke division of the nodes; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
     - source: "Theorems F and G (quoted on pp. 125–126)"
       lean: "BOC.TheoremF, BOC.TheoremG"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "literature-dependency"
-      note: "Prop formulations implied by their sources; see blueprint M20 §1 and M22 §1. TheoremF is proved (BOC.theoremF_holds, M21); TheoremG remains a hypothesis."
+      note: "Prop formulations implied by their sources; see blueprint M20 §1 and M22 §1. TheoremF is proved (BOC.theoremF_holds, M21). TheoremG is not proved; it is a hypothesis of BOC.theorem6 only, and BOC.theorem6_uncond avoids it (M23)."
     - source: "Canonical solutions, normal families (implicit in Section 4)"
       lean: "BOC.exists_canonicalSol, BOC.IsCanonicalSol.twist, BOC.IsWeakDbarSol.of_diff_finset, BOC.exists_holomorphic_clusterPt"
       module: "BerndtssonOrtegaCerda/Uniform/Canonical.lean"
