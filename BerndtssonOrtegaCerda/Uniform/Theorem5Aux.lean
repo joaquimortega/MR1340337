@@ -337,4 +337,110 @@ theorem t5_uniform_bound (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ
 
 end Uniform
 
+/-! ## Step 1: the glued interpolant and the canonical solution for a finite `S` -/
+
+section Finite
+
+theorem t5_contDiff_dbar_top {f : ℂ → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
+    ContDiff ℝ (⊤ : ℕ∞) (dbar f) := by
+  have h : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ f) := hf.fderiv_right (by simp)
+  have h1 : ContDiff ℝ (⊤ : ℕ∞) (fun z ↦ fderiv ℝ f z 1) := h.clm_apply contDiff_const
+  have hI : ContDiff ℝ (⊤ : ℕ∞) (fun z ↦ fderiv ℝ f z I) := h.clm_apply contDiff_const
+  exact contDiff_const.mul (h1.add (contDiff_const.mul hI))
+
+/-- Unsquared version of `norm_mul_exp_sq_mul_exp_le`. -/
+theorem t5_norm_mul_exp_le {φ : ℂ → ℝ} {K : ℝ} {cw g z w : ℂ}
+    (h : |φ z - φ w - 2 * g.re| ≤ K) :
+    ‖cw * Complex.exp g‖ * Real.exp (-φ z / 2) ≤
+      Real.exp (K / 2) * (‖cw‖ * Real.exp (-φ w / 2)) := by
+  rw [norm_mul, Complex.norm_exp, mul_assoc]
+  have : Real.exp g.re * Real.exp (-φ z / 2) ≤ Real.exp (K / 2) * Real.exp (-φ w / 2) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    exact Real.exp_le_exp.2 (by linarith [(abs_le.1 h).1])
+  calc ‖cw‖ * (Real.exp g.re * Real.exp (-φ z / 2))
+      ≤ ‖cw‖ * (Real.exp (K / 2) * Real.exp (-φ w / 2)) :=
+        mul_le_mul_of_nonneg_left this (norm_nonneg _)
+    _ = _ := by ring
+
+variable {Γ : Set ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ → ℂ → ℂ} {c : ℂ → ℂ}
+
+/-- Pointwise bound for the glued interpolant over a finite `S ⊆ Γ`. -/
+theorem t5_glue_le (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) (hχb : ∀ z, ‖χc z‖ ≤ 1) {φ : ℂ → ℝ} {K D : ℝ}
+    (hGb : ∀ w, ∀ z ∈ ball w ε₀, |φ z - φ w - 2 * (G w z).re| ≤ K) (hD : 0 ≤ D)
+    (hc : ∀ w ∈ Γ, ‖c w‖ * Real.exp (-φ w / 2) ≤ D) {S : Finset ℂ} (hS : ↑S ⊆ Γ) (z : ℂ) :
+    ‖glue ↑S χc G c z‖ * Real.exp (-φ z / 2) ≤ Real.exp (K / 2) * D := by
+  have hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w :=
+    fun v hv w hw ↦ hsep v (hS hv) w (hS hw)
+  by_cases hz : ∃ w ∈ (↑S : Set ℂ), z ∈ ball w ε₀
+  · obtain ⟨w, hw, hzw⟩ := hz
+    rw [glue_eq_of_mem_ball hε₀ hsepS hχ0 hw hzw, norm_mul, mul_assoc]
+    calc ‖χc (z - w)‖ * (‖c w * Complex.exp (G w z)‖ * Real.exp (-φ z / 2))
+        ≤ 1 * (Real.exp (K / 2) * (‖c w‖ * Real.exp (-φ w / 2))) :=
+          mul_le_mul (hχb _) (t5_norm_mul_exp_le (hGb w z hzw)) (by positivity) zero_le_one
+      _ ≤ Real.exp (K / 2) * D := by
+          rw [one_mul]; exact mul_le_mul_of_nonneg_left (hc w (hS hw)) (Real.exp_pos _).le
+  · push Not at hz
+    rw [glue_eq_zero_of_far hχ0 fun w hw ↦ ?_, norm_zero, zero_mul]
+    · positivity
+    · have := hz w hw
+      rw [mem_ball, dist_eq_norm, not_lt] at this
+      linarith
+
+/-- Pointwise bound for `∂̄` of the glued interpolant against the weight `ψ_S`, uniform in `S`. -/
+theorem t5_dbar_glue_le {a b : ℝ} (hΓ : IsSeparated Γ) (ha : 0 < a) (hab : a < b)
+    (hε₀ : 0 < ε₀) (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w) {φ : ℂ → ℝ} {C₂ : ℝ}
+    (hC₂ : ∀ z, (∀ w ∈ Γ, ε₀ / 2 ≤ ‖z - w‖) → φ z - C₂ ≤ interpWeight φ Γ a b z)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {Cχ : ℝ} (hCχ : ∀ z, ‖dbar χc z‖ ≤ Cχ) {K D : ℝ}
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀))
+    (hGb : ∀ w, ∀ z ∈ ball w ε₀, |φ z - φ w - 2 * (G w z).re| ≤ K) (hD : 0 ≤ D)
+    (hc : ∀ w ∈ Γ, ‖c w‖ * Real.exp (-φ w / 2) ≤ D) {S : Finset ℂ} (hS : ↑S ⊆ Γ) (z : ℂ) :
+    ‖dbar (glue ↑S χc G c) z‖ * Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤
+      Cχ * Real.exp (K / 2) * D * Real.exp (C₂ / 2) := by
+  have hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w :=
+    fun v hv w hw ↦ hsep v (hS hv) w (hS hw)
+  have hCχ0 : 0 ≤ Cχ := (norm_nonneg _).trans (hCχ 0)
+  by_cases h0 : dbar (glue ↑S χc G c) z = 0
+  · rw [h0, norm_zero, zero_mul]
+    positivity
+  obtain ⟨w, hw, h1, h2⟩ := dbar_glue_ne_zero hε₀ hsepS hχ1 hχ0 hGd h0
+  have hzw : z ∈ ball w ε₀ := by rwa [mem_ball, dist_eq_norm]
+  have hall : ∀ v ∈ Γ, ε₀ / 2 ≤ ‖z - v‖ := by
+    intro v hv
+    by_cases hvw : v = w
+    · rw [hvw]; exact h1
+    · have := lt_norm_sub_of_sep hsep (hS hw) hv hvw (z := z) (r := ε₀) hzw
+      linarith
+  have hψ := t5_logPoleWeight_ge hΓ ha hab (half_pos hε₀) hC₂ hS hall
+  have hexp : Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2) ≤
+      Real.exp (-φ z / 2) * Real.exp (C₂ / 2) := by
+    rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by linarith)
+  rw [dbar_glue_eq hε₀ hsepS hχs hχ0 hGd hw hzw, norm_mul]
+  calc ‖dbar χc (z - w)‖ * ‖c w * Complex.exp (G w z)‖ *
+        Real.exp (-logPoleWeight (t5Psi0 φ a b S) S z / 2)
+      ≤ Cχ * ‖c w * Complex.exp (G w z)‖ * (Real.exp (-φ z / 2) * Real.exp (C₂ / 2)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_right (hCχ _) (norm_nonneg _)) hexp (by positivity)
+          (by positivity)
+    _ = Cχ * (‖c w * Complex.exp (G w z)‖ * Real.exp (-φ z / 2)) * Real.exp (C₂ / 2) := by ring
+    _ ≤ Cχ * (Real.exp (K / 2) * D) * Real.exp (C₂ / 2) := by
+        refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hCχ0) (Real.exp_pos _).le
+        exact (t5_norm_mul_exp_le (hGb w z hzw)).trans
+          (mul_le_mul_of_nonneg_left (hc w (hS hw)) (Real.exp_pos _).le)
+    _ = _ := by ring
+
+/-- `∂̄` of the glued interpolant over a finite `S` vanishes outside a closed ball. -/
+theorem t5_dbar_glue_support (hε₀ : 0 < ε₀) {S : Finset ℂ}
+    (hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w)
+    (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w, DifferentiableOn ℂ (G w) (ball w ε₀)) {z : ℂ}
+    (hz : dbar (glue ↑S χc G c) z ≠ 0) : z ∈ closedBall 0 (ε₀ + ∑ w ∈ S, ‖w‖) := by
+  obtain ⟨w, hw, -, h2⟩ := dbar_glue_ne_zero hε₀ hsepS hχ1 hχ0 hGd hz
+  have h3 : ‖w‖ ≤ ∑ v ∈ S, ‖v‖ := Finset.single_le_sum (fun v _ ↦ norm_nonneg v) hw
+  rw [mem_closedBall, dist_zero_right]
+  have := norm_le_norm_sub_add z w
+  linarith
+
+end Finite
+
 end BOC
