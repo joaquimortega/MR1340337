@@ -600,7 +600,7 @@ theorem t4_conv_eq (f K : ℂ → ℝ) {z : ℂ} (hz : z ∈ 𝔻) :
 
 /-- A function continuous on `closedBall 0 r₁ ⊂ 𝔻` and vanishing on the rest of `𝔻` is integrable
 on `𝔻`. -/
-theorem t4_integrableOn_disc {F : ℂ → ℝ} {r₁ : ℝ} (_hr₁ : r₁ < 1)
+theorem t4_integrableOn_disc {F : ℂ → ℝ} {r₁ : ℝ}
     (hF : ContinuousOn F (closedBall 0 r₁)) (h0 : ∀ w ∈ 𝔻, r₁ < ‖w‖ → F w = 0) :
     IntegrableOn F 𝔻 :=
   (hF.integrableOn_compact (isCompact_closedBall 0 r₁)).of_forall_sdiff_eq_zero
@@ -695,13 +695,13 @@ theorem t4_abs_sub_conv_le (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ
   have hvan : ∀ (F : ℂ → ℝ), ∀ w ∈ 𝔻, r₁ < ‖w‖ → t4_rad κ w * F w = 0 := fun F w _ hw ↦ by
     rw [hK0 w hw.le, zero_mul]
   have i1 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w * φ (mobius z w)) 𝔻 :=
-    t4_integrableOn_disc (by linarith) ((hcK.continuousOn.mul hcD).mul hcφ) fun w hw h ↦ by
+    t4_integrableOn_disc ((hcK.continuousOn.mul hcD).mul hcφ) fun w hw h ↦ by
       rw [hK0 w h.le]; ring
   have i2 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w) 𝔻 :=
-    t4_integrableOn_disc (by linarith) (hcK.continuousOn.mul hcD) fun w hw h ↦ by
+    t4_integrableOn_disc (hcK.continuousOn.mul hcD) fun w hw h ↦ by
       rw [hK0 w h.le]; ring
   have i3 : IntegrableOn (fun w ↦ t4_rad κ w * invDensity w * (Gt w).re) 𝔻 :=
-    t4_integrableOn_disc (by linarith) ((hcK.continuousOn.mul hcD).mul hcGt) fun w hw h ↦ by
+    t4_integrableOn_disc ((hcK.continuousOn.mul hcD).mul hcGt) fun w hw h ↦ by
       rw [hK0 w h.le]; ring
   -- the harmonic part integrates to zero
   have hE : ∫ w in 𝔻, t4_rad κ w * invDensity w * (Gt w).re = 0 := by
