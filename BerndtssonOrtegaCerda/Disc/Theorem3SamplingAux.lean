@@ -801,6 +801,144 @@ theorem continuous_t3bBeta (hε : 0 < ε) : Continuous (t3bBeta ε) :=
     ((isProfile_planeProfile (eps_sq_div_four_pos hε)
       (eps_sq_div_four_lt hε)).continuous.comp (continuous_norm.pow 2))
 
+theorem t3b_sqrt_lt_one {b : ℝ} (hb : b < 1) : Real.sqrt b < 1 :=
+  (Real.sqrt_lt' one_pos).2 (by rw [one_pow]; exact hb)
+
+theorem t3b_contDiffOn_tsum_Q {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b)
+    (hb1 : b < 1) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) :
+    ContDiffOn ℝ 2 (fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z)) 𝔻 := by
+  intro z₀ hz₀
+  obtain ⟨T, hT, -, hev⟩ := t3b_eventually_tsum_eq_sum hΓ (t3b_sqrt_lt_one hb1)
+    (F := fun w z ↦ t3bQ p b ε (mobius w z))
+    (fun _ _ _ _ h ↦ t3bQ_eq_zero_of_le_norm hp hε hεb h) hz₀
+  have : ContDiffAt ℝ 2 (fun z ↦ ∑ w ∈ T, t3bQ p b ε (mobius w z)) z₀ :=
+    ContDiffAt.sum fun w hw ↦ (((contDiff_t3bQ hp hε).of_le (by simp)).contDiffAt).comp z₀
+      (contDiffAt_mobius (hΓ.1 (hT hw)) hz₀)
+  exact (this.congr_of_eventuallyEq (hev.mono fun z hz ↦ hz.2)).contDiffWithinAt
+
+theorem t3b_invLap_tsum_Q {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b)
+    (hb1 : b < 1) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) {z : ℂ} (hz : z ∈ 𝔻) :
+    invLap (fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z)) z =
+      ∑' w : Γ, (t3bBeta ε (mobius w z) - t3bKappa p (mobius w z)) := by
+  obtain ⟨T, hT, hfar, hev⟩ := t3b_eventually_tsum_eq_sum hΓ (t3b_sqrt_lt_one hb1)
+    (F := fun w z ↦ t3bQ p b ε (mobius w z))
+    (fun _ _ _ _ h ↦ t3bQ_eq_zero_of_le_norm hp hε hεb h) hz
+  have hC : ∀ w ∈ T, ContDiffAt ℝ 2 (fun z ↦ t3bQ p b ε (mobius w z)) z := fun w hw ↦
+    (((contDiff_t3bQ hp hε).of_le (by simp)).contDiffAt).comp z
+      (contDiffAt_mobius (hΓ.1 (hT hw)) hz)
+  have e1 : invLap (fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z)) z =
+      ∑ w ∈ T, invLap (fun z ↦ t3bQ p b ε (mobius w z)) z := by
+    unfold invLap
+    rw [lap_congr (hev.mono fun z hz ↦ hz.2),
+      lap_sum_finset (F := fun w z ↦ t3bQ p b ε (mobius w z)) T hC, Finset.mul_sum]
+  rw [e1, t3b_tsum_eq_sum (g := fun w ↦ t3bBeta ε (mobius w z) - t3bKappa p (mobius w z)) hT
+    fun w hwΓ hwT ↦ ?_]
+  · exact Finset.sum_congr rfl fun w hw ↦ invLap_t3bQ_comp_mobius hp hε (hΓ.1 (hT hw)) hz
+  · have h := hfar w hwΓ hwT
+    have hεb' : ε ≤ Real.sqrt b := Real.le_sqrt_of_sq_le hεb
+    rw [t3bBeta_eq_zero hε (hεb'.trans h), t3bKappa_eq_zero hp h, sub_zero]
+
+/-- Properties of the sampling weight (blueprint M17.3 and M18(b).1). -/
+theorem t3b_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
+    (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b) (hb1 : b < 1) {t₁ : ℝ} (ht₁ : 0 < t₁)
+    (ht₁b : t₁ ≤ b) (hp0 : ∀ t ≤ t₁, p t = 0) :
+    ∃ ε₁ > 0, ∃ C₁ : ℝ, ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ ε ∈ Set.Ioc (0 : ℝ) ε₁,
+      ContDiffOn ℝ 2 (t3bWeight φ Γ p b t ε) 𝔻 ∧
+      (∀ z, t3bWeight φ Γ p b t ε z ≤ φ z) ∧
+      (∃ Cε : ℝ, ∀ z ∈ 𝔻, φ z - Cε ≤ t3bWeight φ Γ p b t ε z) ∧
+      (∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε →
+        |t3bWeight φ Γ p b t ε z - φ z - t * Real.log (ε ^ 2)| ≤ C₁) ∧
+      (∀ z ∈ 𝔻, invLap (t3bWeight φ Γ p b t ε) z =
+        invLap φ z + t * ∑' w : Γ, (t3bBeta ε (mobius w z) - t3bKappa p (mobius w z))) := by
+  obtain ⟨hΓ𝔻, εs, hεs0, hsep⟩ := id hΓ
+  have hsb := t3b_sqrt_lt_one hb1
+  obtain ⟨N, hN⟩ := hΓ.exists_ncard_le hsb
+  obtain ⟨Cown, hCown0, hown⟩ := exists_abs_t3bQ_sub_log_le hp
+  obtain ⟨Cfar, hCfar0, hfar⟩ := exists_abs_t3bQ_far_le hp (half_pos hεs0)
+  refine ⟨min (Real.sqrt t₁) (εs / 2), lt_min (Real.sqrt_pos.2 ht₁) (half_pos hεs0),
+    Cown + N * Cfar, fun t ht ε hε ↦ ?_⟩
+  obtain ⟨ht0, ht1⟩ := ht
+  obtain ⟨hε0, hε1⟩ := hε
+  have hεt : ε ^ 2 ≤ t₁ := (Real.le_sqrt hε0.le ht₁.le).1 (hε1.trans (min_le_left _ _))
+  have hεb : ε ^ 2 ≤ b := hεt.trans ht₁b
+  have hεs : ε ≤ εs / 2 := hε1.trans (min_le_right _ _)
+  have hεsb : ε ≤ Real.sqrt b := Real.le_sqrt_of_sq_le hεb
+  set S : ℂ → ℝ := fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z) with hS
+  have hψ : t3bWeight φ Γ p b t ε = fun z ↦ φ z + t * S z := rfl
+  have hSC : ContDiffOn ℝ 2 S 𝔻 := t3b_contDiffOn_tsum_Q hΓ hp hb1 hε0 hεb
+  have hvan : ∀ z ∈ 𝔻, ∀ w ∈ Γ, Real.sqrt b ≤ pseudoHyp z w →
+      t3bQ p b ε (mobius w z) = 0 := fun z _ w _ h ↦ by
+    rw [pseudoHyp_comm] at h
+    exact t3bQ_eq_zero_of_le_norm hp hε0 hεb h
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hψ]; exact hφ.add (contDiffOn_const.mul hSC)
+  · intro z
+    rw [hψ]
+    have : S z ≤ 0 := tsum_nonpos fun w ↦ t3bQ_nonpos hp hp0 hε0 hεt _
+    have : t * S z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht0.le this
+    linarith
+  · obtain ⟨CQ, hCQ0, hCQ⟩ := exists_abs_t3bQ_le hp hε0 hεb
+    refine ⟨N * CQ, fun z hz ↦ ?_⟩
+    have hb := t3b_abs_tsum_le hΓ hsb hN hz hCQ0 (g := fun w ↦ t3bQ p b ε (mobius w z))
+      (hvan z hz) (fun w _ ↦ hCQ _)
+    have h1 : -(N * CQ) ≤ S z := (abs_le.1 hb).1
+    have hNC : 0 ≤ (N : ℝ) * CQ := by positivity
+    rw [hψ]
+    nlinarith
+  · intro w₀ hw₀ z hz hzw₀
+    have hS_eq := t3b_tsum_eq_sum_pseudoBall hΓ hsb hz
+      (g := fun w ↦ t3bQ p b ε (mobius w z)) (hvan z hz)
+    set T := (hΓ.finite_pseudoBall hsb z hz).toFinset with hT
+    have hw₀T : w₀ ∈ T := by
+      rw [hT, Set.Finite.mem_toFinset]
+      refine ⟨hw₀, ?_⟩
+      rw [pseudoHyp_comm]; linarith
+    have hSz : S z = t3bQ p b ε (mobius w₀ z) + ∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z) := by
+      rw [Finset.add_sum_erase T (fun w ↦ t3bQ p b ε (mobius w z)) hw₀T]
+      exact hS_eq
+    have h1 : |t3bQ p b ε (mobius w₀ z) - Real.log (ε ^ 2)| ≤ Cown := hown ε hε0 hεb _ hzw₀
+    have h2 : |∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)| ≤ N * Cfar := by
+      calc |∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)|
+          ≤ ∑ w ∈ T.erase w₀, |t3bQ p b ε (mobius w z)| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ w ∈ T.erase w₀, Cfar := Finset.sum_le_sum fun w hw ↦ by
+            rw [Finset.mem_erase, hT, Set.Finite.mem_toFinset] at hw
+            have hd := hsep w hw.2.1 w₀ hw₀ hw.1
+            have htri := pseudoHyp_triangle (hΓ𝔻 hw.2.1) hz (hΓ𝔻 hw₀)
+            have hzw0' : pseudoHyp z w₀ < ε := by rw [pseudoHyp_comm]; exact hzw₀
+            have hwz : εs / 2 ≤ ‖mobius w z‖ := by
+              show εs / 2 ≤ pseudoHyp w z
+              linarith
+            exact hfar ε hε0 _ hwz (hεs.trans hwz)
+        _ = (T.erase w₀).card * Cfar := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ N * Cfar := by
+            gcongr ?_ * _
+            calc ((T.erase w₀).card : ℝ) ≤ T.card := by
+                  exact_mod_cast Finset.card_erase_le
+              _ = {w ∈ Γ | pseudoHyp z w < Real.sqrt b}.ncard := by
+                  rw [hT, Set.ncard_eq_toFinset_card _ (hΓ.finite_pseudoBall hsb z hz)]
+              _ ≤ N := by exact_mod_cast hN z hz
+    have hb : |S z - Real.log (ε ^ 2)| ≤ Cown + N * Cfar := by
+      rw [hSz]
+      calc |t3bQ p b ε (mobius w₀ z) + ∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z) -
+            Real.log (ε ^ 2)| =
+          |(t3bQ p b ε (mobius w₀ z) - Real.log (ε ^ 2)) +
+            ∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)| := by congr 1; ring
+        _ ≤ _ := (abs_add_le _ _).trans (add_le_add h1 h2)
+    rw [hψ]
+    show |φ z + t * S z - φ z - t * Real.log (ε ^ 2)| ≤ Cown + N * Cfar
+    rw [show φ z + t * S z - φ z - t * Real.log (ε ^ 2) = t * (S z - Real.log (ε ^ 2)) by ring,
+      abs_mul, abs_of_pos ht0]
+    calc t * |S z - Real.log (ε ^ 2)| ≤ 1 * |S z - Real.log (ε ^ 2)| := by gcongr
+      _ ≤ Cown + N * Cfar := by rw [one_mul]; exact hb
+  · intro z hz
+    have hzn := isOpen_ball.mem_nhds hz
+    have := t3b_invLap_tsum_Q hΓ hp hb1 hε0 hεb hz
+    rw [hψ, ← this]
+    unfold invLap
+    rw [lap_add (φ := φ) (ψ := fun z ↦ t * S z) (hφ.contDiffAt hzn)
+      ((contDiffOn_const.mul hSC).contDiffAt hzn), lap_const_mul t (hSC.contDiffAt hzn)]
+    ring
+
 end weight
 
 end BOC
