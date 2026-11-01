@@ -326,4 +326,183 @@ theorem t4_tsupport_bump {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
   rw [(t4_bump ha hab).tsupport_eq]
   exact closedBall_subset_ball hb
 
+/-! ### Radial kernels -/
+
+/-- The radial function `w ↦ κ(|w|²)`. -/
+def t4_rad (κ : ℝ → ℝ) (w : ℂ) : ℝ := κ (‖w‖ ^ 2)
+
+section Radial
+
+variable {κ : ℝ → ℝ} {τ : ℝ}
+
+theorem t4_rad_mobius_comm (κ : ℝ → ℝ) (z ζ : ℂ) :
+    t4_rad κ (mobius z ζ) = t4_rad κ (mobius ζ z) := by
+  unfold t4_rad
+  rw [show ‖mobius z ζ‖ = ‖mobius ζ z‖ from pseudoHyp_comm z ζ]
+
+theorem t4_contDiff_rad (hκ : ContDiff ℝ 2 κ) : ContDiff ℝ 2 (t4_rad κ) :=
+  hκ.comp (contDiff_norm_sq ℝ)
+
+theorem t4_invLap_rad_eq_zero (hκ0 : ∀ t, τ ≤ t → κ t = 0) {w : ℂ} (hw : τ < ‖w‖ ^ 2) :
+    invLap (t4_rad κ) w = 0 := by
+  have hev : t4_rad κ =ᶠ[𝓝 w] fun _ ↦ 0 := by
+    have : IsOpen {w' : ℂ | τ < ‖w'‖ ^ 2} := isOpen_lt continuous_const (by fun_prop)
+    filter_upwards [this.mem_nhds hw] with w' hw'
+    exact hκ0 _ (le_of_lt hw')
+  unfold invLap
+  rw [lap_congr hev]
+  simp [lap]
+
+theorem t4_invLap_rad_congr (hκ : ContDiff ℝ 2 κ) {a b : ℂ} (h : ‖a‖ = ‖b‖) :
+    invLap (t4_rad κ) a = invLap (t4_rad κ) b := by
+  unfold invLap t4_rad
+  rw [lap_comp_normSq hκ.contDiffAt, lap_comp_normSq hκ.contDiffAt, h]
+
+theorem t4_contDiffOn_rad_mobius (hκ : ContDiff ℝ 2 κ) :
+    ContDiffOn ℝ 2 (fun q : ℂ × ℂ ↦ t4_rad κ (mobius q.1 q.2)) (𝔻 ×ˢ 𝔻) := by
+  intro p hp
+  have hne := one_sub_conj_mul_ne_zero_of_mem hp.1 hp.2
+  exact ((t4_contDiff_rad hκ).contDiffAt.comp p
+    (t4_contDiffAt_mobius_joint hne)).contDiffWithinAt
+
+/-- `lap (K ∘ φ_a) = π · Δ̃K(φ_a) · invDensity`. -/
+theorem t4_lap_rad_comp_mobius (hκ : ContDiff ℝ 2 κ) {a ζ : ℂ} (ha : a ∈ 𝔻) (hζ : ζ ∈ 𝔻) :
+    lap (fun x ↦ t4_rad κ (mobius a x)) ζ =
+      Real.pi * (invLap (t4_rad κ) (mobius a ζ) * invDensity ζ) := by
+  have h := invLap_comp_mobius (u := t4_rad κ) ha hζ (t4_contDiff_rad hκ).contDiffAt
+  rw [t4_lap_eq hζ, ← h]
+  rfl
+
+end Radial
+
+theorem t4_exists_cutoff {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
+    ∃ χ : ℂ → ℝ, ContDiff ℝ 2 χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ 𝔻 ∧
+      (∀ x, ‖x‖ ≤ a → χ x = 1) ∧ (∀ x, b ≤ ‖x‖ → χ x = 0) :=
+  ⟨t4_bump ha hab, (t4_bump ha hab).contDiff, (t4_bump ha hab).hasCompactSupport,
+    t4_tsupport_bump ha hab hb, fun _ hx ↦ t4_bump_eq_one ha hab hx,
+    fun _ hx ↦ t4_bump_eq_zero ha hab hx⟩
+
+theorem t4_eventually_eq_one {χ : ℂ → ℝ} {a : ℝ} (h1 : ∀ x, ‖x‖ ≤ a → χ x = 1) {x : ℂ}
+    (hx : ‖x‖ < a) : ∀ᶠ y in 𝓝 x, χ y = 1 := by
+  filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hx)] with y hy
+  exact h1 y (mem_ball_zero_iff.1 hy).le
+
+/-! ### Regularity of the invariant convolution and its invariant Laplacian -/
+
+/-- Invariant convolution (same body as `BOC.invConv` in `Disc/Theorem4.lean`, which is defined
+downstream of this file; the two agree definitionally). -/
+def t4_conv (f : ℂ → ℝ) (K : ℂ → ℝ) (z : ℂ) : ℝ :=
+  ∫ ζ in 𝔻, K (mobius z ζ) * f ζ * invDensity ζ
+
+section Conv
+
+variable {κ : ℝ → ℝ} {τ : ℝ}
+
+/-- Local representation of `φ ∗ K` as a parametric integral of a jointly smooth, compactly
+supported kernel; this gives `C²` regularity and `Δ̃(φ ∗ K)(z) = ∫ Δ̃K(φ_z ζ) φ(ζ) dλ(ζ)`.
+Only continuity of `φ` is needed. -/
+theorem t4_t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
+    (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContinuousOn φ 𝔻) {z₀ : ℂ}
+    (hz₀ : z₀ ∈ 𝔻) :
+    ContDiffAt ℝ 2 (t4_conv φ (t4_rad κ)) z₀ ∧
+      invLap (t4_conv φ (t4_rad κ)) z₀ =
+        ∫ ζ in 𝔻, invLap (t4_rad κ) (mobius z₀ ζ) * φ ζ * invDensity ζ := by
+  have hz₀1 := norm_lt_one_of_mem_disc hz₀
+  have hz₀0 := norm_nonneg z₀
+  obtain ⟨ρ₁, hRρ, hρ1, hsupp⟩ :=
+    t4_setup (R := (‖z₀‖ + 1) / 2) hτ0 hτ (by positivity) (by linarith)
+  have hR : ‖z₀‖ < (‖z₀‖ + 1) / 2 := by linarith
+  obtain ⟨χ, hχc, -, hχts, hχ1, hχ0⟩ :=
+    t4_exists_cutoff (a := (1 + ρ₁) / 2) (b := (3 + ρ₁) / 4) (by linarith) (by linarith)
+      (by linarith)
+  have hK0 : ∀ z ζ : ℂ, ‖z‖ < (‖z₀‖ + 1) / 2 → ζ ∈ 𝔻 → ρ₁ < ‖ζ‖ →
+      t4_rad κ (mobius z ζ) = 0 := by
+    intro z ζ hz hζ hρ
+    apply hκ0
+    by_contra hlt
+    exact absurd (hsupp z ζ hz hζ (not_le.1 hlt).le) (not_le.2 hρ)
+  have hL0 : ∀ z ζ : ℂ, ‖z‖ < (‖z₀‖ + 1) / 2 → ζ ∈ 𝔻 → ρ₁ < ‖ζ‖ →
+      invLap (t4_rad κ) (mobius z ζ) = 0 := by
+    intro z ζ hz hζ hρ
+    apply t4_invLap_rad_eq_zero hκ0
+    by_contra hle
+    exact absurd (hsupp z ζ hz hζ (not_lt.1 hle)) (not_le.2 hρ)
+  -- the joint kernel
+  obtain ⟨J, hJ_def⟩ : ∃ J : ℂ → ℂ → ℝ,
+      J = fun z ζ ↦ (χ z * χ ζ) * t4_rad κ (mobius z ζ) := ⟨_, rfl⟩
+  have hJ : ContDiff ℝ 2 (Function.uncurry J) := by
+    have hts : tsupport (fun q : ℂ × ℂ ↦ χ q.1 * χ q.2) ⊆ 𝔻 ×ˢ 𝔻 := by
+      refine (closure_minimal ?_ ((isClosed_tsupport χ).prod (isClosed_tsupport χ))).trans
+        (prod_mono hχts hχts)
+      intro q hq
+      exact ⟨subset_tsupport _ (left_ne_zero_of_mul hq),
+        subset_tsupport _ (right_ne_zero_of_mul hq)⟩
+    rw [hJ_def]
+    exact t4_contDiff_mul_of_tsupport (isOpen_ball.prod isOpen_ball)
+      ((hχc.comp contDiff_fst).mul (hχc.comp contDiff_snd)) (t4_contDiffOn_rad_mobius hκ) hts
+  have hJc : HasCompactSupport (Function.uncurry J) := by
+    refine HasCompactSupport.intro ((isCompact_closedBall (0 : ℂ) ((3 + ρ₁) / 4)).prod
+      (isCompact_closedBall (0 : ℂ) ((3 + ρ₁) / 4))) fun q hq ↦ ?_
+    rw [mem_prod, not_and_or, mem_closedBall_zero_iff, mem_closedBall_zero_iff, not_le,
+      not_le] at hq
+    simp only [Function.uncurry, hJ_def]
+    rcases hq with h | h
+    · rw [hχ0 _ h.le, zero_mul, zero_mul]
+    · rw [hχ0 _ h.le, mul_zero, zero_mul]
+  -- the density
+  have hsub : closedBall (0 : ℂ) ρ₁ ⊆ 𝔻 := closedBall_subset_ball hρ1
+  obtain ⟨h, hh_def⟩ : ∃ h : ℂ → ℝ,
+      h = (closedBall (0 : ℂ) ρ₁).indicator (fun ζ ↦ φ ζ * invDensity ζ) := ⟨_, rfl⟩
+  have hh : Integrable h := by
+    rw [hh_def, integrable_indicator_iff measurableSet_closedBall]
+    exact ((hφ.mul t4_continuousOn_invDensity).mono hsub).integrableOn_compact
+      (isCompact_closedBall 0 ρ₁)
+  -- local representation
+  have hEq : ∀ z, ‖z‖ < (‖z₀‖ + 1) / 2 → t4_conv φ (t4_rad κ) z = ∫ ζ, h ζ * J z ζ := by
+    intro z hz
+    unfold t4_conv
+    rw [← integral_indicator measurableSet_ball]
+    congr 1; ext ζ
+    by_cases hζ : ζ ∈ closedBall (0 : ℂ) ρ₁
+    · have hζ' := mem_closedBall_zero_iff.1 hζ
+      rw [indicator_of_mem (hsub hζ), hh_def, indicator_of_mem hζ, hJ_def]
+      simp only
+      rw [hχ1 z (by linarith), hχ1 ζ (by linarith)]
+      ring
+    · rw [hh_def, indicator_of_notMem hζ, zero_mul]
+      by_cases hζ𝔻 : ζ ∈ 𝔻
+      · rw [indicator_of_mem hζ𝔻,
+          hK0 z ζ hz hζ𝔻 (not_le.1 (mt mem_closedBall_zero_iff.2 hζ)), zero_mul, zero_mul]
+      · rw [indicator_of_notMem hζ𝔻]
+  have hEv : t4_conv φ (t4_rad κ) =ᶠ[𝓝 z₀] fun z ↦ ∫ ζ, h ζ * J z ζ := by
+    filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hR)] with z hz
+    exact hEq z (mem_ball_zero_iff.1 hz)
+  refine ⟨(t4_contDiff_integral hJ hJc hh).contDiffAt.congr_of_eventuallyEq hEv, ?_⟩
+  rw [show invLap (t4_conv φ (t4_rad κ)) z₀ =
+      (1 - ‖z₀‖ ^ 2) ^ 2 * lap (t4_conv φ (t4_rad κ)) z₀ from rfl, lap_congr hEv, t4_lap_integral hJ hJc hh z₀, ← integral_const_mul,
+    ← integral_indicator measurableSet_ball]
+  congr 1; ext ζ
+  by_cases hζ : ζ ∈ closedBall (0 : ℂ) ρ₁
+  · have hζ' := mem_closedBall_zero_iff.1 hζ
+    have hζ𝔻 := hsub hζ
+    rw [indicator_of_mem hζ𝔻, hh_def, indicator_of_mem hζ]
+    have hev : (fun z ↦ J z ζ) =ᶠ[𝓝 z₀] fun z ↦ t4_rad κ (mobius ζ z) := by
+      filter_upwards [t4_eventually_eq_one hχ1 (show ‖z₀‖ < (1 + ρ₁) / 2 by linarith)]
+        with z hz
+      rw [hJ_def]
+      simp only
+      rw [hz, hχ1 ζ (by linarith), one_mul, one_mul, t4_rad_mobius_comm]
+    rw [lap_congr hev, t4_lap_rad_comp_mobius hκ hζ𝔻 hz₀,
+      t4_invLap_rad_congr hκ (show ‖mobius ζ z₀‖ = ‖mobius z₀ ζ‖ from pseudoHyp_comm ζ z₀)]
+    have h1 := one_sub_normSq_pos hz₀
+    unfold invDensity
+    field_simp
+  · rw [hh_def, indicator_of_notMem hζ, zero_mul, mul_zero]
+    by_cases hζ𝔻 : ζ ∈ 𝔻
+    · rw [indicator_of_mem hζ𝔻, hL0 z₀ ζ hR hζ𝔻 (not_le.1 (mt mem_closedBall_zero_iff.2 hζ)),
+        zero_mul, zero_mul]
+    · rw [indicator_of_notMem hζ𝔻]
+
+end Conv
+
 end BOC
