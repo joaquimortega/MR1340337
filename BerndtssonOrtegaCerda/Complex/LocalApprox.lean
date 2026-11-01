@@ -105,7 +105,46 @@ theorem exists_local_holo_approx {φ : ℂ → ℝ} {a : ℂ} {R R' M : ℝ} (hR
   obtain ⟨G, hGa, hG⟩ := hKd.isExactOn_ball.with_val_at a 0
   refine ⟨G, fun z hz ↦ (hG z hz).differentiableAt.differentiableWithinAt, hGa, ?_⟩
   -- Step 5: the mean value inequality for `F = φ - 2 Re G`.
-  sorry
+  set F : ℂ → ℝ := fun z ↦ φ z - 2 * (G z).re with hF_def
+  let L : ℂ → (ℂ →L[ℝ] ℝ) := fun z ↦ fderiv ℝ φ z -
+    (2 : ℝ) • (reCLM.comp (((1 : ℂ →L[ℂ] ℂ).smulRight (K z)).restrictScalars ℝ))
+  have hφd : ∀ z ∈ ball a R, DifferentiableAt ℝ φ z := fun z hz ↦
+    (hφat z (hsubR hz)).differentiableAt (by norm_num)
+  have hFd : ∀ z ∈ ball a R, HasFDerivAt F (L z) z := by
+    intro z hz
+    have hGd := (hG z hz).hasFDerivAt.restrictScalars ℝ
+    exact (hφd z hz).hasFDerivAt.sub ((reCLM.hasFDerivAt.comp z hGd).const_mul 2)
+  have hLb : ∀ z ∈ ball a R, ‖L z‖ ≤ 2 * (4 * M * R₂) := by
+    intro z hz
+    have hC : 0 ≤ 2 * (4 * M * R₂) := by
+      have : 0 ≤ R₂ := by linarith
+      positivity
+    refine ContinuousLinearMap.opNorm_le_bound _ hC (fun w ↦ ?_)
+    have hLw : L z w = 2 * (T z * w).re := by
+      simp only [L, _root_.sub_apply, _root_.smul_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+        ContinuousLinearMap.smulRight_apply, reCLM_apply,
+        smul_eq_mul, fderiv_real_eq_two_re_dz (hφd z hz) w, hK_def, Pi.sub_apply]
+      rw [show (1 : ℂ →L[ℂ] ℂ) w = w from rfl, mul_comm w, sub_mul, sub_re]
+      ring
+    rw [hLw, Real.norm_eq_abs, abs_mul, abs_two]
+    calc 2 * |(T z * w).re| ≤ 2 * ‖T z * w‖ := by gcongr; exact abs_re_le_norm _
+      _ = 2 * ‖T z‖ * ‖w‖ := by rw [norm_mul, mul_assoc]
+      _ ≤ 2 * (4 * M * R₂) * ‖w‖ := by gcongr; exact hTb z hz
+  intro z hz
+  have hmv := (convex_ball a R).norm_image_sub_le_of_norm_hasFDerivWithin_le
+    (fun x hx ↦ (hFd x hx).hasFDerivWithinAt) hLb (mem_ball_self hR) hz
+  have hFa : F a = φ a := by simp [hF_def, hGa]
+  rw [hFa, Real.norm_eq_abs] at hmv
+  have hza : ‖z - a‖ < R := mem_ball_iff_norm.mp hz
+  have hFz : φ z - φ a - 2 * (G z).re = F z - φ a := by simp only [hF_def]; ring
+  rw [hFz]
+  calc |F z - φ a| ≤ 2 * (4 * M * R₂) * ‖z - a‖ := hmv
+    _ ≤ 2 * (4 * M * R') * R := by
+        have : 0 ≤ R₂ := by linarith
+        have : 0 ≤ 2 * (4 * M * R') := by have := (hR.trans hRR').le; positivity
+        gcongr
+    _ ≤ 16 * M * R * R' := by nlinarith [mul_nonneg (mul_nonneg hM0 hR.le) (hR.trans hRR').le]
 
 /-- Local Bergman inequality for weighted norms [p. 117, "the other inequality is trivial"]. -/
 theorem norm_sq_mul_exp_le {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiff ℝ 2 φ) (hM : ∀ z, |lap φ z| ≤ M)
