@@ -65,7 +65,7 @@ theorem t5_of_isThin (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (�
 
 /-- **Theorem 5** (conditional on Theorem F of [Be3]): a uniformly separated sequence satisfying
 the hypothesis of Theorem 2(a) is interpolating for `BF_φ`. -/
-theorem theorem5 (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
+theorem theorem5_of_theoremF (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
     (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := by
   obtain ⟨r, hr, δ, hδ, hthin⟩ := ht
   obtain ⟨M, hM⟩ := abs_lap_le_of_goodWeight hφ

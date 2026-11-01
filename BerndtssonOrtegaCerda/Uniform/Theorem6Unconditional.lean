@@ -20,7 +20,7 @@ The definitions `𝔻`, `dbar`, `IsWeakDbarSol`, `lap` and `invLap` of the two p
 textually identical, so the bridge lemmas below hold by `rfl`.  The rest of the argument (the
 glued interpolant `f_S`, the Blaschke division, the normal-family limit, the smoothing of the
 weight) is that of M22; since the canonical solution is no longer used, the weight need not be
-measurable on `ℂ`, which removes the extension by `0` in `theorem6`.
+measurable on `ℂ`, which removes the extension by `0` in `theorem6_of_theoremG`.
 -/
 
 open MeasureTheory Metric Set Complex Filter
@@ -333,9 +333,9 @@ theorem t6u_isDiskBFInterpolating_of_thin {φ : ℂ → ℝ} (hφ : GoodDiskWeig
 
 /-- **Theorem 6** (unconditional): a separated sequence in the disc satisfying the hypothesis of
 Theorem 4(a) is interpolating for `BF_φ(𝔻)` (corrected definition, NOTEBOOK N-20).  This is
-`theorem6` without the hypothesis `TheoremG`: the weighted sup estimate for `∂̄` comes from
+`theorem6_of_theoremG` without the hypothesis `TheoremG`: the weighted sup estimate for `∂̄` comes from
 RMI's `OC.theorem2_uniform`. -/
-theorem theorem6_uncond (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+theorem theorem6 (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := by
   -- smoothing (Theorem 4)
   obtain ⟨r, hr, hr1, δ, hδ, hthin⟩ := ht
@@ -347,5 +347,10 @@ theorem theorem6_uncond (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set �
     exact (hthin z hz).trans_le (ENNReal.ofReal_le_ofReal (by linarith [(abs_le.1 h).1]))
   exact isDiskBFInterpolating_of_abs_sub_le hΓ.1 hC
     (t6u_isDiskBFInterpolating_of_thin hφ' hΓ hthin')
+
+/-- Alias of `theorem6` (its name before 2026-11-01). -/
+theorem theorem6_uncond (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ :=
+  theorem6 φ hφ Γ hΓ ht
 
 end BOC

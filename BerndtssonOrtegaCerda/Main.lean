@@ -28,16 +28,16 @@ This file only re-exports the modules containing the main results. All of them a
 * `BOC.theorem4b` — Thm 4(b): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theoremE` — Thm E (Ohsawa's L²-estimate in the disc) (`Disc/Ohsawa.lean`, M16);
 * `BOC.hormander` — Hörmander's L²-estimate for `∂̄` on open `Ω ⊆ ℂ` (`Dbar/Hormander.lean`, M09);
-* `BOC.theorem5` — Thm 5: interpolation for `BF_φ`, assuming `BOC.TheoremF` (Thm F of [Be3])
+* `BOC.theorem5_of_theoremF` — Thm 5: interpolation for `BF_φ`, assuming `BOC.TheoremF` (Thm F of [Be3])
   (`Uniform/Theorem5.lean`, M20);
 * `BOC.theoremF_holds` — `BOC.TheoremF`, proved (`Uniform/TheoremFProof.lean`, M21);
-* `BOC.theorem5_uncond` — Thm 5, unconditionally (`Uniform/Theorem5Unconditional.lean`, M21);
-* `BOC.theorem6` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2],
+* `BOC.theorem5` (alias `theorem5_uncond`) — Thm 5, unconditionally (`Uniform/Theorem5Unconditional.lean`, M21);
+* `BOC.theorem6_of_theoremG` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2],
   for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22);
-* `BOC.theorem6_uncond` — Thm 6, unconditionally, with the `∂̄` estimate from Theorem 2 of
+* `BOC.theorem6` (alias `theorem6_uncond`) — Thm 6, unconditionally, with the `∂̄` estimate from Theorem 2 of
   Ortega-Cerdà (2002) in the companion project `OrtegaCerdaMultipliers`
   (`Uniform/Theorem6Unconditional.lean`, M23).
 
 Theorems F and G are stated as explicit hypotheses (`Prop`s defined in `Defs.lean`), never as
-axioms. `TheoremF` is then proved. `TheoremG` is not proved, but `theorem6_uncond` does not use it.
+axioms. `TheoremF` is then proved. `TheoremG` is not proved, but `theorem6` does not use it.
 -/

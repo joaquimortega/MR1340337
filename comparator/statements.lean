@@ -52,27 +52,23 @@ theorem theorem4a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
 theorem theorem4b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (hd : IsDiskDenseAvg φ Γ) : IsDiskSampling φ Γ := sorry
 
-/-- **Theorem 5** (conditional on Theorem F of [Be3], stated as `TheoremF`): a uniformly separated
-sequence satisfying the hypothesis of Theorem 2(a) is interpolating for `BF_φ`. -/
-theorem theorem5 (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ)
-    (hΓ : IsSeparated Γ) (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
+/-- **Theorem 5**: a uniformly separated sequence satisfying the hypothesis of Theorem 2(a) is
+interpolating for `BF_φ`.  (Unconditional: the external Theorem F is proved, blueprint M21.) -/
+theorem theorem5 (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
+    (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
 
 /-- **Theorem F** of [Be3], in the generality used for Theorem 5 (one variable, weights
 `ψ₀ + ∑ log|z - s|²` with `ψ₀ ∈ C²`, `Δψ₀ ≥ δ`): proved in the project (blueprint M21). -/
 theorem theoremF_holds : TheoremF := sorry
 
-/-- **Theorem 5** (unconditional): `theorem5` combined with `theoremF_holds`. -/
-theorem theorem5_uncond (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
-    (ht : IsThinAvg φ Γ) : IsBFInterpolating φ Γ := sorry
-
-/-- **Theorem 6** (conditional on Theorem G of [Be2], stated as `TheoremG`): a separated sequence
-in the disc satisfying the hypothesis of Theorem 4(a) is interpolating for `BF_φ(𝔻)` (corrected
-definition, NOTEBOOK N-20). -/
-theorem theorem6 (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+/-- **Theorem 6**: a separated sequence in the disc satisfying the hypothesis of Theorem 4(a) is
+interpolating for `BF_φ(𝔻)` (corrected definition, NOTEBOOK N-20).  Unconditional: the weighted
+sup estimate for `∂̄` that the paper takes from Theorem G of [Be2] comes instead from Theorem 2 of
+Ortega-Cerdà (2002), proved in the companion library `OrtegaCerdaMultipliers` (blueprint M23). -/
+theorem theorem6 (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
 
-/-- **Theorem 6** (unconditional): `theorem6` without the hypothesis `TheoremG`; the weighted sup
-estimate for `∂̄` comes from Theorem 2 of Ortega-Cerdà (2002), proved in the companion project
-`OrtegaCerdaMultipliers` (blueprint M23). -/
-theorem theorem6_uncond (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+/-- **Theorem 6, the paper's route**, conditional on Theorem G of [Be2] (stated as `TheoremG`, for
+`C²` weights as in its source; blueprint M22). -/
+theorem theorem6_of_theoremG (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry

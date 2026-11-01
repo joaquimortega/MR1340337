@@ -42,7 +42,7 @@ theorem isDiskBFInterpolating_of_abs_sub_le {φ φ' : ℂ → ℝ} {Γ : Set ℂ
 
 /-- **Theorem 6** (conditional on Theorem G of [Be2]): a separated sequence in the disc satisfying
 the hypothesis of Theorem 4(a) is interpolating for `BF_φ(𝔻)`. -/
-theorem theorem6 (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
+theorem theorem6_of_theoremG (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := by
   classical
   -- Step 0: smoothing (Theorem 4) and extension by `0` off `𝔻` (measurability)

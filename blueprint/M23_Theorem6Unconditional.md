@@ -1,6 +1,6 @@
 # M23 — Theorem 6 without Theorem G (via the RMI project)
 
-**Status:** done (sorry-free; `#print axioms BOC.theorem6_uncond`: `propext`, `Classical.choice`, `Quot.sound`). It depends on the companion project `OrtegaCerdaMultipliers` (github.com/joaquimortega/MR1949832) (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), through `OC.dbar_sup_estimate_C2_uniform` (RMI M11, a corollary of `OC.theorem2_uniform`).
+**Status:** done. The unconditional result is now named `BOC.theorem6` (alias `theorem6_uncond`), and the conditional M22 result is `BOC.theorem6_of_theoremG`. Sorry-free; `#print axioms BOC.theorem6`: `propext`, `Classical.choice`, `Quot.sound`). It depends on the companion project `OrtegaCerdaMultipliers` (github.com/joaquimortega/MR1949832) (Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002)), through `OC.dbar_sup_estimate_C2_uniform` (RMI M11, a corollary of `OC.theorem2_uniform`).
 
 **Lean files:**
 - `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean`: `theorem theorem6_uncond`, the statement of `theorem6` without the hypothesis `hG : TheoremG`;

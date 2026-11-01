@@ -17,8 +17,8 @@ The main results depend only on `propext`, `Classical.choice` and `Quot.sound`, 
 - Theorems 1(a), 1(b), 2(a), 2(b);
 - Theorem E;
 - Theorems 3(a), 3(b), 4(a), 4(b);
-- Theorem 5 (`theorem5_uncond`), unconditional. M20 proves it from the hypothesis `TheoremF`, and M21 proves `TheoremF` (`theoremF_holds`).
-- Theorem 6, conditional on Theorem G of [Be2], stated as an explicit `Prop` hypothesis for `C²` weights, as in [Be2] (M20, M22).
+- Theorem 5 (`theorem5`), unconditional. M20 proves it from the hypothesis `TheoremF`, and M21 proves `TheoremF` (`theoremF_holds`).
+- Theorem 6 (`theorem6`), unconditional, via Theorem 2 of Ortega-Cerdà (2002) (M23). The paper's route, conditional on Theorem G of [Be2] stated for `C²` weights, is `theorem6_of_theoremG` (M20, M22).
 
 Some modules were split during implementation, with auxiliary files:
 - `Plane/SamplingAux`, `Plane/InterpolationAux`;
@@ -38,7 +38,7 @@ The blueprint documents remain the mathematical plan. Where the formal proof too
 | Thm E (Ohsawa) + Appendix | weighted `∂̄` on the disc | `BOC.theoremE` | M16 | P3 |
 | Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
-| Thm 5, 6 (§4) | uniform norms; Thm 6 conditional on Thm G [Be2] | `BOC.theorem5_uncond`, `BOC.theorem6 : TheoremG → …` | M20 | done |
+| Thm 5, 6 (§4) | uniform norms | `BOC.theorem5`, `BOC.theorem6` (unconditional; M21, M23), `BOC.theorem6_of_theoremG : TheoremG → …` | M20–M23 | done |
 | Thm F [Be3] (one variable) | sup estimate for the canonical solution in `ℂ` | `BOC.theoremF_holds` | M21 | done |
 | Thm 6 via smooth Thm G | Blaschke division of the nodes | `t6_finite_step` | M22 | done |
 

@@ -9,13 +9,13 @@
 
 | File | Role |
 |---|---|
-| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the fifteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
+| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the fourteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
 | `statements.lean` | The main-theorem statements, copied verbatim from the project. |
 | `../scripts/make_challenge.py` | Regenerates `Challenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
-| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6_uncond` it also imports the companion project `OrtegaCerdaMultipliers` (`../RMI`); `Challenge.lean` does not. |
-| `config.json` | The comparator configuration (15 theorems). |
+| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6` it also imports the library `OrtegaCerdaMultipliers` (vendored from the companion project); `Challenge.lean` does not. |
+| `config.json` | The comparator configuration (14 theorems). |
 
-## The fifteen theorems
+## The fourteen theorems
 
 | Name | Paper |
 |---|---|
@@ -25,11 +25,10 @@
 | `BOC.theoremE` | Theorem E (Ohsawa) with the Appendix constant `2/δ + 4/δ²` |
 | `BOC.theorem3a`, `BOC.theorem3b` | Theorem 3(a),(b): disc versions with the invariant Laplacian |
 | `BOC.theorem4a`, `BOC.theorem4b` | Theorem 4(a),(b): averaged disc versions |
-| `BOC.theorem5` | Theorem 5 (uniform norms in ℂ), with hypothesis `TheoremF` (Theorem F of [Be3]) |
+| `BOC.theorem5` | Theorem 5 (uniform norms in ℂ), unconditional |
 | `BOC.theoremF_holds` | `TheoremF` itself: Theorem F of [Be3] in the one-variable form used (blueprint M21) |
-| `BOC.theorem5_uncond` | Theorem 5, unconditionally |
-| `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), with hypothesis `TheoremG` (Theorem G = [Be2, Theorem 4], for `C²` weights as in the source) |
-| `BOC.theorem6_uncond` | Theorem 6, unconditionally: the ∂̄ sup estimate comes from `OC.theorem2_uniform` (Ortega-Cerdà 2002, companion project `../RMI`; blueprint M23) |
+| `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), unconditional: the ∂̄ sup estimate comes from `OC.theorem2_uniform` (Ortega-Cerdà 2002; blueprint M23) |
+| `BOC.theorem6_of_theoremG` | Theorem 6 by the paper's route, with hypothesis `TheoremG` (Theorem G = [Be2, Theorem 4], for `C²` weights as in the source; blueprint M22) |
 
 ## How to run
 
@@ -49,7 +48,7 @@ systemd-run --property=RestrictAddressFamilies=~AF_UNIX --user --pipe --wait -E 
   bash -c 'lake env /path/to/comparator comparator/config.json'
 ```
 
-**The RMI dependency.** `theorem6_uncond` uses the library `OrtegaCerdaMultipliers`, which is vendored in this repository from the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). `Solution` imports both libraries; `Challenge` imports only Mathlib.
+**The RMI dependency.** `theorem6` uses the library `OrtegaCerdaMultipliers`, which is vendored in this repository from the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). `Solution` imports both libraries; `Challenge` imports only Mathlib.
 
 Expected final output:
 
@@ -59,4 +58,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fifteen theorems (log: `comparator/last_run.log`; vendored RMI library from commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (log: `comparator/last_run.log`; vendored RMI library from commit `4224d14`). Lean ≥ 4.35 also ships the same checker as `lake comparator`.

@@ -13,11 +13,10 @@ warning: Challenge.lean:367:8: declaration uses `sorry`
 warning: Challenge.lean:371:8: declaration uses `sorry`
 warning: Challenge.lean:376:8: declaration uses `sorry`
 warning: Challenge.lean:381:8: declaration uses `sorry`
-warning: Challenge.lean:384:8: declaration uses `sorry`
-warning: Challenge.lean:390:8: declaration uses `sorry`
-warning: Challenge.lean:396:8: declaration uses `sorry`
+warning: Challenge.lean:387:8: declaration uses `sorry`
+warning: Challenge.lean:392:8: declaration uses `sorry`
 Build completed successfully (9048 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem5_uncond, BOC.theorem6, BOC.theorem6_uncond, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution
 ⚠ [9047/9130] Replayed BerndtssonOrtegaCerda.Defs
 warning: BerndtssonOrtegaCerda/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
@@ -665,7 +664,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 Build completed successfully (9130 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem5_uncond, BOC.theorem6, BOC.theorem6_uncond, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
 Running Lean default kernel on solution.
 Lean default kernel accepts the solution
 Your solution is okay!

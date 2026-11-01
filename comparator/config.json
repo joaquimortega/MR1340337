@@ -14,9 +14,8 @@
     "BOC.theorem4b",
     "BOC.theorem5",
     "BOC.theoremF_holds",
-    "BOC.theorem5_uncond",
     "BOC.theorem6",
-    "BOC.theorem6_uncond"
+    "BOC.theorem6_of_theoremG"
   ],
   "permitted_axioms": [
     "propext",
