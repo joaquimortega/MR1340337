@@ -232,3 +232,24 @@ The "standard functional analysis argument" (Appendix) is cleanest in the unweig
 
 The identity `∫_Ω |U|²w = ‖u‖²` then holds exactly, and no `withDensity` measure is needed. The Bochner–Kodaira pointwise identity closes by `ring` once conjugation is pushed through. It uses `∂∂̄γ = ∂̄∂γ` and `∂̄∂ψ = Δψ`.
 
+### I-09 (M12) — Theorem 1(b) fully formalized
+Confirms N-02, N-04, N-09, N-10 and N-10d. Two implicit points of the paper's argument on pp. 116–117 had to be made explicit:
+- **(a)** Passing from `lim_R ∫ g(z/R) ΔU = 0` to `∫ UΔψ ≥ 0` needs `UΔψ ∈ L¹`. This follows from a uniform bound on `Δψ`, available because our weights are built from bounded kernels, plus dominated convergence.
+- **(b)** In the absorption, `t` must be fixed *before* `ε`. With `t = t₀ = (M+δ/2)/(M+δ)` one then chooses `ε` with `ε^{2−2t₀}` small. This uses `ε²·e^{−t₀ log ε²} → 0`. The sampling constant is `A = δ/(4D)` with `D` depending only on `M, δ`, the separation and the kernel.
+
+Summing the local estimates over the discs `B(z_j, 1)` uses the bounded overlap provided by separation (M04). The paper leaves this implicit.
+
+### I-10 (M14) — Theorem 2 via differentiation under the integral sign
+`φ_r = φ ∗ χ_r` is handled by differentiating twice under the integral sign over the fixed ball, not by convolution lemmas (φ is not compactly supported). `|φ_r − φ| ≤ 128 M r²` follows from the local holomorphic approximation (M07) and the mean value property of `Re G`.
+
+*Mathlib note:* in Mathlib v4.35.0, `ContinuousENorm (ℂ →L[ℝ] ℂ →L[ℝ] ℝ)` fails to synthesize. Lemmas about integrals of second derivatives were therefore stated generically for `ℂ →L[ℝ] E` and then instantiated.
+
+### I-11 (M13) — Theorem 1(a) fully formalized
+Confirms N-03, N-06 and N-08. In the paper's step "the right hand side is dominated by some constant times `∫|∂̄f|²e^{-φ}`" (p. 115), one needs the *lower* bound `ψ ≥ φ − C` on the support of `∂̄f`. The paper never states it. It follows from (ii) on the annuli `ε₀/2 ≤ |z − z_j| < ε₀`, together with separation (the other points are at distance `≥ ε₀`). See also N-10b.
+
+The final interpolating function is assembled as follows:
+- `h := H` off Γ, where `H` is the holomorphic representative of `f − U` given by Weyl on `Γᶜ`;
+- `h(z_j) := c_j`.
+
+`h` is holomorphic across each `z_j` because `f − H` has a removable singularity with value 0 there (L² removability, M06).
+
