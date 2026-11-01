@@ -1,0 +1,166 @@
+# Formalization notebook
+
+**Source:** B. Berndtsson, J. Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions*, J. reine angew. Math. 464 (1995), 109–128.
+
+This notebook records everything noticed in the source while formalizing it:
+- mistakes and typos;
+- gaps or steps needing clarification;
+- possible simplifications or generalizations;
+- places where the formalization deliberately diverges.
+
+Page numbers are the journal's. Each entry has a **type**:
+- **T** typo;
+- **E** erratum (a statement that is false as written);
+- **G** gap / implicit step;
+- **S** simplification;
+- **X** generalization;
+- **D** formalization divergence.
+
+Each entry also has a **status**:
+- **confirmed** — checked by hand, and by the formalization where indicated;
+- **open** — to be re-checked once the corresponding Lean proof is done.
+
+---
+
+## Section 2 (the plane)
+
+### N-01 (T, confirmed) — p. 112, definition of "thin"
+The display reads `n(Γ ∩ Δ(z,r))^μ / r² < Δφ(z) − δ`. The exponent `μ` is a stray symbol. The intended condition is `n(Γ ∩ Δ(z,r))/r² < Δφ(z) − δ`, symmetric to the definition of "dense" on p. 111. With `μ` the definition would not reduce to Theorem A for `φ = α|z|²`.
+
+### N-02 (T, confirmed) — p. 115 and eq. (3) on p. 116: a missing factor π
+The text says "As before `ψ ≤ φ` but this time we have `Δψ ≤ ν − δ`".
+- Since `ψ = πv + φ` and `Δv = ν − ν∗χ_r`, we have `Δψ = πν − πν∗χ_r + Δφ < πν − δ`.
+- Accordingly (3) should read `δ ∫|h|²e^{-ψ} ≤ π ∫|h|² e^{-ψ} dν`.
+
+This is harmless, since the constant is absorbed in (4).
+
+### N-03 (G, confirmed) — p. 113–116: regularity of the auxiliary weights
+- `u_r = (χ_r − δ₀)∗E` is only `C^{1,1}` across `|z| = r`. So `ψ = πv + φ` is `C^{1,1}` off Γ, not `C²`.
+- In the sampling part, `ν = t∑(πε²)⁻¹ χ_{Δ(0,ε)}(z − z_j)` has a discontinuous density, so `ψ` is again only `C^{1,1}`.
+
+Two steps then need justification with weak second derivatives:
+- Hörmander's theorem with weight ψ (p. 115);
+- the integration by parts `∫ g(z/R) ΔU = ∫ R⁻² (Δg)(z/R) U` together with `ΔU ≥ −UΔψ` (p. 116).
+
+Both are standard but not immediate.
+
+**Formalization:** we replace `χ_r` by a smooth radial kernel `ρ`, and the step functions in `ν` by smooth bumps. All weights become `C²` (in fact `C^∞` up to φ). The density hypotheses transfer by pointwise comparison `ρ ≤ (1+η)χ_r` or `ρ ≥ (1−η)χ_r` (blueprint M10, M11).
+
+### N-04 (G, confirmed) — p. 116: "choose t so close to 1 that `πν∗χ_r > Δφ + δ/2` for some large r"
+After smoothing `ν` at scale `ε`, `ν∗χ_r(z)` counts points of `Γ ∩ Δ(z, r − ε)` fully but those in the annulus `r − ε < |z − z_j| < r + ε` only partially. So the density at the *same* radius `r` does not directly give the inequality: one has to pass to radius `r + ε`, or similar. The phrase "for some large r" hints at this. It is correct but deserves a line of proof. In our formalization the kernel comparison in M11 makes it explicit.
+
+### N-05 (S, confirmed) — p. 115: "Since `Δ log U ≥ −Δψ` it follows that `ΔU ≥ −UΔψ`"
+This uses subharmonicity of `log|h|²` and the chain rule for `log U`, which is delicate at zeros of `h`. There is an exact identity valid everywhere, with no subharmonicity needed:
+`Δ(|h|²e^{-ψ}) = |h' − h ∂ψ/∂z|² e^{-ψ} − |h|² e^{-ψ} Δψ`
+(Δ = ∂∂̄, h holomorphic, ψ ∈ C² real). It gives `ΔU ≥ −UΔψ` directly (blueprint M01, (W14)). The same holds in the disc with `Δ̃`.
+
+### N-06 (X, confirmed) — Theorems 1 and 2: subharmonicity of φ is not used
+The proofs of Theorems 1 and 2 use only that `Δφ` is bounded.
+- Thm 1(a): thinness forces `Δφ ≥ δ > 0` anyway.
+- Thm 1(b) and Thm 2: no lower bound on `Δφ` is used at all.
+
+So the hypothesis "φ subharmonic" can be dropped: `|Δφ| ≤ M` suffices. Our Lean statements keep `0 ≤ Δφ` (`GoodWeight`), for fidelity to the source.
+
+### N-07 (G, confirmed) — p. 114: uniformity of the constant in the local Riesz decomposition
+`|φ − φ(z_j) − 2Re G_j| ≤ C` on `Δ_j` is used with `C` *independent of j*. This holds because the Green potential of `Δφ` on a disc of radius `ε₀` is bounded by `C·sup|Δφ|·ε₀²`, but the paper does not say so.
+
+**Formalization:** we prove `|φ − φ(a) − 2Re G| ≤ 16·M·R·R'` on `B(a,R)` from `|Δφ| ≤ M` on `B(a,R')`. The proof avoids Green potentials:
+- the Cauchy transform of `χΔφ` is a bounded `∂̄`-primitive;
+- `∂φ/∂z − T` is holomorphic, by Weyl's lemma;
+- `G` is its primitive (blueprint M07).
+
+### N-08 (G, confirmed) — p. 115: "Moreover `U(z_j) = 0` for each `z_j` since `e^{-ψ} ∼ 1/|z − z_j|²` near `z_j`"
+- `U` is a priori only an `L²_loc` function, so point values need justification. Near `z_j` one has `∂̄U = ∂̄f = 0` (since `f = f_j` on `Δ(z_j, ε₀/2)`), so `U` is holomorphic there (Weyl's lemma). Then `∫|U|²|z−z_j|^{-2} < ∞` forces `U(z_j) = 0`.
+- More seriously, Hörmander's theorem is applied with the **singular** weight ψ, which has `Δψ ⊇ π∑δ_{z_j}`. This is fine in Hörmander's general version for subharmonic weights, but requires approximation arguments.
+
+**Formalization:** we solve the ∂̄-equation on `Ω = ℂ∖Γ`, where ψ is `C²`, and recover holomorphy of `h` and `U(z_j) = 0` from an L² removable-singularity lemma (blueprint M06, M13).
+
+### N-09 (G, confirmed) — p. 116–117: independence of the constants from ε and t
+The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − φ| ≤ C` to be independent of `ε` and `t`. Otherwise `Cε^{2−2t}` need not be small. This is true (scaling of the bump's potential), but the paper does not mention it. Likewise for `C` in (4).
+
+### N-10 (G, minor) — p. 117: Cauchy's estimate
+"`sup_{|z−z_j|<ε} |g_j'|² e^{-φ(z_j)} ≤ C ∫_{|z−z_j|<1} |g_j|² e^{-φ(z_j)}`" is valid for `ε ≤ 1/2`, say, with `C` absolute. The final choice "ε small enough" makes this automatic.
+
+### N-11 (G, minor) — Theorem 1: the meaning of "Δφ(z)" in the density conditions
+For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` density, defined only almost everywhere. The conditions "for all z" in the definitions of thin/dense then need a convention. **Formalization:** we assume `φ ∈ C²` (D).
+
+---
+
+## Section 3 (the disc)
+
+### N-12 (T, confirmed) — p. 120: definition of ν
+"Let `ν(z) = π ∑ (1 − |z_i|²) δ_{z_i}(z)`" should read `π ∑ (1−|z_i|²)² δ_{z_i}`, as on p. 119. Only with the square does `Δ̃(ν∗E) = ν` produce the singularity `log|φ_{z_j}(z)|²` with coefficient 1 at each `z_j`.
+
+### N-13 (T, confirmed) — p. 121 and p. 122: wrong theorem numbers
+- p. 121: "If the sequence `z_j` satisfies the hypothesis in Theorem 4(a)" should read "Theorem 3(a)". At this point the paper is proving Theorem 3, whose hypothesis is thinness with respect to `Δ̃φ`.
+- p. 122: "The hypothesis on ν from Theorem 4(b)" should read "Theorem 3(b)".
+
+### N-14 (T, minor) — p. 121: `∂g(φ_{z_j}(z))` should be `∂̄g(φ_{z_j}(z))`.
+
+### N-15 (T, confirmed) — p. 123, first display
+"`δ/2 ∫ |h|² e^{-φ}/(1−|z|²) dm ≤ δ/2 ∫ |h|² e^{-ψ} dm ≤ ∫ |h|² e^{-ψ} dν_ε`". The middle term lacks the factor `1/(1−|z|²)`. Without it the first inequality is false in general, since `1/(1−|z|²)` is unbounded. The correct chain is
+`δ/2 ∫|h|²e^{-φ}/(1−|z|²) ≤ δ/2 ∫|h|²e^{-ψ}/(1−|z|²) ≤ ∫ |h|² e^{-ψ} ν_ε /(1−|z|²) dm`.
+This is consistent with the next display ("Taking into account (7)…").
+
+### N-16 (G, confirmed) — p. 122–123: the cut-off argument in the disc
+The cut-offs `g_r` need, besides "`Δ̃g_r` uniformly bounded", the gradient bound `|∂̄g_r| ≲ 1/(1−|z|)` on the transition region. The claim `lim ∫ Δ̃((1−|z|²)g_r) U dλ ≤ 0` rests on
+`Δ((1−|z|²)g) = −g − 2Re(z̄ ∂̄g) + (1−|z|²)Δg`
+together with `U ∈ L¹(dm/(1−|z|²))`. The first term is `≤ 0`; the other two tend to 0 by dominated convergence. A natural choice is `g_r(z) = χ((1−|z|²)/(1−r²))`.
+
+### N-17 (G, confirmed) — p. 120: `Δ̃(φ∗ξ_r) = (Δ̃φ)∗ξ_r`
+The justification "since `Δ̃(φ(ϕ)) = (Δ̃φ)∘ϕ`" is incomplete. In `(φ∗ξ_r)(z) = ∫ ξ_r(φ_z(ζ))φ(ζ)dλ(ζ)`, the map `z ↦ φ_z(ζ)` is not holomorphic in `z`. One needs:
+- `|φ_z(ζ)| = |φ_ζ(z)|`, to differentiate the kernel in `z`;
+- self-adjointness of `Δ̃` with respect to `dλ`.
+
+Moreover, with the discontinuous `ξ_r`, the function `φ∗ξ_r` need not be `C²`, which Theorem 3 requires. **Formalization:** smooth invariant kernels (blueprint M17, M19).
+
+### N-18 (G, minor) — p. 119: the parameter r
+`ξ_r` is defined only for `1/2 < r < 1`. The definitions of thin/dense in the disc implicitly require `r > 1/2`.
+
+### N-19 (G, confirmed) — Theorem E: hypothesis and constant
+- Theorem E assumes `Δ̃ψ > δ`; the Appendix assumes `Δψ ≥ δΔφ₀`. These coincide since `Δφ₀ = (1−|z|²)^{-2}`.
+- The Appendix's constant is `(1 + 2/δ)/(δ/2) = 2/δ + 4/δ²`, written as `C/δ²`. That holds for `δ ≤ 1`.
+- The Appendix uses (9) for the weight `ψ + φ₀`, i.e. Hörmander's estimate for that weight. For `C²` weights, (9) is just integration by parts. For general subharmonic ψ an approximation is needed. **Formalization:** `ψ ∈ C²` (D).
+
+---
+
+## Section 4 (uniform norms)
+
+### N-20 (E, confirmed) — p. 125: definition of interpolation for `BF_φ(𝔻)`
+The paper defines:
+- `BF_φ(𝔻) = {f ∈ H(𝔻) : sup_𝔻 |f(z)|² e^{-φ} ≤ C}`;
+- Γ interpolating if "for any sequence `{c_j}` such that `sup |c_j|² e^{-φ(z_j)} (1 − |z_j|²) ≤ C` there is `f ∈ BF_φ` with `f(z_j) = c_j`".
+
+As written, the property fails for every infinite Γ:
+- Take `c_j := e^{φ(z_j)/2}(1−|z_j|²)^{-1/2}`. It satisfies the data condition.
+- But any `f` with `f(z_j) = c_j` has `|f(z_j)|² e^{-φ(z_j)} = (1−|z_j|²)^{-1}`, which is unbounded since `|z_j| → 1`.
+
+The factor `(1−|z_j|²)` must be dropped: data condition `sup|c_j|²e^{-φ(z_j)} ≤ C`. With this correction, for `φ = α log 1/(1−|z|²)` Theorem 6 reads: `D⁺ < α` implies interpolation in the growth space `sup |f|²(1−|z|²)^α < ∞`. That is Seip's sharp sufficient condition, in the paper's normalization of `D⁺`. **Formalization:** `IsDiskBFInterpolating` uses the corrected condition.
+
+### N-21 (T, minor) — p. 125: mixed exponents
+"`sup |u|² e^{-φ} ≤ C sup |∂̄f|² e^{-ψ/2} ≤ C sup |c_j|² e^{-φ}`" mixes `e^{-ψ}` and `e^{-ψ/2}`. Presumably it means `sup|u|e^{-φ/2} ≤ C sup|∂̄f|e^{-ψ/2} ≤ C sup|c_j|e^{-φ(z_j)/2}`, consistent with Theorem F.
+
+### N-22 (G, confirmed) — p. 125: gaps in the proof of Theorem 5
+1. Theorem F is applied to the singular weight `ψ = φ + v`. That needs F for plurisubharmonic weights with log poles, and canonical solutions in `L²(e^{-ψ})` for such weights.
+2. "It is even enough to assume that h is harmonic in `Δ_z`, since any such h can be approximated by functions that are globally defined": the approximation must be uniform enough to pass to the limit in the canonical solution. This is not argued.
+3. "By a normal family argument": for sup norms this needs Montel's theorem (Arzelà–Ascoli with Cauchy estimates), together with the observation that the constants do not depend on the number of points.
+
+Section 4 is a sketch. **Formalization:** conditional statements only, as a stretch goal (blueprint M20).
+
+---
+
+## General simplifications discovered while planning
+
+### N-23 (S) — A single ∂̄ engine
+Hörmander's estimate (p. 115), Theorem E (p. 121) and the "standard functional analysis argument" (p. 127) all follow from one abstract lemma (Hahn–Banach + Riesz). It turns an a-priori inequality `∫|γ|²/K ≤ ∫|∂̄γ|²/w` on test functions into a weak solution with `∫|U|²w ≤ ∫|g|²K`. Only the a-priori inequality changes:
+- (9) for Hörmander;
+- the Appendix computation for Theorem E.
+
+### N-24 (S) — Potentials by one-dimensional formulas
+All potentials of radial kernels can be written explicitly through the mass function `m(t)` of the kernel: `w(z) = log|z|² + S(|z|²)` with `S' = −m(t)/t`. Then `Δ w = πδ₀ − (kernel)` and `w ≤ 0` follow from `(tS')' = −m'` and `m ≤ 1`. This replaces convolution with the fundamental solution and the sub-mean-value argument for `v ≤ 0`. The comparison needed for `v ≤ 0` in the sampling weight reduces to a comparison of mass functions.
+
+---
+
+## Log of issues found *during* the Lean implementation
+
+(To be filled in as modules are completed.)

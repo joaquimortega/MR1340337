@@ -1,0 +1,104 @@
+# Blueprint: Berndtsson – Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions* (Crelle 464, 1995)
+
+This directory is the plan of the Lean 4 / Mathlib formalization. Each module `Mxx_*.md` has three parts:
+
+* a detailed mathematical proof, more detailed than the paper;
+* the Lean statements, copied from the scaffold file `BerndtssonOrtegaCerda/...lean`;
+* explicit dependencies: which other modules and which Mathlib results each statement uses.
+
+Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and use the journal page numbers.
+
+## 1. What is formalized
+
+| Paper | Content | Lean | Module | Priority |
+|---|---|---|---|---|
+| Thm 1(b) | dense ⇒ sampling in `F²_φ(ℂ)` | `BOC.theorem1b` | M12 | P1 |
+| Thm 2(b) | averaged-dense ⇒ sampling | `BOC.theorem2b` | M14 | P1 |
+| Thm 1(a) | thin ⇒ interpolating in `F²_φ(ℂ)` | `BOC.theorem1a` | M13 | P2 |
+| Thm 2(a) | averaged-thin ⇒ interpolating | `BOC.theorem2a` | M14 | P2 |
+| Hörmander's L²-estimate (used on p. 115) | weighted `∂̄` on open `Ω ⊆ ℂ` | `BOC.hormander` | M09 | P2 |
+| Thm E (Ohsawa) + Appendix | weighted `∂̄` on the disc | `BOC.theoremE` | M16 | P3 |
+| Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
+| Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
+| Thm 5, 6 (§4) | uniform norms, conditional on Thms F, G of [Be2], [Be3] | `BOC.theorem5_of_F`, `BOC.theorem6_of_G` | M20 | P5 (stretch) |
+
+Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. M00 contains sanity lemmas showing that our density notions specialize correctly for `φ = α|z|²`.
+
+Theorems F and G are external results (Berndtsson, Duke 1992 and J. Geom. Anal.). They are not proved here. If §4 is attempted, F and G enter as explicit `Prop` hypotheses of the §4 theorems, never as `axiom`s. That way `comparator`'s `permitted_axioms` stays `[propext, Quot.sound, Classical.choice]`.
+
+## 2. Global design decisions
+
+1. **C² weights.** The paper's Thm 1/2 allow any subharmonic `φ` with bounded `Δφ`; that is a `C^{1,α}` class with `Δφ` defined only a.e. We assume `φ ∈ C²(ℂ)` (`BOC.GoodWeight`). For the disc we assume `φ ∈ C²(𝔻)`, as the paper itself does for Thm 3/4. This makes the pointwise conditions "for all z" in the density definitions meaningful.
+2. **Paper's Laplacian.** `BOC.lap φ = ¼ Δ_std φ = ∂²φ/∂z∂z̄`. Sanity check (M01): `lap (α‖z‖²) = α`.
+3. **`ℝ≥0∞`-valued norms and sums.** These avoid junk values. Counts use `Set.ncard` together with an explicit finiteness clause.
+4. **Smooth radial kernels instead of `χ_r`, `ξ_r`.** The paper's auxiliary weight `ψ = φ + πv` with `v = (ν − ν∗χ_r)∗E` is only `C^{1,1}` off `Γ`, because `χ_r` is discontinuous. Hörmander's estimate needs second derivatives of the weight. We therefore replace `χ_r` by a smooth radial kernel `ρ`, and replace the paper's step-function smoothing of `ν` (p. 116) by smooth bumps. The single-radius density hypothesis transfers to `ρ` by a pointwise comparison `ρ ≤ (1+η)χ_r` (thin case) or `ρ ≥ (1−η)χ_r` (dense case); see M11. The same trick is used in the disc (M17).
+5. **Potentials by explicit 1-D formulas.** We never convolve with the fundamental solution `E`. The potential of a radial kernel is written via its mass function (M10). The relevant Laplacian identities come from the radial formula `lap (F ∘ ‖·‖²) = F' + tF''` (M01).
+6. **One ∂̄-engine.**
+   * M08 is an abstract Hilbert-space duality lemma (Hahn–Banach + Riesz), giving weak solutions from an a-priori inequality.
+   * M09 is the a-priori identity (Bochner–Kodaira) on an open set `Ω` with `ψ ∈ C²(Ω)`.
+   * M06 is Weyl's lemma for `∂̄`, plus an L² removable-singularity lemma.
+
+   For Thm 1(a) we solve on `Ω = ℂ ∖ Γ`, where the weight is `C²`. The vanishing `U(z_j) = 0` then comes from removability (M06). This replaces the paper's singular-weight argument "U(z_j) = 0 since `e^{-ψ} ∼ |z − z_j|^{-2}`". Thm E (M16) reuses M08 and the a-priori identity on `Ω = 𝔻`.
+7. **Local "Riesz decomposition" (M07).** We need `G_j` holomorphic with `G_j(z_j) = 0` and `|φ − φ(z_j) − 2 Re G_j| ≤ C` [p. 114]. It is obtained without Green potentials:
+   * Take the Cauchy transform `T` of `χ·Δφ` (M05). It satisfies `∂̄T = χΔφ` and `T` is bounded.
+   * Then `∂φ/∂z − T` is weakly holomorphic, hence holomorphic (M06).
+   * Take its primitive `G` (Mathlib `DifferentiableOn.isExactOn_ball`).
+   * The derivative of `φ − 2 Re G` is `2 Re(T dz)`, which is bounded.
+
+## 3. Module graph
+
+```
+M00 Defs ─────────────────────────────────────────────────────────────┐
+M01 Wirtinger ──┬── M02 Polar ──┬── M03 LocalEstimates                 │
+                │               ├── M05 Pompeiu/Cauchy ── M06 Weyl ──┐ │
+                │               │                                    │ │
+                │               └───────────────── M07 LocalApprox ◄─┘ │
+M04 Separated ──┤                                                      │
+                ├── M08 Duality ── M09 Hörmander                       │
+                └── M10 RadialPotential ── M11 DensityTransfer         │
+M12 Sampling(ℂ)       ◄─ M01 M02 M03 M04 M07 M10 M11                   │
+M13 Interpolation(ℂ)  ◄─ M01..M11                                      │
+M14 Averaged(ℂ)       ◄─ M03 M07 M12 M13                               │
+M15 DiscGeometry      ◄─ M01 M02 M04                                   │
+M16 Ohsawa (Thm E)    ◄─ M08 M09 M15                                   │
+M17 DiscPotential     ◄─ M10 M15                                       │
+M18 Thm 3             ◄─ M03 M06 M07 M15 M16 M17                       │
+M19 Thm 4             ◄─ M07 M15 M17 M18                               │
+M20 §4 (conditional)  ◄─ M13 M18                                       │
+Main / Challenge / Solution ◄─────────────────────────────────────────┘
+```
+
+## 4. Files
+
+| Module | Doc | Lean file |
+|---|---|---|
+| M00 | `M00_Defs.md` | `BerndtssonOrtegaCerda/Defs.lean` |
+| M01 | `M01_Wirtinger.md` | `BerndtssonOrtegaCerda/Calculus/Wirtinger.lean` |
+| M02 | `M02_Polar.md` | `BerndtssonOrtegaCerda/Calculus/Polar.lean` |
+| M03 | `M03_LocalEstimates.md` | `BerndtssonOrtegaCerda/Complex/LocalEstimates.lean` |
+| M04 | `M04_Separated.md` | `BerndtssonOrtegaCerda/Geometry/Separated.lean` |
+| M05 | `M05_Pompeiu.md` | `BerndtssonOrtegaCerda/Complex/Pompeiu.lean` |
+| M06 | `M06_Weyl.md` | `BerndtssonOrtegaCerda/Complex/Weyl.lean` |
+| M07 | `M07_LocalApprox.md` | `BerndtssonOrtegaCerda/Complex/LocalApprox.lean` |
+| M08 | `M08_Duality.md` | `BerndtssonOrtegaCerda/Dbar/Duality.lean` |
+| M09 | `M09_Hormander.md` | `BerndtssonOrtegaCerda/Dbar/Hormander.lean` |
+| M10 | `M10_RadialPotential.md` | `BerndtssonOrtegaCerda/Potential/Radial.lean` |
+| M11 | `M11_DensityTransfer.md` | `BerndtssonOrtegaCerda/Potential/DensityTransfer.lean` |
+| M12 | `M12_SamplingPlane.md` | `BerndtssonOrtegaCerda/Plane/Sampling.lean` |
+| M13 | `M13_InterpolationPlane.md` | `BerndtssonOrtegaCerda/Plane/Interpolation.lean` |
+| M14 | `M14_AveragedPlane.md` | `BerndtssonOrtegaCerda/Plane/Averaged.lean` |
+| M15 | `M15_DiscGeometry.md` | `BerndtssonOrtegaCerda/Disc/Geometry.lean` |
+| M16 | `M16_Ohsawa.md` | `BerndtssonOrtegaCerda/Disc/Ohsawa.lean` |
+| M17 | `M17_DiscPotential.md` | `BerndtssonOrtegaCerda/Disc/Potential.lean` |
+| M18 | `M18_Theorem3.md` | `BerndtssonOrtegaCerda/Disc/Theorem3.lean` |
+| M19 | `M19_Theorem4.md` | `BerndtssonOrtegaCerda/Disc/Theorem4.lean` |
+| M20 | `M20_Uniform.md` | `BerndtssonOrtegaCerda/Uniform/Section4.lean` |
+| — | — | `BerndtssonOrtegaCerda/Main.lean` (re-exports main theorems) |
+| — | — | `Challenge.lean` (self-contained statements), `Solution.lean` |
+
+## 5. Conventions used throughout
+
+* `dz f = ½(∂_x f − i ∂_y f)` and `dbar f = ½(∂_x f + i ∂_y f)`, defined from `fderiv ℝ` (M01, `dbar` in Defs). For real `φ` we write `dz φ` for `dz (fun z ↦ (φ z : ℂ))`.
+* `lap φ = dz (dbar φ) = dbar (dz φ)` for `C²` functions (M01).
+* "test function on `Ω`": `α : ℂ → ℂ`, `ContDiff ℝ ∞ α`, `HasCompactSupport α`, `tsupport α ⊆ Ω`.
+* Constants are explicit where cheap. Elsewhere they are existential (`∃ C, …`), with the dependence stated in the doc.
