@@ -365,4 +365,205 @@ theorem tf_lintegral_le_of_orth {φ : ℂ → ℝ} (hφ : Measurable φ) {v H : 
 
 end Weak
 
+/-! ### Step 1: the twisted `L²` estimate -/
+
+section Step1
+
+theorem tf_norm_add_sq_le (a c : ℂ) : ‖a + c‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖c‖ ^ 2 := by
+  have := norm_add_le a c
+  nlinarith [norm_nonneg (a + c), norm_nonneg a, norm_nonneg c, sq_nonneg (‖a‖ - ‖c‖)]
+
+theorem tf_norm_sub_sq_le (a c : ℂ) : ‖a - c‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖c‖ ^ 2 := by
+  have := tf_norm_add_sq_le a (-c)
+  rwa [← sub_eq_add_neg, norm_neg] at this
+
+/-- `∫ (aF + cG) ≤ a ∫ F + c ∫ G` for nonnegative constants (one function a.e.-measurable). -/
+theorem tf_lintegral_add_le {F G : ℂ → ℝ} (hF : AEMeasurable F volume) {a c : ℝ} (ha : 0 ≤ a)
+    (hc : 0 ≤ c) :
+    ∫⁻ z, ENNReal.ofReal (a * F z + c * G z) ≤
+      ENNReal.ofReal a * (∫⁻ z, ENNReal.ofReal (F z)) +
+        ENNReal.ofReal c * ∫⁻ z, ENNReal.ofReal (G z) := by
+  calc ∫⁻ z, ENNReal.ofReal (a * F z + c * G z)
+      ≤ ∫⁻ z, (ENNReal.ofReal a * ENNReal.ofReal (F z) +
+          ENNReal.ofReal c * ENNReal.ofReal (G z)) := by
+        refine lintegral_mono fun z ↦ ?_
+        rw [← ENNReal.ofReal_mul ha, ← ENNReal.ofReal_mul hc]
+        exact ENNReal.ofReal_add_le
+    _ = ENNReal.ofReal a * (∫⁻ z, ENNReal.ofReal (F z)) +
+          ENNReal.ofReal c * ∫⁻ z, ENNReal.ofReal (G z) := by
+        rw [lintegral_add_left' (hF.ennreal_ofReal.const_mul _),
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+
+/-- **Step 1** (the twisted `L²` estimate): if `u` is the canonical solution of `∂̄u = f` for the
+weight `ψ = logPoleWeight ψ₀ S` with `Δψ₀ ≥ δ`, and `η ≤ 0` is a smooth twist with `Δη ≥ -δ/2`
+and `|∂̄η|² ≤ δ/8`, then `∫ |u|² e^{η-ψ} ≤ (8/δ) ∫ |f|² e^{η-ψ}`. -/
+theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finset ℂ} (hψ₀ : ContDiff ℝ 2 ψ₀)
+    (hlap : ∀ z, δ ≤ lap ψ₀ z) {η : ℂ → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη0 : ∀ z, η z ≤ 0)
+    (hηlap : ∀ z, -(δ / 2) ≤ lap η z) (hηd : ∀ z, ‖dbar (cplx η) z‖ ^ 2 ≤ δ / 8)
+    {f u : ℂ → ℂ} (hu : IsCanonicalSol univ (logPoleWeight ψ₀ S) u f) :
+    ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - logPoleWeight ψ₀ S z)) ≤
+      ENNReal.ofReal (8 / δ) *
+        ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - logPoleWeight ψ₀ S z)) := by
+  set ψ := logPoleWeight ψ₀ S with hψdef
+  set Fv := ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) with hFv
+  set A := ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) with hA
+  by_cases hFtop : Fv = ∞
+  · rw [hFtop, ENNReal.mul_top (by simp [hδ])]; exact le_top
+  have hFfin : Fv < ∞ := lt_top_iff_ne_top.2 hFtop
+  obtain ⟨hsol, hum, hufin, horth⟩ := hu
+  rw [Measure.restrict_univ] at hum hufin
+  -- basic facts
+  have hψ₀c : Continuous ψ₀ := hψ₀.continuous
+  have hηc : Continuous η := hη.continuous
+  have hη2 : ContDiff ℝ 2 η := hη.of_le (WithTop.coe_le_coe.2 le_top)
+  have hψm : Measurable ψ := tf_measurable_logPoleWeight hψ₀c S
+  have hψ₀'c : Continuous (fun z ↦ ψ₀ z + η z) := hψ₀c.add hηc
+  have hψ₀'2 : ContDiff ℝ 2 (fun z ↦ ψ₀ z + η z) := hψ₀.add hη2
+  set ψ' := logPoleWeight (fun z ↦ ψ₀ z + η z) S with hψ'def
+  have hψ'eq : ∀ z, ψ' z = ψ z + η z := fun z ↦ by
+    simp only [hψ'def, hψdef, logPoleWeight]; ring
+  have hψ'm : Measurable ψ' := tf_measurable_logPoleWeight hψ₀'c S
+  have hfm : AEStronglyMeasurable f volume := by
+    have := hsol.2.1.aestronglyMeasurable; rwa [Measure.restrict_univ] at this
+  have hem : Measurable (fun z ↦ Real.exp (η z - ψ z)) :=
+    Real.measurable_exp.comp (hηc.measurable.sub hψm)
+  -- the twist factor `E = e^η`
+  set E : ℂ → ℂ := fun z ↦ Complex.exp (cplx η z) with hEdef
+  have hE : ContDiff ℝ (⊤ : ℕ∞) E := (contDiff_cplx hη).cexp
+  have hEnorm : ∀ z, ‖E z‖ = Real.exp (η z) := fun z ↦ by
+    simp [hEdef, cplx, Complex.norm_exp]
+  have hdE : ∀ z, dbar E z = E z * dbar (cplx η) z := fun z ↦
+    dbar_cexp ((contDiff_cplx hη).differentiable (by simp) z)
+  have hw1 : ∀ z (c : ℂ), ‖c * E z‖ ^ 2 * Real.exp (-ψ' z) =
+      ‖c‖ ^ 2 * Real.exp (η z - ψ z) := by
+    intro z c
+    rw [norm_mul, hEnorm, hψ'eq, mul_pow, mul_assoc, sq (Real.exp (η z)), ← Real.exp_add,
+      ← Real.exp_add]
+    congr 2; ring
+  have hEw : ∀ z, E z * ((Real.exp (-ψ' z) : ℝ) : ℂ) = ((Real.exp (-ψ z) : ℝ) : ℂ) := by
+    intro z
+    show Complex.exp ((η z : ℝ) : ℂ) * _ = _
+    rw [← Complex.ofReal_exp, ← Complex.ofReal_mul, ← Real.exp_add, hψ'eq]
+    congr 2; ring
+  -- the twisted function `v = u e^η` and its equation `∂̄v = g`
+  set v : ℂ → ℂ := fun z ↦ u z * E z with hvdef
+  set g : ℂ → ℂ := fun z ↦ f z * E z + u z * dbar E z with hgdef
+  have hvsol : IsWeakDbarSol univ v g := tf_isWeakDbarSol_mul hsol hE
+  have hg_eq : ∀ z, g z = (f z + u z * dbar (cplx η) z) * E z := fun z ↦ by
+    simp only [hgdef, hdE]; ring
+  have hvm : AEStronglyMeasurable v volume := hum.mul hE.continuous.aestronglyMeasurable
+  have hgm : AEStronglyMeasurable g volume := by
+    have := hvsol.2.1.aestronglyMeasurable; rwa [Measure.restrict_univ] at this
+  have hvA : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-ψ' z)) = A :=
+    lintegral_congr fun z ↦ by rw [hvdef]; dsimp only; rw [hw1]
+  have hAfin : A < ∞ := by
+    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hufin
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+    linarith [hη0 z]
+  have hvfin : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := hvA ▸ hAfin
+  -- Hörmander on `ℂ ∖ S`
+  have hSc : IsClosed (↑S : Set ℂ) := S.finite_toSet.isClosed
+  have hΩ : IsOpen (↑S : Set ℂ)ᶜ := hSc.isOpen_compl
+  have hnull : volume (↑S : Set ℂ) = 0 := S.finite_toSet.measure_zero _
+  have hrestr : volume.restrict (↑S : Set ℂ)ᶜ = volume :=
+    Measure.restrict_eq_self_of_ae_mem (compl_mem_ae_iff.2 hnull)
+  have hψ'C : ContDiffOn ℝ 2 ψ' (↑S : Set ℂ)ᶜ := tf_contDiffOn_logPoleWeight hψ₀'2 S
+  have hlap' : ∀ z ∈ (↑S : Set ℂ)ᶜ, δ / 2 ≤ lap ψ' z := by
+    intro z hz
+    rw [hψ'def, tf_lap_logPoleWeight hψ₀'2 hz, lap_add hψ₀.contDiffAt hη2.contDiffAt]
+    linarith [hlap z, hηlap z]
+  have hgb : ∀ z, ‖g z‖ ^ 2 * Real.exp (-ψ' z) / (δ / 2) ≤
+      4 / δ * (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) +
+        1 / 2 * (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
+    intro z
+    rw [hg_eq, hw1]
+    have h1 := tf_norm_add_sq_le (f z) (u z * dbar (cplx η) z)
+    have h2 : ‖u z * dbar (cplx η) z‖ ^ 2 ≤ ‖u z‖ ^ 2 * (δ / 8) := by
+      rw [norm_mul, mul_pow]; gcongr; exact hηd z
+    have he := Real.exp_pos (η z - ψ z)
+    calc ‖f z + u z * dbar (cplx η) z‖ ^ 2 * Real.exp (η z - ψ z) / (δ / 2)
+        ≤ (2 * ‖f z‖ ^ 2 + 2 * (‖u z‖ ^ 2 * (δ / 8))) * Real.exp (η z - ψ z) / (δ / 2) := by
+          gcongr; linarith
+      _ = 4 / δ * (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) +
+            1 / 2 * (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
+          field_simp; ring
+  have hIb : ∫⁻ z, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ' z) / (δ / 2)) ≤
+      ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A :=
+    (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal (hgb z)).trans
+      (tf_lintegral_add_le ((hfm.norm.aemeasurable.pow_const 2).mul hem.aemeasurable)
+        (by positivity) (by norm_num))
+  have hRfin : ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A < ∞ :=
+    ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hFfin,
+      ENNReal.mul_lt_top ENNReal.ofReal_lt_top hAfin⟩
+  obtain ⟨V, hV, hVsol⟩ := hormander (Λ := fun _ ↦ δ / 2) hΩ hψ'C continuousOn_const
+    (fun _ _ ↦ by positivity) hlap' (hgm.mono_measure Measure.restrict_le_self)
+    (by rw [hrestr]; exact hIb.trans_lt hRfin)
+  rw [hrestr] at hV
+  have hVb : ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-ψ' z)) ≤
+      ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A := hV.trans hIb
+  have hVfin : ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := hVb.trans_lt hRfin
+  have hVm : AEStronglyMeasurable V volume := by
+    have := hVsol.1.aestronglyMeasurable; rwa [hrestr] at this
+  -- `V - v` is weakly holomorphic on `ℂ ∖ S`, and extends across `S`
+  have hem' : Measurable (fun z ↦ Real.exp (-ψ' z)) := Real.measurable_exp.comp hψ'm.neg
+  have hWfin : ∫⁻ z, ENNReal.ofReal (‖(V - v) z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
+    refine lt_of_le_of_lt ((lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_).trans
+      (tf_lintegral_add_le (F := fun z ↦ ‖V z‖ ^ 2 * Real.exp (-ψ' z))
+        ((hVm.norm.aemeasurable.pow_const 2).mul hem'.aemeasurable)
+        (G := fun z ↦ ‖v z‖ ^ 2 * Real.exp (-ψ' z)) zero_le_two zero_le_two))
+      (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hVfin,
+        ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvfin⟩)
+    have := mul_le_mul_of_nonneg_right (tf_norm_sub_sq_le (V z) (v z)) (Real.exp_pos (-ψ' z)).le
+    simp only [Pi.sub_apply]
+    linarith
+  have hWsol : IsWeakDbarSol (↑S : Set ℂ)ᶜ (V - v) 0 :=
+    (hVsol.sub (hvsol.mono (subset_univ _))).congr hΩ (fun z _ ↦ by simp)
+  have hWuniv : IsWeakDbarSol univ (V - v) 0 := by
+    refine IsWeakDbarSol.of_diff_finset isOpen_univ (S := S)
+      (by rw [← compl_eq_univ_sdiff]; exact hWsol)
+      ((tf_locallyIntegrable hψ₀'c S hVm hVfin).sub hvsol.1)
+      (locallyIntegrable_zero.locallyIntegrableOn _)
+      fun s hs _ ↦ ⟨1, one_pos, fun z _ ↦ rfl, tf_lintegral_div_normSq_lt_top hψ₀'c hs hWfin⟩
+  obtain ⟨H, hH, hHae⟩ := hWuniv.exists_holomorphic isOpen_univ
+  rw [Measure.restrict_univ] at hHae
+  have hHm : AEStronglyMeasurable H volume :=
+    (differentiableOn_univ.1 hH).continuous.aestronglyMeasurable
+  have hHfin' : ∫⁻ z, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
+    refine lt_of_eq_of_lt (lintegral_congr_ae ?_) hWfin
+    filter_upwards [hHae] with z hz
+    rw [hz]
+  have hHfinψ : (∫⁻ z in univ, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
+    rw [Measure.restrict_univ]
+    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hHfin'
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+    rw [hψ'eq]; linarith [hη0 z]
+  have horthH := horth H hH hHfinψ
+  rw [Measure.restrict_univ] at horthH
+  have horthv : ∫ z, v z * conj (H z) * ((Real.exp (-ψ' z) : ℝ) : ℂ) = 0 := by
+    rw [← horthH]
+    congr 1; ext z
+    rw [← hEw z, hvdef]; ring
+  -- minimality and absorption
+  have hmin := tf_lintegral_le_of_orth hψ'm hvm hHm hvfin hHfin' horthv
+  have hVeq : ∫⁻ z, ENNReal.ofReal (‖v z + H z‖ ^ 2 * Real.exp (-ψ' z)) =
+      ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-ψ' z)) := by
+    refine lintegral_congr_ae ?_
+    filter_upwards [hHae] with z hz
+    rw [← hz, Pi.sub_apply, add_sub_cancel]
+  rw [hvA, hVeq] at hmin
+  have hfinal : A ≤ ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A := hmin.trans hVb
+  have hA' : A = ENNReal.ofReal A.toReal := (ENNReal.ofReal_toReal hAfin.ne).symm
+  have hF' : Fv = ENNReal.ofReal Fv.toReal := (ENNReal.ofReal_toReal hFfin.ne).symm
+  rw [hA', hF'] at hfinal ⊢
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by norm_num),
+    ← ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfinal
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have : 8 / δ * Fv.toReal = 2 * (4 / δ * Fv.toReal) := by ring
+  linarith
+
+end Step1
+
 end BOC
