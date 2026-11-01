@@ -40,6 +40,112 @@ lemma integrable_mul_dbar_of_locallyIntegrableOn {Ω : Set ℂ} {u α : ℂ → 
 lemma contDiff_one_of_top {α : ℂ → ℂ} (hα : ContDiff ℝ (⊤ : ℕ∞) α) : ContDiff ℝ 1 α :=
   hα.of_le (by exact_mod_cast le_top)
 
+/-! ### Weyl's lemma: the local step -/
+
+/-- **Local Weyl lemma.**  If `∫ u ∂̄α = 0` for all test functions `α` on `Ω` and
+`closedBall a R ⊆ Ω`, then `u` agrees a.e. on `ball a (R/2)` with the holomorphic function
+`C[u ∂̄χ]`, where `χ` is a cut-off equal to `1` on `closedBall a (R/2)`. -/
+lemma weyl_local {Ω : Set ℂ} {u : ℂ → ℂ} (hu : LocallyIntegrableOn u Ω)
+    (h : ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α → tsupport α ⊆ Ω →
+      ∫ z, u z * dbar α z = 0)
+    {a : ℂ} {R : ℝ} (hR : 0 < R) (hball : closedBall a R ⊆ Ω) :
+    ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (ball a (R / 2)) ∧
+      ∀ᵐ z ∂(volume.restrict (ball a (R / 2))), u z = H z := by
+  -- the cut-off `χ`
+  let φ : ContDiffBump a := ⟨R / 2, R, half_pos hR, half_lt_self hR⟩
+  set χ : ℂ → ℂ := fun z ↦ ((φ z : ℝ) : ℂ) with hχdef
+  have hχs : ContDiff ℝ (⊤ : ℕ∞) χ := Complex.ofRealCLM.contDiff.comp φ.contDiff
+  have hχ1 : ContDiff ℝ 1 χ := contDiff_one_of_top hχs
+  have hχc : HasCompactSupport χ := φ.hasCompactSupport.comp_left Complex.ofReal_zero
+  have hχt : tsupport χ ⊆ closedBall a R := by
+    have : tsupport χ ⊆ tsupport φ := tsupport_comp_subset Complex.ofReal_zero _
+    rw [φ.tsupport_eq] at this
+    exact this
+  have hχ_one : ∀ z ∈ closedBall a (R / 2), χ z = 1 := fun z hz ↦ by
+    simp [χ, φ.one_of_mem_closedBall hz]
+  have hdχ_zero : ∀ z ∈ ball a (R / 2), dbar χ z = 0 := by
+    intro z hz
+    have : χ =ᶠ[𝓝 z] fun _ ↦ (1 : ℂ) := by
+      filter_upwards [isOpen_ball.mem_nhds hz] with y hy using hχ_one y (ball_subset_closedBall hy)
+    rw [dbar_congr this]
+    simp [dbar]
+  have hsub : ball a (R / 2) ⊆ Ω :=
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))).trans hball
+  -- the function `g = u ∂̄χ` and `H = C[g]`
+  set g : ℂ → ℂ := fun z ↦ u z * dbar χ z with hg
+  have hgi : Integrable g :=
+    integrable_mul_dbar_of_locallyIntegrableOn hu hχ1 hχc (hχt.trans hball)
+  have hgc : HasCompactSupport g := (hasCompactSupport_dbar hχc).mul_left
+  have hgt : tsupport g ⊆ (ball a (R / 2))ᶜ := by
+    refine closure_minimal ?_ isOpen_ball.isClosed_compl
+    intro z hz hzb
+    apply hz
+    simp [g, hdχ_zero z hzb]
+  set H := cauchyTransform g with hHdef
+  have hH : DifferentiableOn ℂ H (ball a (R / 2)) :=
+    differentiableOn_cauchyTransform hgi hgc isOpen_ball
+      (Set.subset_compl_iff_disjoint_right.mp hgt)
+  refine ⟨H, hH, ?_⟩
+  -- a.e. equality via the fundamental lemma of the calculus of variations
+  have hloc : LocallyIntegrableOn (fun z ↦ u z - H z) (ball a (R / 2)) :=
+    (hu.mono_set hsub).sub (hH.continuousOn.locallyIntegrableOn measurableSet_ball)
+  have key := isOpen_ball.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc ?_
+  · rw [ae_restrict_iff' measurableSet_ball]
+    filter_upwards [key] with z hz hzb
+    exact sub_eq_zero.mp (hz hzb)
+  intro ψ hψ hψc hψs
+  set β : ℂ → ℂ := fun z ↦ ((ψ z : ℝ) : ℂ) with hβdef
+  have hβs : ContDiff ℝ (⊤ : ℕ∞) β := Complex.ofRealCLM.contDiff.comp hψ
+  have hβ1 := contDiff_one_of_top hβs
+  have hβc : HasCompactSupport β := hψc.comp_left Complex.ofReal_zero
+  have hβt : tsupport β ⊆ ball a (R / 2) :=
+    (tsupport_comp_subset Complex.ofReal_zero ψ).trans hψs
+  set B := cauchyTransform β with hBdef
+  have hBs : ContDiff ℝ (⊤ : ℕ∞) B := contDiff_cauchyTransform hβs hβc
+  have hdB : ∀ z, dbar B z = β z := dbar_cauchyTransform hβs hβc
+  -- the test function `χ B`
+  set α : ℂ → ℂ := fun z ↦ χ z * B z with hαdef
+  have hαs : ContDiff ℝ (⊤ : ℕ∞) α := hχs.mul hBs
+  have hαc : HasCompactSupport α := hχc.mul_right
+  have hαt : tsupport α ⊆ Ω := (tsupport_mul_subset_left).trans (hχt.trans hball)
+  have h0 := h α hαs hαc hαt
+  have hdα : ∀ z, dbar α z = dbar χ z * B z + β z := by
+    intro z
+    rw [dbar_mul (hχ1.differentiable one_ne_zero z)
+      ((contDiff_one_of_top hBs).differentiable one_ne_zero z), hdB]
+    congr 1
+    by_cases hz : β z = 0
+    · simp [hz]
+    · have : z ∈ ball a (R / 2) := hβt (subset_tsupport _ hz)
+      rw [hχ_one z (ball_subset_closedBall this), one_mul]
+  -- integrability
+  have i_udα := integrable_mul_dbar_of_locallyIntegrableOn hu (contDiff_one_of_top hαs) hαc hαt
+  have i_uβ : Integrable (fun z ↦ u z * β z) :=
+    integrable_mul_of_locallyIntegrableOn hu hβ1.continuous hβc (hβt.trans hsub)
+  have hgB : (fun z ↦ g z * B z) = fun z ↦ u z * dbar α z - u z * β z := by
+    ext z; rw [hdα]; simp only [g]; ring
+  have i_gB : Integrable (fun z ↦ g z * B z) := by
+    rw [hgB]; exact i_udα.sub i_uβ
+  have i_Hβ : Integrable (fun z ↦ H z * β z) :=
+    integrable_mul_of_tsupport_subset isOpen_ball hH.continuousOn hβ1.continuous hβc hβt
+  -- the identity
+  have e1 : ∫ z, u z * dbar α z = (∫ z, g z * B z) + ∫ z, u z * β z := by
+    rw [← integral_add i_gB i_uβ]
+    congr 1
+    ext z
+    rw [hdα]; simp only [g]; ring
+  have e2 : ∫ z, g z * B z = -∫ z, H z * β z := by
+    have := integral_mul_cauchyTransform_comm hgi hβ1.continuous hβc
+    rw [← hHdef, ← hBdef] at this
+    have e : ∫ z, H z * β z = ∫ z, β z * H z := by congr 1; ext z; ring
+    rw [e, this, neg_neg]
+  have e3 : (fun x ↦ ψ x • (u x - H x)) = fun x ↦ u x * β x - H x * β x := by
+    ext x; simp only [β, Complex.real_smul]; ring
+  rw [e1, e2] at h0
+  show ∫ x, ψ x • (u x - H x) = 0
+  rw [e3, integral_sub i_uβ i_Hβ]
+  linear_combination h0
+
 theorem weyl_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {u : ℂ → ℂ} (hu : LocallyIntegrableOn u Ω)
     (h : ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α → tsupport α ⊆ Ω →
       ∫ z, u z * dbar α z = 0) :
