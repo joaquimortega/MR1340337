@@ -185,7 +185,16 @@ The factor `(1−|z_j|²)` must be dropped: data condition `sup|c_j|²e^{-φ(z_j
    - **A slip.** In Section 2, `E = π⁻¹ log|z|²`, and Section 2 uses `ψ = πv + φ`. With `ψ = φ + v` as printed, each pole has coefficient `1/π`, so `e^{-ψ}` is locally integrable at `z_j`, and the claim "u(z_j)=0 from the L² estimate of section 2" (p. 125) would fail. The intended weight is `ψ = φ + πv`, and the Δψ display is then off by the same factor. (Found on re-reading the publisher's copy.)
    - **The pointwise bound.** The display `Δψ ≥ δ + ν` is the hypothesis of Theorem 1(a). Theorem 5, however, assumes the *averaged* hypothesis of Theorem 2(a). The reduction `φ → φ∗χ_r` (as in the proof of Theorem 2) is left implicit. The same holds for Theorem 6 versus Theorem 4(a). The factor `π` is again missing in `Δψ` (cf. N-02).
 
-Section 4 is a sketch. **Formalization:** conditional statements only, as a stretch goal (blueprint M20).
+Section 4 is a sketch. **Formalization:** Theorem 5 fully (M20 + M21); Theorem 6 conditionally on Theorem G (M20, M22).
+
+### N-30 (G, confirmed against [Be2]) — p. 126: Theorem G is quoted for more weights than its source covers
+The paper quotes Theorem G for "ψ subharmonic in the disc", and the proof of Theorem 6 applies it, like Theorem F in Theorem 5, to the singular weight `ψ = φ + πv`, which has log poles at the points of Γ.
+- **The source covers only smooth weights.** [Be2] (Berndtsson, Duke Math. J. 66 (1992), Theorem 4, p. 241) assumes implicitly `ψ ∈ C²(𝔻)`. The last section of its proof (p. 255) relaxes `C²` up to the boundary to `C²` in the open disc. Log poles are not covered.
+- **The gap is easily bridged.** Divide out the nodes with a finite Blaschke product `B_S` (blueprint M22). Solve `∂̄W = ∂̄f_S / B_S` canonically for the smooth weight `ψ₀ = ψ − log|B_S|²` and put `u = B_S W`. Then `|u| e^{-ψ/2} = |W| e^{-ψ₀/2}`, `u` vanishes on `S`, and the data norms match the same way.
+- **Two minor differences between the quotation and [Be2]:**
+  - [Be2] states `ψ̃(z) = sup_{|ζ−z| < (1−|z|)/2} ψ(ζ)`, a Euclidean disc. The paper uses the pseudo-hyperbolic disc `ρ(z,ζ) < 1/2`, which contains the Euclidean one (`ρ < 1/(2+|z|)` there). [Be2]'s own proof (Prop. 5.4, via the automorphism `F_z`) yields the pseudo-hyperbolic version, so both are correct.
+  - [Be2]'s Prop. 5.4 says "smooth", while Theorem 4 says `C²`.
+- **Laplacian.** [Be2]'s Δ is `∂²/∂z∂z̄` (p. 243), the same normalisation as in the paper.
 
 ---
 
@@ -381,3 +390,11 @@ In one variable, with weights `ψ = ψ₀ + Σ_{s∈S} log|z−s|²` (`ψ₀ ∈
 The paper quotes F in `n` variables for arbitrary psh weights, which is much more than Theorem 5 needs.
 
 The same argument does **not** give Theorem G in the disc. Twists compatible with `Δψ ≍ δ(1−|z|²)^{-2}` must have hyperbolic slope `≲ √δ`, and then the weighted integral of `e^{η}` over 𝔻 is not `O((1−|z₀|)^k)` (blueprint M21, last section). This is presumably why the paper quotes [Be2] for G, whose proof uses the ∂̄-Neumann kernel instead.
+
+### I-20 (M22) — Theorem 6 rebased on the smooth-weight Theorem G
+`TheoremG` (in `Defs.lean`) now assumes `ψ ∈ C²(𝔻)` with `Δψ > 0`, as in its source (N-30), instead of log-pole weights. An independent referee checked the new statement against the Duke scans: it is implied by [Be2, Theorem 4] and is not false or vacuous.
+
+`theorem6` keeps its statement. Its finite step was re-proved by dividing out the nodes with the Blaschke product `B_S` (blueprint M22). Three by-products:
+- **No removability.** Ohsawa's estimate is applied on all of `𝔻`, so the removability step (`of_diff_finset`) disappears from Theorem 6. The values at the nodes come from Weyl's lemma on a small ball around each node, where `∂̄W = 0`.
+- **A uniform harmonic-replacement constant.** The local holomorphic approximation `disc_local_holo_approx` had to be re-proved with its constant chosen *before* the weight (`t6_disc_local_holo_approx`). The constant must be uniform over the family `ψ₀ = ψ₀(S)`, and the original lemma fixed the weight first.
+- **No junk constant.** The final constant no longer involves Lean's junk value of the singular weight at the nodes. The bound uses `|B_S| e^{-ψ_S/2} = e^{-ψ₀/2}` and `ψ_S ≤ φ'` off `S`.

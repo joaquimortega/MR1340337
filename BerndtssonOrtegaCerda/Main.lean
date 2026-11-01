@@ -6,6 +6,7 @@ import BerndtssonOrtegaCerda.Disc.Ohsawa
 import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4
 import BerndtssonOrtegaCerda.Uniform.Section4
+import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
 
 /-!
 # Main theorems
@@ -28,9 +29,11 @@ This file only re-exports the modules containing the main results. All of them a
 * `BOC.hormander` — Hörmander's L²-estimate for `∂̄` on open `Ω ⊆ ℂ` (`Dbar/Hormander.lean`, M09);
 * `BOC.theorem5` — Thm 5: interpolation for `BF_φ`, assuming `BOC.TheoremF` (Thm F of [Be3])
   (`Uniform/Theorem5.lean`, M20);
-* `BOC.theorem6` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2])
-  (`Uniform/Theorem6.lean`, M20).
+* `BOC.theoremF_holds` — `BOC.TheoremF`, proved (`Uniform/TheoremFProof.lean`, M21);
+* `BOC.theorem5_uncond` — Thm 5, unconditionally (`Uniform/Theorem5Unconditional.lean`, M21);
+* `BOC.theorem6` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG` (Thm G of [Be2],
+  for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22).
 
 Theorems F and G are stated as explicit hypotheses (`Prop`s defined in `Defs.lean`), never as
-axioms.
+axioms. `TheoremF` is then proved; `TheoremG` is not.
 -/

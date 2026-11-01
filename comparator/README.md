@@ -28,7 +28,7 @@
 | `BOC.theorem5` | Theorem 5 (uniform norms in ℂ), with hypothesis `TheoremF` (Theorem F of [Be3]) |
 | `BOC.theoremF_holds` | `TheoremF` itself: Theorem F of [Be3] in the one-variable form used (blueprint M21) |
 | `BOC.theorem5_uncond` | Theorem 5, unconditionally |
-| `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), with hypothesis `TheoremG` (Theorem G of [Be2]) |
+| `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), with hypothesis `TheoremG` (Theorem G = [Be2, Theorem 4], for `C²` weights as in the source) |
 
 ## How to run
 

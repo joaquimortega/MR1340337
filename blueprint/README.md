@@ -10,7 +10,7 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 
 ## 0. Status (2026-11-01)
 
-**All modules M01–M21 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
+**All modules M01–M22 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
 
 The main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
 - Hörmander's estimate;
@@ -18,7 +18,7 @@ The main results depend only on `propext`, `Classical.choice` and `Quot.sound`, 
 - Theorem E;
 - Theorems 3(a), 3(b), 4(a), 4(b);
 - Theorem 5 (`theorem5_uncond`), unconditional. M20 proves it from the hypothesis `TheoremF`, and M21 proves `TheoremF` (`theoremF_holds`).
-- Theorem 6, conditional on Theorem G of [Be2], stated as an explicit `Prop` hypothesis (M20).
+- Theorem 6, conditional on Theorem G of [Be2], stated as an explicit `Prop` hypothesis for `C²` weights, as in [Be2] (M20, M22).
 
 Some modules were split during implementation, with auxiliary files:
 - `Plane/SamplingAux`, `Plane/InterpolationAux`;
@@ -40,6 +40,7 @@ The blueprint documents remain the mathematical plan. Where the formal proof too
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
 | Thm 5, 6 (§4) | uniform norms; Thm 6 conditional on Thm G [Be2] | `BOC.theorem5_uncond`, `BOC.theorem6 : TheoremG → …` | M20 | done |
 | Thm F [Be3] (one variable) | sup estimate for the canonical solution in `ℂ` | `BOC.theoremF_holds` | M21 | done |
+| Thm 6 via smooth Thm G | Blaschke division of the nodes | `t6_finite_step` | M22 | done |
 
 Theorems A–D (Seip, Seip–Wallstén) are only *cited* in the paper. They are not formalized. Sanity lemmas (`lap_const_mul_normSq` in M01, `invLap_log_bergman` in M15) check the Laplacian normalisation for the model weights `α|z|²` and `α log 1/(1−|z|²)`.
 
@@ -86,6 +87,7 @@ M18 Thm 3             ◄─ M03 M06 M07 M15 M16 M17                       │
 M19 Thm 4             ◄─ M07 M15 M17 M18                               │
 M20 §4 (conditional)  ◄─ M13 M18                                       │
 M21 Thm F             ◄─ M05 M06 M09 M20                               │
+M22 Thm 6 (smooth G)  ◄─ M06 M15 M16 M18 M19 M20                       │
 Main / Challenge / Solution ◄─────────────────────────────────────────┘
 ```
 
@@ -115,6 +117,7 @@ Main / Challenge / Solution ◄────────────────�
 | M19 | `M19_Theorem4.md` | `BerndtssonOrtegaCerda/Disc/Theorem4.lean` |
 | M20 | `M20_Uniform.md` | `BerndtssonOrtegaCerda/Uniform/Section4.lean` |
 | M21 | `M21_TheoremF.md` | `BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean`, `Uniform/Theorem5Unconditional.lean` |
+| M22 | `M22_Theorem6Smooth.md` | `BerndtssonOrtegaCerda/Uniform/Theorem6Aux.lean` (finite step) |
 | — | — | `BerndtssonOrtegaCerda/Main.lean` (re-exports main theorems) |
 | — | — | `Challenge.lean` (self-contained statements), `Solution.lean` |
 

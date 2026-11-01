@@ -12,7 +12,7 @@ All main results of the paper are formalized without `sorry`.
 - Sections 2–3, the Appendix and Theorem 5 are proved unconditionally.
 - Section 4 uses two external results that the paper quotes as black boxes: Theorems F and G of Berndtsson's [Be3] and [Be2].
   - **Theorem F** is proved here in the one-variable form needed (`BOC.theoremF_holds`, blueprint M21).
-  - **Theorem G** is not proved. Theorem 6 is proved conditionally on it, stated as an explicit `Prop` hypothesis, never as an axiom.
+  - **Theorem G** is not proved. Theorem 6 is proved conditionally on it, stated as an explicit `Prop` hypothesis, never as an axiom. As in its source ([Be2], Duke 1992, Theorem 4), `TheoremG` is stated for `C²` weights. Theorem 6 divides out the nodes with a finite Blaschke product, so it only needs this case (blueprint M22).
 
 All results depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
 
@@ -26,9 +26,11 @@ All results depend only on the axioms `propext`, `Classical.choice` and `Quot.so
 | Theorem 4(a),(b): averaged disc versions | `BOC.theorem4a`, `BOC.theorem4b` |
 | Theorem 5: interpolation for `BF_φ` (uniform norms) | `BOC.theorem5_uncond` (and `BOC.theorem5 : TheoremF → …`) |
 | Theorem F of [Be3], one-variable case used in Theorem 5 | `BOC.theoremF_holds : TheoremF` |
-| Theorem 6: interpolation for `BF_φ(𝔻)`, assuming Theorem G (corrected definition, NOTEBOOK N-20) | `BOC.theorem6 : TheoremG → …` |
+| Theorem 6: interpolation for `BF_φ(𝔻)`, assuming Theorem G of [Be2] for smooth weights (corrected definition, NOTEBOOK N-20) | `BOC.theorem6 : TheoremG → …` |
 
-**Theorems F and G** (`BOC.TheoremF`, `BOC.TheoremG`, at the end of `Defs.lean`) are formulated so that they are *implied by* the source statements. Assuming them is therefore no stronger than what the paper assumes; see `blueprint/M20_Uniform.md`. `TheoremF` is moreover proved (`blueprint/M21_TheoremF.md`).
+**Theorems F and G** (`BOC.TheoremF`, `BOC.TheoremG`, at the end of `Defs.lean`) are formulated so that they are *implied by* the source statements. Assuming them is therefore no stronger than what the paper assumes; see `blueprint/M20_Uniform.md`. `TheoremF` is moreover proved (`blueprint/M21_TheoremF.md`). An independent referee checked `TheoremG` against [Be2] (`blueprint/M22_Theorem6Smooth.md`).
+
+Proving Theorem G would need [Be2]'s estimates for the ∂̄-Neumann kernel. These rely on boundary regularity of the Dirichlet problem, which is not available in Mathlib.
 
 **Main divergence:** weights are assumed `C²`. For Theorems 1–2 the paper allows any subharmonic weight with bounded Laplacian; Theorems 3–4 already assume `C²` in the paper.
 
@@ -40,7 +42,7 @@ See `formalization.yaml` for the full list of divergences and techniques, and `N
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module. Each has a detailed proof, the Lean statements and explicit dependencies. Start with `blueprint/README.md`. |
 | `BerndtssonOrtegaCerda/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 15,300 lines; 39 files). |
+| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 15,400 lines; 39 files). |
 | `BerndtssonOrtegaCerda/Main.lean` | Re-exports the main theorems. |
 | `Challenge.lean`, `Solution.lean`, `comparator/` | The self-contained statement file and the comparator setup (`comparator/README.md`). |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and observations from the implementation (I-xx). |

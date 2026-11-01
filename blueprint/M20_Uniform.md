@@ -28,6 +28,8 @@ Both proofs rest on two external results that the paper quotes:
 
 ## 1. Formulating F and G as hypotheses (end of `Defs.lean`)
 
+> **Superseded for G (see M22).** [Be2] assumes `ψ ∈ C²`, so the log-pole version of `TheoremG` described below was not implied by its source. `TheoremG` is now stated for `C²` weights with `Δψ > 0`. Theorem 6 divides out the nodes with a finite Blaschke product (M22 §2), which replaces steps 1–2 of §4 below. Everything said here about F still holds, and F is proved in M21.
+
 We formalize Theorems 5 and 6 **conditionally**: `theorem5 : TheoremF → …` and `theorem6 : TheoremG → …`. In `formalization.yaml`, F and G are listed as literature dependencies.
 
 Requirement: `TheoremF` and `TheoremG` must be **implied by** the quoted theorems, so that assuming them is no stronger than what the paper assumes. We achieve this as follows.
@@ -130,6 +132,8 @@ Assume from now on `GoodWeight φ` and `IsThin φ Γ`. Get `(a,b,δ)` from M11 `
 - The cluster point `H` is entire, satisfies `|H|² e^{-φ} ≤ (C''D)²`, and has `H(w) = c(w)` for all `w ∈ Γ`, since eventually `w ∈ S`. ∎
 
 ## 4. Theorem 6 (`Theorem6.lean`)
+
+> The finite step below (Ohsawa on `𝔻∖S`, removability, G for the log-pole weight `ψ_S`) is the original plan. The formal proof now follows M22 §2, which divides out the nodes by `B_S` and applies G to the smooth weight `ψ₀`.
 
 Same scheme in the disc.
 

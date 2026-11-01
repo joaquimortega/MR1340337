@@ -1,20 +1,20 @@
 Building Challenge
 ⚠ [9047/9048] Replayed Challenge
 warning: Challenge.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: Challenge.lean:317:8: declaration uses `sorry`
-warning: Challenge.lean:327:8: declaration uses `sorry`
-warning: Challenge.lean:331:8: declaration uses `sorry`
-warning: Challenge.lean:335:8: declaration uses `sorry`
-warning: Challenge.lean:339:8: declaration uses `sorry`
-warning: Challenge.lean:343:8: declaration uses `sorry`
-warning: Challenge.lean:354:8: declaration uses `sorry`
-warning: Challenge.lean:358:8: declaration uses `sorry`
-warning: Challenge.lean:362:8: declaration uses `sorry`
-warning: Challenge.lean:366:8: declaration uses `sorry`
+warning: Challenge.lean:322:8: declaration uses `sorry`
+warning: Challenge.lean:332:8: declaration uses `sorry`
+warning: Challenge.lean:336:8: declaration uses `sorry`
+warning: Challenge.lean:340:8: declaration uses `sorry`
+warning: Challenge.lean:344:8: declaration uses `sorry`
+warning: Challenge.lean:348:8: declaration uses `sorry`
+warning: Challenge.lean:359:8: declaration uses `sorry`
+warning: Challenge.lean:363:8: declaration uses `sorry`
+warning: Challenge.lean:367:8: declaration uses `sorry`
 warning: Challenge.lean:371:8: declaration uses `sorry`
 warning: Challenge.lean:376:8: declaration uses `sorry`
-warning: Challenge.lean:379:8: declaration uses `sorry`
-warning: Challenge.lean:385:8: declaration uses `sorry`
+warning: Challenge.lean:381:8: declaration uses `sorry`
+warning: Challenge.lean:384:8: declaration uses `sorry`
+warning: Challenge.lean:390:8: declaration uses `sorry`
 Build completed successfully (9048 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem5_uncond, BOC.theorem6, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution

@@ -83,9 +83,15 @@ sources:
       - "Bo Berndtsson"
     id: "Duke Math. J. 66 (1992), 239–255 (cited as [Be2] in the article)"
     type: "article"
-    location: "Theorem G as quoted on p. 126 of the article"
+    location: "Theorem 4 (p. 241), quoted as Theorem G on p. 126 of the article"
     relationship: "background"
-    note: "Not proved. Used as an explicit hypothesis (BOC.TheoremG) of BOC.theorem6, in a form implied by the quoted statement."
+    note: >-
+      Not proved. Used as an explicit hypothesis (BOC.TheoremG) of BOC.theorem6. It is stated for
+      C² weights with Δψ > 0, as in [Be2] (which assumes ψ ∈ C²). An independent referee checked it
+      against the source: it is implied by [Be2, Theorem 4]. The article applies G to weights with
+      log poles (NOTEBOOK N-30). The formalization avoids this by dividing out the nodes with a
+      finite Blaschke product (blueprint M22). Proving G would need [Be2]'s ∂̄-Neumann kernel
+      estimates, which use boundary regularity of the Dirichlet problem; this is not in Mathlib.
     author_endorsement: "n/a"
 
 related_formalizations: []
@@ -195,7 +201,7 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies:
-        - statement: "Theorem G (sup-norm estimate for the canonical solution of ∂̄ in the disc with η = min((1−|z|)Δψ, 1/(1−|z|))), restricted to weights with finitely many log poles, Δψ₀ > 0, and smooth compactly supported data; formalized as the hypothesis BOC.TheoremG"
+        - statement: "Theorem G = [Be2, Theorem 4] (sup-norm estimate for the canonical solution of ∂̄ in the disc with η = min((1−|z|)Δψ, 1/(1−|z|))), for weights ψ ∈ C²(𝔻) with Δψ > 0 and smooth compactly supported data; formalized as the hypothesis BOC.TheoremG"
           source: "Weighted estimates for ∂̄ in C"
 
 automation:
@@ -251,6 +257,9 @@ automation:
         was later redone with faithful Prop formulations of Theorems F and G.
       - A referee then found that the first TheoremG was false (it allowed a negative bound
         constant), which would have made Theorem 6 vacuous; it was fixed.
+      - Checking TheoremG against its actual source [Be2] showed that [Be2] assumes ψ ∈ C², so
+        the log-pole version was not implied by it. TheoremG was restricted to C² weights, and
+        Theorem 6 re-proved by Blaschke division (blueprint M22, NOTEBOOK N-30, I-20).
       - An implementer found an operator-precedence bug in the Bochner–Kodaira identity
         statement (`∫ z, a + ∫ z, b` parses as `∫ z, (a + ∫ z, b)`); see NOTEBOOK I-07.
     No other statement needed to change during implementation (verified by script against the reviewed scaffolds).
@@ -283,10 +292,13 @@ fidelity:
        - Theorems F and G enter as Prop hypotheses of BOC.theorem5 and BOC.theorem6. TheoremF is
          then proved (BOC.theoremF_holds, blueprint M21), giving BOC.theorem5_uncond.
        - Both Props are restricted to smooth compactly supported data, with pointwise premises
-         and a.e. conclusions. F allows weights with finitely many log poles. In G, strict
-         subharmonicity Δψ₀ > 0 is also required.
-       - Each restriction only weakens the hypothesis, so each Prop is implied by the theorem as
-         quoted in the paper (blueprint M20).
+         and a.e. conclusions. F allows weights with finitely many log poles. G is stated, as in
+         its source [Be2], for C² weights, with Δψ > 0.
+       - Each restriction only weakens the hypothesis, so each Prop is implied by the theorem in
+         its source (blueprint M20, M22).
+       - Theorem 6 needs G only for smooth weights: the nodes are divided out with a finite
+         Blaschke product (blueprint M22). This also bridges a small gap in the article, which
+         applies G to weights with log poles (NOTEBOOK N-30).
        - The definition of interpolation for BF_φ(𝔻) corrects an erratum of the paper (NOTEBOOK
          N-20: as printed, the property fails for every infinite Γ).
        - The paper's "normal family argument" is done with an Arzelà–Ascoli/ultrafilter argument.
@@ -310,6 +322,8 @@ review:
       - An independent referee checked the Prop formulations of Theorems F and G. It found that
         the first TheoremG was false: with Δψ₀ ≡ 0 the bound constant B could be negative. That
         would have made Theorem 6 vacuous. It was fixed before implementation (NOTEBOOK I-16).
+      - A second referee read [Be2] (Duke 1992) and checked the final, smooth-weight TheoremG
+        against its Theorem 4: implied by it, and not false or vacuous (blueprint M22 §1).
 
     Source text:
       - All notebook claims about the printed text were re-verified against 300-dpi renders of
@@ -390,12 +404,12 @@ alignment:
       lean: "BOC.theorem6"
       module: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
       status: "literature-dependency"
-      note: "proved, with Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
+      note: "proved, with Theorem G of [Be2] (smooth weights, as in the source) as the explicit hypothesis BOC.TheoremG; Blaschke division of the nodes (blueprint M22); corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
     - source: "Theorems F and G (quoted on pp. 125–126)"
       lean: "BOC.TheoremF, BOC.TheoremG"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "literature-dependency"
-      note: "Prop formulations implied by the quoted statements; see blueprint M20 §1. TheoremF is proved (BOC.theoremF_holds, M21); TheoremG remains a hypothesis."
+      note: "Prop formulations implied by their sources; see blueprint M20 §1 and M22 §1. TheoremF is proved (BOC.theoremF_holds, M21); TheoremG remains a hypothesis."
     - source: "Canonical solutions, normal families (implicit in Section 4)"
       lean: "BOC.exists_canonicalSol, BOC.IsCanonicalSol.twist, BOC.IsWeakDbarSol.of_diff_finset, BOC.exists_holomorphic_clusterPt"
       module: "BerndtssonOrtegaCerda/Uniform/Canonical.lean"
