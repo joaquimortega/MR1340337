@@ -98,8 +98,8 @@ theorem IsSeparated.countable (hΓ : IsSeparated Γ) : Γ.Countable := by
   exact (pairwiseDisjoint_ball_of_sep hε).countable_of_isOpen (fun _ _ ↦ isOpen_ball)
     (fun _ _ ↦ nonempty_ball.2 (by positivity))
 
-theorem IsSeparated.volume_eq_zero (hΓ : IsSeparated Γ) : volume Γ = 0 :=
-  hΓ.countable.measure_zero volume
+theorem IsSeparated.volume_eq_zero (hΓ : IsSeparated Γ) : volume Γ = 0 := by
+  exact hΓ.countable.measure_zero volume
 
 theorem IsSeparated.isClosed (hΓ : IsSeparated Γ) : IsClosed Γ := by
   obtain ⟨ε, hε0, hε⟩ := hΓ
