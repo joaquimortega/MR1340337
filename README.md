@@ -6,6 +6,25 @@ A Lean 4 / Mathlib formalization of
 
 Page references ("p. 113") are to the journal pagination. The scanned PDF used during the work is not included in this repository.
 
+## What the paper proves
+
+**Spaces, and sampling and interpolating sequences.** Let `φ` be a subharmonic weight on the plane whose Laplacian `Δφ` is bounded (the paper normalises `Δ = ∂²/∂z∂z̄`, a quarter of the usual Laplacian). The weighted Fock-type space `F²_φ` consists of the entire functions `f` with `∫ |f|² e^{-φ} dm < ∞`. A sequence `Γ ⊂ ℂ` is
+- *sampling* if `‖f‖²` is comparable to `∑_{γ∈Γ} |f(γ)|² e^{-φ(γ)}` for every `f ∈ F²_φ`;
+- *interpolating* if every datum with `∑ |c_γ|² e^{-φ(γ)} < ∞` is the restriction to `Γ` of some `f ∈ F²_φ`.
+
+**The main theorem.** It gives sufficient conditions in terms of how the points of `Γ` compare with the "mass" of the weight, measured by `Δφ`. Assume `Γ` is uniformly separated. Fix a scale `r`, and count the points of `Γ` in each disc `D(z, r)`.
+- If the count stays below `(Δφ(z) − δ) r²` (*thin*), then `Γ` is interpolating.
+- If it stays above `(Δφ(z) + δ) r²` (*dense*), then `Γ` is sampling (Theorem 1).
+- Theorem 2 replaces the pointwise value `Δφ(z)` by its average over the disc.
+
+These results extend Seip's and Seip–Wallstén's description of sampling and interpolation in the classical Fock space (`φ = α|z|²`) to general weights.
+
+**The other settings.**
+- *Disc* (Theorems 3 and 4): weighted Bergman spaces of the unit disc, with the invariant Laplacian `(1 − |z|²)² Δφ` and hyperbolic discs.
+- *Uniform norms* (Theorems 5 and 6): the spaces `BF_φ = {f : sup |f|² e^{-φ} < ∞}`, in the plane and in the disc.
+
+**Method.** All the proofs construct the interpolating functions by solving `∂̄u = g` with Hörmander's `L²` estimates. The auxiliary weights carry logarithmic singularities at the points of `Γ`. The disc results also use an Ohsawa-type `L²` extension theorem (Theorem E), proved in the paper's Appendix.
+
 ## Status
 
 All main results of the paper are formalized without `sorry`.
