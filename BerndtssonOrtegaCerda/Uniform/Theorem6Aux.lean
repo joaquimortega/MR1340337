@@ -427,4 +427,147 @@ theorem t6_ae_bound (hG : TheoremG) {φ : ℂ → ℝ} {K : ℝ}
         mul_le_mul hz (Real.exp_le_exp.2 hE) (by positivity) (hX0.trans hz)
     _ = CG * Real.exp K * B * Real.exp (Cj / 2) := by rw [Real.exp_add]; ring
 
+/-! ## The glued interpolant `f_S` -/
+
+section Glue
+
+variable {Γ : Set ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ → ℂ → ℂ} {c : ℂ → ℂ}
+
+theorem t6_contDiffAt_mobius_top {a z : ℂ} (ha : a ∈ 𝔻) (hz : z ∈ 𝔻) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (mobius a) z :=
+  ((Complex.analyticAt_iff_eventually_differentiableAt.2
+    (eventually_differentiableAt_mobius ha hz)).contDiffAt).restrict_scalars ℝ
+
+/-- The glued interpolant is smooth on `𝔻`. -/
+theorem t6_contDiffOn_glue (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
+    (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀}) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (t3a_glue Γ χc G c) 𝔻 := by
+  intro z hz
+  refine ContDiffAt.contDiffWithinAt ?_
+  by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
+  · obtain ⟨w, hw, hzw⟩ := h
+    have hwD := hΓD hw
+    have h1 : ContDiffAt ℝ (⊤ : ℕ∞) (fun y ↦ χc (mobius w y)) z :=
+      hχs.contDiffAt.comp z (t6_contDiffAt_mobius_top hwD hz)
+    have hd : DifferentiableOn ℂ (fun y ↦ c w * Complex.exp (G w y))
+        {z ∈ 𝔻 | pseudoHyp w z < ε₀} :=
+      (differentiableOn_const (c w)).mul (hGd w hw).cexp
+    have h2 : ContDiffAt ℝ (⊤ : ℕ∞) (fun y ↦ c w * Complex.exp (G w y)) z :=
+      ((hd.contDiffOn (t3a_isOpen_pseudoBall hwD ε₀)).contDiffAt
+        (t3a_pseudoBall_mem_nhds hwD hz hzw)).restrict_scalars ℝ
+    exact (h1.mul h2).congr_of_eventuallyEq (t3a_glue_eventuallyEq_of_mem hΓD hsep hχ0 hw hz hzw)
+  · push Not at h
+    exact contDiffAt_const.congr_of_eventuallyEq (t3a_glue_eventuallyEq_zero hΓD hε₀ hχ0 hz h)
+
+theorem t6_contDiffOn_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → ℂ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f Ω) : ContDiffOn ℝ (⊤ : ℕ∞) (dbar f) Ω := by
+  have h : ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ fderiv ℝ f z) Ω :=
+    hf.fderiv_of_isOpen hΩ (by exact_mod_cast le_top)
+  have h1 : ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ fderiv ℝ f z 1) Ω := h.clm_apply contDiffOn_const
+  have hI : ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ fderiv ℝ f z I) Ω := h.clm_apply contDiffOn_const
+  exact contDiffOn_const.mul (h1.add (contDiffOn_const.mul hI))
+
+/-- A finite union of closed pseudo-hyperbolic discs is a compact subset of `𝔻`. -/
+theorem t6_exists_compact {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻) {s : ℝ} (hs1 : s < 1) :
+    ∃ L : Set ℂ, IsCompact L ∧ L ⊆ 𝔻 ∧ ∀ z ∈ 𝔻, ∀ w ∈ S, pseudoHyp w z < s → z ∈ L := by
+  refine ⟨⋃ w ∈ S, mobius w '' closedBall 0 s, S.isCompact_biUnion fun w hw ↦ ?_, ?_, ?_⟩
+  · exact (isCompact_closedBall 0 s).image_of_continuousOn
+      ((differentiableOn_mobius (hS hw)).continuousOn.mono (closedBall_subset_ball hs1))
+  · intro z hz
+    simp only [mem_iUnion] at hz
+    obtain ⟨w, hw, y, hy, rfl⟩ := hz
+    exact mobius_mem_disc (hS hw) (closedBall_subset_ball hs1 hy)
+  · intro z hz w hw hzw
+    simp only [mem_iUnion]
+    refine ⟨w, hw, mobius w z, ?_, mobius_mobius (hS hw) hz⟩
+    rw [mem_closedBall, dist_zero_right]
+    exact hzw.le
+
+theorem t6_sep_mono {S : Finset ℂ} (hSΓ : (↑S : Set ℂ) ⊆ Γ)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w) :
+    ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w :=
+  fun v hv w hw ↦ hsep v (hSΓ hv) w (hSΓ hw)
+
+/-- Uniform bound for the glued interpolant: `|f_S| e^{-φ/2} ≤ e^{K/2} D`. -/
+theorem t6_glue_bound (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) (hχb : ∀ z, ‖χc z‖ ≤ 1) {φ : ℂ → ℝ} {K : ℝ}
+    (hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K)
+    {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ w ∈ Γ, ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2)
+    {z : ℂ} (hz : z ∈ 𝔻) :
+    ‖t3a_glue Γ χc G c z‖ * Real.exp (-φ z / 2) ≤ Real.exp (K / 2) * D := by
+  by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
+  · obtain ⟨w, hw, hzw⟩ := h
+    refine t6_mul_exp_half_le_of_sq_le (norm_nonneg _) (by positivity) ?_
+    refine (t3a_glue_bound hΓD hsep hχ0 hχb hGb hw hz hzw).trans ?_
+    rw [mul_pow, ← Real.exp_nat_mul]
+    have : (↑(2 : ℕ) : ℝ) * (K / 2) = K := by push_cast; ring
+    rw [this]
+    exact mul_le_mul_of_nonneg_left (hD w hw) (Real.exp_pos K).le
+  · push Not at h
+    rw [t3a_glue_eq_zero_of_far hχ0 fun w hw ↦ by linarith [h w hw], norm_zero, zero_mul]
+    positivity
+
+/-- **Premise of Theorem G** (blueprint §4, step 1): `|∂̄f_S| e^{-ψ_S/2} ≲ D / (1 - |z|²)`,
+uniformly in `S ⊆ Γ`. -/
+theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
+    (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w) {S : Finset ℂ}
+    (hSΓ : (↑S : Set ℂ) ⊆ Γ) (hε₀ : 0 < ε₀)
+    (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1)
+    (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {Cχ : ℝ}
+    (hCχ : ∀ z, ‖dbar χc z‖ ≤ Cχ) {φ : ℂ → ℝ} {K : ℝ}
+    (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀})
+    (hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K)
+    {p : ℝ → ℝ} {b C₂ : ℝ}
+    (hC₂ : ∀ z ∈ 𝔻, (∀ w ∈ S, ε₀ / 2 ≤ pseudoHyp w z) → -C₂ ≤ ∑ w ∈ S, wFn p b (mobius w z))
+    {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ w ∈ Γ, ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2)
+    {z : ℂ} (hz : z ∈ 𝔻) :
+    ‖dbar (t3a_glue ↑S χc G c) z‖ * Real.exp (-t3a_weight φ ↑S p b z / 2) ≤
+      Cχ * Real.exp ((K + C₂) / 2) * D / (1 - ‖z‖ ^ 2) := by
+  have hz2 := one_sub_normSq_pos hz
+  have hCχ0 : 0 ≤ Cχ := (norm_nonneg _).trans (hCχ 0)
+  have hSD : (↑S : Set ℂ) ⊆ 𝔻 := hSΓ.trans hΓD
+  have hsepS := t6_sep_mono hSΓ hsep
+  have hGdS : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀} :=
+    fun w hw ↦ hGd w (hSΓ hw)
+  have hGbS : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ →
+      |φ z - φ w - 2 * (G w z).re| ≤ K := fun w hw ↦ hGb w (hSΓ hw)
+  by_cases h0 : dbar (t3a_glue ↑S χc G c) z = 0
+  · rw [h0, norm_zero, zero_mul]
+    positivity
+  obtain ⟨w, hw, hw1, hw2⟩ := t3a_dbar_glue_ne_zero hSD hε₀ hsepS hχ1 hχ0 hGdS hz h0
+  have hall : ∀ v ∈ S, ε₀ / 2 ≤ pseudoHyp v z := by
+    intro v hv
+    by_cases hvw : v = w
+    · rw [hvw]; exact hw1
+    · have := t3a_lt_pseudoHyp_of_sep hSD hsepS hw hv hvw hz hw2
+      linarith
+  have hψ : φ z - C₂ ≤ t3a_weight φ ↑S p b z := by
+    rw [t6_weight_eq_sum]
+    linarith [hC₂ z hz hall]
+  have hb := t3a_dbar_glue_bound hSD hsepS hχs hχ0 hCχ hGdS hGbS hw hz hw2 (c := c) (φ := φ)
+  refine t6_mul_exp_half_le_of_sq_le (norm_nonneg _) (by positivity) ?_
+  have hexp : Real.exp (-t3a_weight φ ↑S p b z) ≤ Real.exp C₂ * Real.exp (-φ z) := by
+    rw [← Real.exp_add]
+    exact Real.exp_le_exp.2 (by linarith)
+  have e : (Cχ * Real.exp ((K + C₂) / 2) * D / (1 - ‖z‖ ^ 2)) ^ 2 =
+      Real.exp C₂ * (Cχ ^ 2 * Real.exp K * D ^ 2 / (1 - ‖z‖ ^ 2) ^ 2) := by
+    rw [div_pow, mul_pow, mul_pow, ← Real.exp_nat_mul]
+    have : (↑(2 : ℕ) : ℝ) * ((K + C₂) / 2) = K + C₂ := by push_cast; ring
+    rw [this, Real.exp_add]
+    ring
+  rw [e]
+  calc ‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * Real.exp (-t3a_weight φ ↑S p b z)
+      ≤ ‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * (Real.exp C₂ * Real.exp (-φ z)) := by gcongr
+    _ = Real.exp C₂ * (‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * Real.exp (-φ z)) := by ring
+    _ ≤ Real.exp C₂ * (Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) /
+          (1 - ‖z‖ ^ 2) ^ 2) := by gcongr
+    _ ≤ Real.exp C₂ * (Cχ ^ 2 * Real.exp K * D ^ 2 / (1 - ‖z‖ ^ 2) ^ 2) := by
+        gcongr
+        exact hD w (hSΓ hw)
+
+end Glue
+
 end BOC
