@@ -21,6 +21,7 @@ import BerndtssonOrtegaCerda.Disc.Potential
 import BerndtssonOrtegaCerda.Disc.Local
 import BerndtssonOrtegaCerda.Disc.Theorem3InterpAux
 import BerndtssonOrtegaCerda.Disc.Theorem3Interp
+import BerndtssonOrtegaCerda.Disc.Theorem3SamplingAux
 import BerndtssonOrtegaCerda.Disc.Theorem3Sampling
 import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4Aux
