@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "BOC.hormander",
+    "BOC.theorem1a",
+    "BOC.theorem1b",
+    "BOC.theorem2a",
+    "BOC.theorem2b",
+    "BOC.theoremE",
+    "BOC.theorem3a",
+    "BOC.theorem3b",
+    "BOC.theorem4a",
+    "BOC.theorem4b"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
