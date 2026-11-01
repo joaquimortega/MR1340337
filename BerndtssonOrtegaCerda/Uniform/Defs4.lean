@@ -61,7 +61,9 @@ def logPoleWeightDisc (ψ₀ : ℂ → ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
 logarithmic poles. Let `ψ = ψ₀ + ∑ log|z - s|²` with `ψ₀ ∈ C²` and `Δψ₀ ≥ δ`, so that `ψ` is
 subharmonic with `Δψ ≥ δ`. Let `f` be smooth with compact support, and `u` the canonical solution of
 `∂̄u = f` in `L²(ℂ, e^{-ψ})`. Then `sup |u| e^{-ψ̃/2} ≤ C sup |f| e^{-ψ/2}`, with
-`ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only on `δ`. -/
+`ψ̃(z) = sup_{|ζ - z| < 1} ψ(ζ)` and `C` depending only on `δ`. (The paper's `ψ̃` uses the radius
+`ε₀/2 ≤ 1/2`; a larger radius gives a larger `ψ̃`, hence a weaker conclusion, so this version is
+implied by the paper's.) -/
 def TheoremF : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ (ψ₀ : ℂ → ℝ) (S : Finset ℂ), ContDiff ℝ 2 ψ₀ →
     (∀ z, δ ≤ lap ψ₀ z) → ∀ (f u : ℂ → ℂ) (B : ℝ),
