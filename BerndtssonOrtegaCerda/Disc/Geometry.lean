@@ -292,15 +292,84 @@ theorem pseudoHyp_triangle {u v w : ℂ} (hu : u ∈ 𝔻) (hv : v ∈ 𝔻) (hw
   rw [e1, e2, e3]
   exact pseudoHyp_le_norm_add_norm (mobius_mem_disc hv hu) (mobius_mem_disc hv hw)
 
+/-! ### Chain rule for the Laplacian under holomorphic maps -/
+
+/-- The real derivative of `g ∘ F` for holomorphic `F`: `D(g∘F)(z) v = Dg(F z)(F'(z) v)`. -/
+theorem fderiv_comp_holomorphic_apply {g F : ℂ → ℂ} {z : ℂ} (hg : DifferentiableAt ℝ g (F z))
+    (hF : DifferentiableAt ℂ F z) (v : ℂ) :
+    fderiv ℝ (g ∘ F) z v = fderiv ℝ g (F z) (deriv F z * v) := by
+  have hF' : HasFDerivAt F
+      ((ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (deriv F z)).restrictScalars ℝ) z :=
+    hF.hasDerivAt.hasFDerivAt.restrictScalars ℝ
+  rw [(hg.hasFDerivAt.comp z hF').fderiv]
+  simp [mul_comm]
+
+/-- `∂(g ∘ F) = (∂g ∘ F) F'` for holomorphic `F`. -/
+theorem dz_comp_holomorphic {g F : ℂ → ℂ} {z : ℂ} (hg : DifferentiableAt ℝ g (F z))
+    (hF : DifferentiableAt ℂ F z) : dz (g ∘ F) z = dz g (F z) * deriv F z := by
+  have h1 := fderiv_comp_holomorphic_apply hg hF 1
+  have hI := fderiv_comp_holomorphic_apply hg hF I
+  rw [fderiv_apply_eq_dz_dbar hg] at h1 hI
+  rw [dz, h1, hI]
+  simp only [map_mul, conj_I, mul_one]
+  linear_combination (-(1 / 2) * dz g (F z) * deriv F z +
+    1 / 2 * dbar g (F z) * conj (deriv F z)) * I_sq
+
+/-- `∂̄(g ∘ F) = (∂̄g ∘ F) conj F'` for holomorphic `F`. -/
+theorem dbar_comp_holomorphic {g F : ℂ → ℂ} {z : ℂ} (hg : DifferentiableAt ℝ g (F z))
+    (hF : DifferentiableAt ℂ F z) : dbar (g ∘ F) z = dbar g (F z) * conj (deriv F z) := by
+  have h1 := fderiv_comp_holomorphic_apply hg hF 1
+  have hI := fderiv_comp_holomorphic_apply hg hF I
+  rw [fderiv_apply_eq_dz_dbar hg] at h1 hI
+  rw [dbar, h1, hI]
+  simp only [map_mul, conj_I, mul_one]
+  linear_combination (1 / 2 * dz g (F z) * deriv F z -
+    1 / 2 * dbar g (F z) * conj (deriv F z)) * I_sq
+
 theorem lap_comp_holomorphic {u : ℂ → ℝ} {F : ℂ → ℂ} {z : ℂ}
     (hF : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ F w)
     (hu : ContDiffAt ℝ 2 u (F z)) (hF2 : ContDiffAt ℝ 2 F z) :
     lap (u ∘ F) z = lap u (F z) * ‖deriv F z‖ ^ 2 := by
-  sorry
+  have hUF : ContDiffAt ℝ 2 (u ∘ F) z := hu.comp z hF2
+  have hFz : DifferentiableAt ℂ F z := hF.self_of_nhds
+  have hF'd : DifferentiableAt ℂ (deriv F) z :=
+    (Complex.analyticAt_iff_eventually_differentiableAt.2 hF).deriv.differentiableAt
+  have hUev : ∀ᶠ y in 𝓝 (F z), DifferentiableAt ℝ (cplx u) y :=
+    ((contDiffAt_cplx hu).eventually (by simp)).mono fun y hy ↦ hy.differentiableAt (by simp)
+  have hev : ∀ᶠ w in 𝓝 z, DifferentiableAt ℝ (cplx u) (F w) ∧ DifferentiableAt ℂ F w :=
+    (hFz.continuousAt.eventually hUev).and hF
+  have hdbar : dbar (cplx (u ∘ F)) =ᶠ[𝓝 z]
+      fun w ↦ dbar (cplx u) (F w) * conj (deriv F w) :=
+    hev.mono fun w hw ↦ dbar_comp_holomorphic hw.1 hw.2
+  have hA : DifferentiableAt ℝ (dbar (cplx u)) (F z) :=
+    differentiableAt_dbar (differentiableAt_fderiv_of_contDiffAt (contDiffAt_cplx hu))
+  have hB : DifferentiableAt ℝ (fun w ↦ dbar (cplx u) (F w)) z :=
+    hA.comp z (hFz.restrictScalars ℝ)
+  have hC : DifferentiableAt ℝ (fun w ↦ conj (deriv F w)) z :=
+    (conjCLE : ℂ ≃L[ℝ] ℂ).differentiableAt.comp z (hF'd.restrictScalars ℝ)
+  apply Complex.ofReal_injective
+  rw [← dz_dbar_cplx hUF, dz_congr hdbar, dz_mul hB hC,
+    dz_conj (hF'd.restrictScalars ℝ), dbar_eq_zero_of_differentiableAt hF'd,
+    show (fun w ↦ dbar (cplx u) (F w)) = dbar (cplx u) ∘ F from rfl,
+    dz_comp_holomorphic hA hFz, dz_dbar_cplx hu]
+  rw [map_zero, mul_zero, add_zero, mul_assoc, Complex.mul_conj']
+  push_cast
+  ring
+
+theorem contDiffAt_mobius {a z : ℂ} (ha : a ∈ 𝔻) (hz : z ∈ 𝔻) :
+    ContDiffAt ℝ 2 (mobius a) z :=
+  ((Complex.analyticAt_iff_eventually_differentiableAt.2
+    (eventually_differentiableAt_mobius ha hz)).contDiffAt).restrict_scalars ℝ
+
 theorem invLap_comp_mobius {u : ℂ → ℝ} {a z : ℂ} (ha : a ∈ 𝔻) (hz : z ∈ 𝔻)
     (hu : ContDiffAt ℝ 2 u (mobius a z)) :
     invLap (u ∘ mobius a) z = invLap u (mobius a z) := by
-  sorry
+  have hz' := one_sub_normSq_pos hz
+  unfold invLap
+  rw [lap_comp_holomorphic (eventually_differentiableAt_mobius ha hz) hu (contDiffAt_mobius ha hz),
+    norm_deriv_mobius ha hz]
+  field_simp
+
 theorem ball_subset_pseudoBall {a : ℂ} (ha : a ∈ 𝔻) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     Metric.ball a (s * (1 - ‖a‖ ^ 2) / 2) ⊆ {z ∈ 𝔻 | pseudoHyp a z < s} := by
   sorry
