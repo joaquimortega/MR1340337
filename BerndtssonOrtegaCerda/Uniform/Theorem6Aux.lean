@@ -570,4 +570,116 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
 
 end Glue
 
+/-! ## Solving `∂̄` for a finite set `S` -/
+
+section Solve
+
+variable {φ ψ : ℂ → ℝ} {S : Finset ℂ} {ε₀ C₁ : ℝ} {f : ℂ → ℂ}
+
+theorem t6_restrict_sdiff (S : Finset ℂ) :
+    volume.restrict (𝔻 \ (↑S : Set ℂ)) = volume.restrict 𝔻 :=
+  Measure.restrict_congr_set (sdiff_null_ae_eq_self (S.measure_zero volume))
+
+theorem t6_isWeakDbarSol_holo {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h 𝔻) :
+    IsWeakDbarSol 𝔻 h 0 :=
+  (isWeakDbarSol_of_contDiffOn isOpen_ball
+    ((hh.contDiffOn isOpen_ball).restrict_scalars ℝ)).congr isOpen_ball fun _ hz ↦
+      dbar_eq_zero_of_differentiableAt (hh.differentiableAt (isOpen_ball.mem_nhds hz))
+
+/-- Step 5 (first half): Ohsawa on `𝔻 ∖ S`, then Weyl and removability, give a weak solution of
+`∂̄u = ∂̄f` on all of `𝔻`, in `L²(𝔻, e^{-ψ})`. -/
+theorem t6_exists_weakSol (hφc : ContinuousOn φ 𝔻) (hSD : (↑S : Set ℂ) ⊆ 𝔻) (hε₀ : 0 < ε₀)
+    (hε₀1 : ε₀ < 1)
+    (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
+    {δ : ℝ} (hδ : 0 < δ) (hψs : ContDiffOn ℝ 2 ψ (𝔻 \ ↑S))
+    (hψδ : ∀ z ∈ 𝔻 \ ↑S, δ ≤ invLap ψ z)
+    (hψ4 : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
+      |ψ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁)
+    (hf : ContDiffOn ℝ 1 f 𝔻)
+    (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2})
+    (hI : ∫⁻ z in 𝔻 \ ↑S,
+      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) < ∞) :
+    ∃ u : ℂ → ℂ, IsWeakDbarSol 𝔻 u (dbar f) ∧ AEStronglyMeasurable u (volume.restrict 𝔻) ∧
+      (∫⁻ z in 𝔻, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
+  have hΩ : IsOpen (𝔻 \ ↑S) := isOpen_ball.sdiff S.isClosed
+  have hf1Ω : ContDiffOn ℝ 1 f (𝔻 \ ↑S) := hf.mono sdiff_subset
+  obtain ⟨U, hU, hUsol⟩ := ohsawa_on hΩ sdiff_subset hδ hψs hψδ
+    ((continuousOn_dbar hΩ hf1Ω).aestronglyMeasurable hΩ.measurableSet) hI
+  have hUfin : ∫⁻ z in 𝔻 \ ↑S,
+      ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) < ∞ :=
+    hU.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hI)
+  have hfsol : IsWeakDbarSol (𝔻 \ ↑S) f (dbar f) := isWeakDbarSol_of_contDiffOn hΩ hf1Ω
+  have h0 : IsWeakDbarSol (𝔻 \ ↑S) (f - U) 0 :=
+    (hfsol.sub hUsol).congr hΩ (fun z _ ↦ by simp)
+  obtain ⟨H, hH, hHae⟩ := h0.exists_holomorphic hΩ
+  have hHae' : ∀ᵐ z ∂(volume.restrict (𝔻 \ ↑S)), f z - U z = H z := hHae
+  obtain ⟨h₀, hh₀d, -, hh₀H⟩ := t3a_exists_holo_of_removable hSD hΩ hε₀ hε₀1 hsep hφc hψ4 hfd
+    hH hHae' hUfin f (fun _ _ ↦ rfl)
+  refine ⟨fun z ↦ f z - h₀ z, ?_, ?_, ?_⟩
+  · exact ((isWeakDbarSol_of_contDiffOn isOpen_ball hf).sub (t6_isWeakDbarSol_holo hh₀d)).congr
+      isOpen_ball fun z _ ↦ by simp
+  · exact (hf.continuousOn.sub hh₀d.continuousOn).aestronglyMeasurable measurableSet_ball
+  · rw [← t6_restrict_sdiff S] at ⊢
+    refine lt_of_le_of_lt (lintegral_mono_ae ?_) hUfin
+    filter_upwards [hHae', ae_restrict_mem hΩ.measurableSet] with z hz hzΩ
+    apply ENNReal.ofReal_le_ofReal
+    have hz2 := one_sub_normSq_pos hzΩ.1
+    have hz21 : 1 - ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+    have e : f z - h₀ z = U z := by rw [hh₀H z hzΩ.1 hzΩ.2, ← hz]; ring
+    rw [e, le_div_iff₀ hz2]
+    exact mul_le_of_le_one_right (by positivity) hz21
+
+/-- Step 5 (second half) and step 6: if `u` is the canonical solution of `∂̄u = ∂̄f` on `𝔻`, then
+`f − u` is a.e. equal to a holomorphic function on `𝔻` that interpolates `c` on `S`. -/
+theorem t6_exists_interp_of_canonical (hφc : ContinuousOn φ 𝔻) (hSD : (↑S : Set ℂ) ⊆ 𝔻)
+    (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
+    (hsep : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
+    (hψ4 : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
+      |ψ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁)
+    (hf : ContDiffOn ℝ 1 f 𝔻)
+    (hfd : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ f {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2})
+    {c : ℂ → ℂ} (hfc : ∀ w ∈ S, f w = c w) {u : ℂ → ℂ} (hu : IsCanonicalSol 𝔻 ψ u (dbar f)) :
+    ∃ h : ℂ → ℂ, DifferentiableOn ℂ h 𝔻 ∧ (∀ w ∈ S, h w = c w) ∧
+      ∀ᵐ z ∂(volume.restrict 𝔻), h z = f z - u z := by
+  have hΩ : IsOpen (𝔻 \ ↑S) := isOpen_ball.sdiff S.isClosed
+  have hsol : IsWeakDbarSol 𝔻 (f - u) 0 :=
+    ((isWeakDbarSol_of_contDiffOn isOpen_ball hf).sub hu.1).congr isOpen_ball
+      (fun z _ ↦ by simp)
+  obtain ⟨H, hH, hHae⟩ := hsol.exists_holomorphic isOpen_ball
+  have hHae' : ∀ᵐ z ∂(volume.restrict (𝔻 \ ↑S)), f z - u z = H z := by
+    rw [t6_restrict_sdiff S]; exact hHae
+  -- removability with the modified weights `ψ - log(1-|z|²)`, `φ - log(1-|z|²)`
+  set L : ℂ → ℝ := fun z ↦ Real.log (1 - ‖z‖ ^ 2) with hL_def
+  have hLc : ContinuousOn L 𝔻 :=
+    ((continuous_const.sub (continuous_norm.pow 2)).continuousOn).log
+      fun z hz ↦ (one_sub_normSq_pos hz).ne'
+  have hψ4' : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
+      |(ψ z - L z) - (φ z - L z) - Real.log (‖mobius w z‖ ^ 2)| ≤ C₁ := by
+    intro w hw z hz hzw hne
+    have e : (ψ z - L z) - (φ z - L z) - Real.log (‖mobius w z‖ ^ 2) =
+        ψ z - φ z - Real.log (‖mobius w z‖ ^ 2) := by ring
+    rw [e]
+    exact hψ4 w hw z hz hzw hne
+  have hU' : ∫⁻ z in 𝔻 \ ↑S,
+      ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-(ψ z - L z)) / (1 - ‖z‖ ^ 2)) < ∞ := by
+    refine lt_of_le_of_lt ?_ hu.2.2.1
+    refine (setLIntegral_mono' hΩ.measurableSet fun z hz ↦ le_of_eq ?_).trans
+      (lintegral_mono_set sdiff_subset)
+    have hz2 := one_sub_normSq_pos hz.1
+    congr 1
+    rw [hL_def]
+    dsimp only
+    rw [neg_sub, sub_eq_add_neg, Real.exp_add, Real.exp_log hz2]
+    field_simp
+  obtain ⟨h, hhd, hhc, hhH⟩ := t3a_exists_holo_of_removable hSD hΩ hε₀ hε₀1 hsep
+    (hφc.sub hLc) hψ4' hfd (hH.mono sdiff_subset) hHae' hU' c hfc
+  refine ⟨h, hhd, hhc, ?_⟩
+  have hnotS : ∀ᵐ z ∂(volume.restrict 𝔻), z ∉ (↑S : Set ℂ) :=
+    ae_restrict_of_ae (compl_mem_ae_iff.2 (S.measure_zero volume))
+  filter_upwards [hHae, ae_restrict_mem measurableSet_ball, hnotS] with z hz hzD hzS
+  rw [hhH z hzD hzS, ← hz]
+  rfl
+
+end Solve
+
 end BOC
