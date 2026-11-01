@@ -73,3 +73,12 @@ theorem dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsSepara
   - this gives `ContDiffAt` at each point;
   - finish with `contDiff_iff_contDiffAt`.
 * In `dense_kernel` only `M ≥ 0` is really needed, not `lap φ ≥ 0`.
+
+## Implementation note (as formalized)
+
+The Lean proofs use simpler witnesses than the `θ = max(…)` choices above:
+* **Thin:** `η = δ/(2(M+1))`, `a = r²/(1+η)`, `b = r²`; the output margin is `δ/2`. `M > 0` follows from `IsThin` at `z = 0`.
+* **Dense:** `η = δ/(2M+δ+1)`, `a = r²`, `b = r²(1+η)`; the output margin is `δ/2`. The `Infinite` alternative is excluded by separation.
+
+General helpers for locally finite sums over separated sets are in this file: `IsSeparated.tsum_eq_sum_of_support_subset_ball`, `IsSeparated.eventually_tsum_eq_sum_of_support_subset_ball`, and the `contDiffAt` / `contDiffOn` / `contDiff` versions `IsSeparated.contDiff…_tsum_of_support_subset_ball`.
+
