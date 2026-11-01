@@ -364,6 +364,66 @@ theorem upper_sampling {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) (
     _ ≤ ENNReal.ofReal c * fockNormSq φ h := by gcongr; exact hsum
     _ = _ := rfl
 
+/-! ### Step B -/
+
+theorem IsSeparated.summable_of_vanish {Γ : Set ℂ} (hΓ : IsSeparated Γ) {z : ℂ} {R : ℝ}
+    {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, w ∉ Metric.ball z R → g w = 0) :
+    Summable (fun w : Γ ↦ g w) := by
+  apply summable_of_hasFiniteSupport
+  refine ((hΓ.finite_inter_ball z R).preimage Subtype.val_injective.injOn).subset ?_
+  intro w hw
+  rw [Function.mem_support] at hw
+  exact ⟨w.2, by_contra fun h ↦ hw (hg w w.2 h)⟩
+
+/-- `∫ U B_ε ≤ (πε²/4)⁻¹ c ∑_w ∫_{B(w,ε)} V` when `U ≤ cV` on the balls `B(w, ε)`. -/
+theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated Γ) {U V : ℂ → ℝ}
+    (hU : Continuous U) (hU0 : ∀ z, 0 ≤ U z) {ε c : ℝ} (hε : 0 < ε) (hc : 0 ≤ c)
+    (hUV : ∀ w ∈ Γ, ∀ z ∈ Metric.ball w ε, U z ≤ c * V z) :
+    ∫⁻ z, ENNReal.ofReal (U z * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z) ≤
+      ENNReal.ofReal ((Real.pi * (ε ^ 2 / 4))⁻¹ * c) *
+        ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) ε, ENNReal.ofReal (V z) := by
+  have : Countable Γ := hΓ.countable.to_subtype
+  have ha := eps_sq_div_four_pos hε
+  have hab := eps_sq_div_four_lt hε
+  have hβc : Continuous (kernel (ε ^ 2 / 4) (ε ^ 2)) := (contDiff_kernel ha hab).continuous
+  have hpt : ∀ z, ENNReal.ofReal (U z * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z) =
+      ∑' w : Γ, ENNReal.ofReal (U z * kernel (ε ^ 2 / 4) (ε ^ 2) (z - w)) := by
+    intro z
+    have hsum : Summable (fun w : Γ ↦ kernel (ε ^ 2 / 4) (ε ^ 2) (z - w)) := by
+      apply hΓ.summable_of_vanish (z := z) (R := ε)
+        (g := fun w ↦ kernel (ε ^ 2 / 4) (ε ^ 2) (z - w))
+      intro w _ hw
+      apply kernel_eq_zero ha hab
+      rw [Metric.mem_ball, not_lt, dist_eq_norm, norm_sub_rev] at hw
+      exact pow_le_pow_left₀ hε.le hw 2
+    rw [kernelSum, ← tsum_mul_left]
+    exact ENNReal.ofReal_tsum_of_nonneg
+      (fun w ↦ mul_nonneg (hU0 z) (kernel_nonneg ha hab _)) (hsum.mul_left _)
+  simp_rw [hpt]
+  rw [lintegral_tsum (f := fun (w : Γ) z ↦ ENNReal.ofReal (U z * kernel (ε ^ 2 / 4) (ε ^ 2)
+    (z - w))) (fun w ↦ ((hU.mul (hβc.comp (continuous_id.sub continuous_const))
+    ).measurable.ennreal_ofReal).aemeasurable)]
+  rw [← ENNReal.tsum_mul_left]
+  refine ENNReal.tsum_le_tsum fun w ↦ ?_
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator measurableSet_ball]
+  refine lintegral_mono fun z ↦ ?_
+  by_cases hz : z ∈ Metric.ball (w : ℂ) ε
+  · have h1 := hUV w w.2 z hz
+    have hcV : 0 ≤ c * V z := (hU0 z).trans h1
+    rw [Set.indicator_of_mem hz, ← ENNReal.ofReal_mul (by positivity)]
+    apply ENNReal.ofReal_le_ofReal
+    have h2 := kernel_le ha hab (z - w)
+    have h3 := kernel_nonneg ha hab (z - w)
+    calc U z * kernel (ε ^ 2 / 4) (ε ^ 2) (z - w)
+        ≤ (c * V z) * (Real.pi * (ε ^ 2 / 4))⁻¹ := mul_le_mul h1 h2 h3 hcV
+      _ = _ := by ring
+  · rw [Set.indicator_of_notMem hz]
+    have : kernel (ε ^ 2 / 4) (ε ^ 2) (z - w) = 0 := by
+      apply kernel_eq_zero ha hab
+      rw [Metric.mem_ball, not_lt, dist_eq_norm] at hz
+      exact pow_le_pow_left₀ hε.le hz 2
+    rw [this, mul_zero, ENNReal.ofReal_zero]
+
 /-- **Theorem 1(b).** -/
 theorem theorem1b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ : IsSeparated Γ)
     (hd : IsDenseFor φ Γ) : IsSampling φ Γ := by
