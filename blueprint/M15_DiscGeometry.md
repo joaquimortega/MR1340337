@@ -43,7 +43,7 @@ Combining with G3: **`invLap (u ∘ φ_a) z = invLap u (φ_a z)`** for `z ∈ �
 - For `z ∈ Δ_ρ(a,s)`, by G2:
   `(1−s)/(1+s) · (1−|a|²) ≤ 1 − |z|² ≤ (1+s)/(1−s) · (1 − |a|²)`.
   - Proof: write `z = φ_a(w)` with `|w| < s`. G2 with the roles exchanged gives `1 − |z|² = (1−|a|²)(1−|w|²)/|1 − āw|²`.
-  - `(1−|w|²)/|1−āw|² ∈ [(1−s)/(1+s), (1+s)/(1−s)]`, because `1 − s ≤ |1 − āw| ≤ 1 + s` and `1 − s² ≤ 1 − |w|² ≤ 1`.
+  - `(1−|w|²)/|1−āw|² ∈ [(1−s)/(1+s), (1+s)/(1−s)]`. Use `1 − |w| ≤ |1 − āw| ≤ 1 + |w|`: the upper bound is `(1−|w|²)/(1−|w|)² = (1+|w|)/(1−|w|)`, the lower bound is `(1−|w|)/(1+|w|)`. (Corrected by the implementer: the cruder bound `|1 − āw| ≥ 1 − s` is too weak.)
   - (The naive bounds `|1 − āz| ≤ 1 + |a||z|` do not give the upper estimate uniformly as `|a| → 1`.)
   - Precise constants are irrelevant; state them as `C(s)`.
 - Area: `πs²(1−|a|²)²/4 ≤ m(Δ_ρ(a,s)) ≤ πs²(1−|a|²)²/(1−s)²`.
