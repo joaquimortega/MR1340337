@@ -102,7 +102,8 @@ lemma integrableOn_target_of_continuous {h : ℝ × ℝ → ℂ} (hc : Continuou
 
 lemma integrableOn_Ioi_of_continuous {h : ℝ → ℂ} (hc : Continuous h) {R : ℝ}
     (hz : ∀ r : ℝ, R < r → h r = 0) : IntegrableOn h (Ioi (0:ℝ)) := by
-  refine (hc.continuousOn.integrableOn_compact (isCompact_Icc (a := (0:ℝ)) (b := R))).of_forall_sdiff_eq_zero
+  refine (hc.continuousOn.integrableOn_compact
+    (isCompact_Icc (a := (0:ℝ)) (b := R))).of_forall_sdiff_eq_zero
     measurableSet_Ioi ?_
   rintro r ⟨hr, hn⟩
   simp only [mem_Ioi] at hr
@@ -123,10 +124,12 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
   have hcu := continuous_unitVec
   have h1c : Continuous h1 := by
     refine (hDc.comp ?_).clm_apply (hcu.comp continuous_snd)
-    exact continuous_const.add ((Complex.continuous_ofReal.comp continuous_fst).mul (hcu.comp continuous_snd))
+    exact continuous_const.add
+      ((Complex.continuous_ofReal.comp continuous_fst).mul (hcu.comp continuous_snd))
   have h2c : Continuous h2 := by
     refine (hDc.comp ?_).clm_apply (continuous_const.mul (hcu.comp continuous_snd))
-    exact continuous_const.add ((Complex.continuous_ofReal.comp continuous_fst).mul (hcu.comp continuous_snd))
+    exact continuous_const.add
+      ((Complex.continuous_ofReal.comp continuous_fst).mul (hcu.comp continuous_snd))
   have h1z : ∀ p : ℝ × ℝ, R < |p.1| → h1 p = 0 := fun p hp => by
     simp only [h1]; rw [fderiv_eq_zero_of_lt hR (by rwa [norm_polar_sub])]; rfl
   have h2z : ∀ p : ℝ × ℝ, R < |p.1| → h2 p = 0 := fun p hp => by
@@ -158,7 +161,8 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
     refine (setIntegral_congr_fun measurableSet_Ioi (g := fun _ => (0:ℂ)) (fun r hr => ?_)).trans
       (by simp)
     have hr : 0 < r := hr
-    have hderiv : ∀ θ : ℝ, HasDerivAt (fun θ : ℝ => α (w + (r:ℂ) * unitVec θ)) (r • h2 (r, θ)) θ := by
+    have hderiv : ∀ θ : ℝ,
+        HasDerivAt (fun θ : ℝ => α (w + (r:ℂ) * unitVec θ)) (r • h2 (r, θ)) θ := by
       intro θ
       have hγ : HasDerivAt (fun θ : ℝ => w + (r:ℂ) * unitVec θ) ((r:ℂ) * (I * unitVec θ)) θ :=
         ((hasDerivAt_unitVec θ).const_mul (r:ℂ)).const_add w
@@ -187,7 +191,8 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
           simpa using this
         exact (hαd (w + (r:ℂ) * unitVec θ)).hasFDerivAt.comp_hasDerivAt r hγ
       have hcf : Continuous (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) := by
-        exact hα.continuous.comp (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
+        exact hα.continuous.comp
+          (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
       have hint : IntegrableOn (fun r => h1 (r, θ)) (Ioi 0) :=
         integrableOn_Ioi_of_continuous (h1c.comp (Continuous.prodMk continuous_id continuous_const))
           (R := R) (fun r hr => h1z _ (lt_of_lt_of_le hr (le_abs_self r)))
@@ -306,7 +311,8 @@ lemma integrable_cauchyKernel_prod {f g : ℂ → ℂ} (hf : Integrable f) (hg :
             · rw [indicator_of_notMem hw, image_eq_zero_of_notMem_tsupport hw, enorm_zero,
                 zero_mul]
         _ = ‖f z‖ₑ * (ENNReal.ofReal M * ∫⁻ w in K, ENNReal.ofReal ‖w - z‖⁻¹) := by
-            rw [lintegral_const_mul' _ _ enorm_ne_top, lintegral_indicator (isClosed_tsupport g).measurableSet,
+            rw [lintegral_const_mul' _ _ enorm_ne_top,
+              lintegral_indicator (isClosed_tsupport g).measurableSet,
               lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         _ ≤ _ := by gcongr; exact lintegral_inv_norm_sub_le_of_set K z
     calc ∫⁻ p, ‖f p.1 * g p.2 / (p.2 - p.1)‖ₑ ∂(volume.prod volume)
@@ -416,7 +422,8 @@ lemma fderiv_cauchyTransform_apply {β : ℂ → ℂ} (hβ : ContDiff ℝ 1 β) 
   have hd2 := hd.const_mul (1 / Real.pi : ℂ)
   rw [← cauchyTransform_eq_convolution] at hd2
   rw [hd2.fderiv, FunLike.coe_smul, Pi.smul_apply,
-    convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ) locallyIntegrable_inv_complex (hc.fderiv ℝ)
+    convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ) locallyIntegrable_inv_complex
+      (hc.fderiv ℝ)
       (hβ.continuous_fderiv one_ne_zero) w v, cauchyTransform_eq_convolution]
   rfl
 
