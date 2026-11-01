@@ -18,6 +18,8 @@ def dz (f : ℂ → ℂ) (z : ℂ) : ℂ := (1 / 2 : ℂ) * (fderiv ℝ f z 1 - 
 /-- The complexification of a real function. -/
 def cplx (φ : ℂ → ℝ) : ℂ → ℂ := fun z ↦ (φ z : ℂ)
 
+/-- Every real-linear map `L : ℂ → ℂ` is `w ↦ A w + B w̄` with `A = ½(L1 − iLi)`,
+`B = ½(L1 + iLi)`. -/
 theorem clm_apply_eq_wirtinger (L : ℂ →L[ℝ] ℂ) (w : ℂ) :
     L w = (1 / 2 : ℂ) * (L 1 - I * L I) * w + (1 / 2 : ℂ) * (L 1 + I * L I) * conj w := by
   have hw : w = (w.re : ℝ) • (1 : ℂ) + (w.im : ℝ) • I := by
@@ -111,6 +113,8 @@ theorem dz_conj {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     map_ofNat]
   ring
 
+/-- The real derivative of `cplx φ` is the complexification of that of `φ` (unconditionally:
+both sides vanish when `φ` is not differentiable). -/
 theorem fderiv_cplx (φ : ℂ → ℝ) (z : ℂ) :
     fderiv ℝ (cplx φ) z = ofRealCLM.comp (fderiv ℝ φ z) := by
   by_cases hφ : DifferentiableAt ℝ φ z
@@ -198,6 +202,7 @@ section SecondOrder
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- Derivative of `w ↦ Df(w) u` in the direction `v` is `D²f(z)(v, u)`. -/
 theorem fderiv_fderiv_apply_const {f : ℂ → F} {z : ℂ}
     (hf : DifferentiableAt ℝ (fderiv ℝ f) z) (u v : ℂ) :
     fderiv ℝ (fun w ↦ fderiv ℝ f w u) z v = fderiv ℝ (fderiv ℝ f) z v u := by
@@ -258,6 +263,7 @@ theorem differentiableAt_fderiv_of_contDiffAt {F : Type*} [NormedAddCommGroup F]
     DifferentiableAt ℝ (fderiv ℝ f) z :=
   (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
 
+/-- `∂∂̄ f = ¼ Δ_std f` for complex-valued `C²` functions. -/
 theorem dz_dbar_eq_laplacian {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffAt ℝ 2 f z) :
     dz (dbar f) z = (1 / 4 : ℂ) * Laplacian.laplacian f z := by
   have hd := differentiableAt_fderiv_of_contDiffAt hf
@@ -268,6 +274,7 @@ theorem dz_dbar_eq_laplacian {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffAt ℝ 2 
   simp only [dz, fderiv_dbar_apply hd]
   linear_combination (1 / 4 * I) * hs 1 I - (1 / 4 * fderiv ℝ (fderiv ℝ f) z I I) * I_sq
 
+/-- `∂̄∂ f = ¼ Δ_std f` for complex-valued `C²` functions. -/
 theorem dbar_dz_eq_laplacian {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffAt ℝ 2 f z) :
     dbar (dz f) z = (1 / 4 : ℂ) * Laplacian.laplacian f z := by
   have hd := differentiableAt_fderiv_of_contDiffAt hf
@@ -282,6 +289,7 @@ theorem contDiffAt_cplx {n : WithTop ℕ∞} {φ : ℂ → ℝ} {z : ℂ} (hφ :
     ContDiffAt ℝ n (cplx φ) z :=
   ofRealCLM.contDiff.contDiffAt.comp z hφ
 
+/-- The (standard) Laplacian commutes with complexification. -/
 theorem laplacian_cplx {φ : ℂ → ℝ} {z : ℂ} (hφ : ContDiffAt ℝ 2 φ z) :
     Laplacian.laplacian (cplx φ) z = (Laplacian.laplacian φ z : ℂ) := by
   have : cplx φ = ofRealCLM ∘ φ := rfl
@@ -313,6 +321,7 @@ theorem dz_id (z : ℂ) : dz (fun w ↦ w) z = 1 := by
 theorem dz_cplx_eq_conj_dbar (φ : ℂ → ℝ) (z : ℂ) : dz (cplx φ) z = conj (dbar (cplx φ) z) := by
   rw [dbar_cplx_eq_conj_dz, conj_conj]
 
+/-- `∂̄ G(|w|²) = G'(|w|²) w`. -/
 theorem dbar_cplx_comp_normSq {G : ℝ → ℝ} {w : ℂ} (hG : DifferentiableAt ℝ G (‖w‖ ^ 2)) :
     dbar (cplx (fun u ↦ G (‖u‖ ^ 2))) w = ((deriv G (‖w‖ ^ 2) : ℝ) : ℂ) * w := by
   have h : HasFDerivAt (fun u : ℂ ↦ G (‖u‖ ^ 2))
@@ -364,6 +373,7 @@ theorem lap_const_mul_normSq (α : ℝ) (z : ℂ) : lap (fun w ↦ α * ‖w‖ 
 
 /-! ### Regularity and support of Wirtinger derivatives -/
 
+/-- `∂̄u` is continuous on an open set where `u` is `C¹`. -/
 theorem continuousOn_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {u : ℂ → ℂ} (hu : ContDiffOn ℝ 1 u Ω) :
     ContinuousOn (dbar u) Ω := by
   have h := hu.continuousOn_fderiv_of_isOpen hΩ le_rfl
@@ -390,6 +400,7 @@ theorem contDiff_dz {f : ℂ → ℂ} (hf : ContDiff ℝ 2 f) : ContDiff ℝ 1 (
   have hI : ContDiff ℝ 1 (fun z ↦ fderiv ℝ f z I) := h.clm_apply contDiff_const
   exact contDiff_const.mul (h1.sub (contDiff_const.mul hI))
 
+/-- `∂̄f` is compactly supported when `f` is. -/
 theorem hasCompactSupport_dbar {f : ℂ → ℂ} (hf : HasCompactSupport f) :
     HasCompactSupport (dbar f) := by
   refine (hf.fderiv (𝕜 := ℝ)).mono ?_
