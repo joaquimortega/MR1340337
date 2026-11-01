@@ -1,0 +1,529 @@
+import BerndtssonOrtegaCerda.Defs
+import BerndtssonOrtegaCerda.Calculus.Wirtinger
+import BerndtssonOrtegaCerda.Potential.Radial
+import BerndtssonOrtegaCerda.Disc.Geometry
+import BerndtssonOrtegaCerda.Disc.Potential
+import BerndtssonOrtegaCerda.Disc.Local
+import BerndtssonOrtegaCerda.Plane.SamplingAux
+import BerndtssonOrtegaCerda.Plane.Sampling
+
+/-!
+# Auxiliary lemmas for M18(b) (Theorem 3(b))
+
+* Local versions (on an open set `Ω`) of the Green identity (W13) and of (W14).
+* The disc cut-offs `(1 - |z|²) χ((1 - |z|²)/s)` and Step A in the disc:
+  `∫_𝔻 |h|² e^{-ψ} Δ̃ψ / (1 - |z|²) ≥ 0`.
+* The sampling weight in the disc and its properties.
+* The local estimate on pseudo-hyperbolic discs.
+-/
+
+open MeasureTheory Metric Set Complex Filter
+open scoped ENNReal NNReal ComplexConjugate Topology
+
+noncomputable section
+
+namespace BOC
+
+/-! ### Local Green identity -/
+
+theorem t3b_contDiffOn_dz {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → ℂ} (hf : ContDiffOn ℝ 2 f Ω) :
+    ContDiffOn ℝ 1 (dz f) Ω := by
+  have h : ContDiffOn ℝ 1 (fderiv ℝ f) Ω := hf.fderiv_of_isOpen hΩ (by norm_num)
+  have h1 : ContDiffOn ℝ 1 (fun z ↦ fderiv ℝ f z 1) Ω := h.clm_apply contDiffOn_const
+  have hI : ContDiffOn ℝ 1 (fun z ↦ fderiv ℝ f z I) Ω := h.clm_apply contDiffOn_const
+  exact contDiffOn_const.mul (h1.sub (contDiffOn_const.mul hI))
+
+theorem t3b_tsupport_dbar_subset (f : ℂ → ℂ) : tsupport (dbar f) ⊆ tsupport f := by
+  refine (closure_mono ?_).trans (tsupport_fderiv_subset ℝ (f := f))
+  intro z hz
+  rw [Function.mem_support] at hz ⊢
+  contrapose! hz
+  simp [dbar, hz]
+
+theorem t3b_tsupport_cplx_subset (g : ℂ → ℝ) : tsupport (cplx g) ⊆ tsupport g := by
+  refine closure_mono ?_
+  intro z hz
+  rw [Function.mem_support] at hz ⊢
+  intro h
+  exact hz (by simp [cplx, h])
+
+/-- Local Green identity (W13): `∫ g Δ U = ∫ Δg U` for `g ∈ C²_c(Ω)` and `U ∈ C²(Ω)`. -/
+theorem t3b_integral_mul_lap {Ω : Set ℂ} (hΩ : IsOpen Ω) {g U : ℂ → ℝ} (hg : ContDiff ℝ 2 g)
+    (hgc : HasCompactSupport g) (hgs : tsupport g ⊆ Ω) (hU : ContDiffOn ℝ 2 U Ω) :
+    ∫ z, g z * lap U z = ∫ z, lap g z * U z := by
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal, ← integral_complex_ofReal]
+  push_cast
+  have hgC : ContDiff ℝ 2 (cplx g) := contDiff_cplx hg
+  have hUC : ContDiffOn ℝ 2 (cplx U) Ω := ofRealCLM.contDiff.comp_contDiffOn hU
+  have hgcC : HasCompactSupport (cplx g) := hasCompactSupport_cplx hgc
+  have hgsC : tsupport (cplx g) ⊆ Ω := (t3b_tsupport_cplx_subset g).trans hgs
+  have e1 : ∀ z, (g z : ℂ) * (lap U z : ℂ) = dbar (dz (cplx U)) z * cplx g z := by
+    intro z
+    by_cases hz : z ∈ Ω
+    · rw [dbar_dz_cplx (hU.contDiffAt (hΩ.mem_nhds hz))]
+      simp only [cplx]
+      ring
+    · have : g z = 0 := image_eq_zero_of_notMem_tsupport (fun h ↦ hz (hgs h))
+      simp [cplx, this]
+  have hg2 : ∀ z, (lap g z : ℂ) = dz (dbar (cplx g)) z := fun z ↦
+    (dz_dbar_cplx hg.contDiffAt).symm
+  have h1 := integral_mul_dbar hΩ (u := dz (cplx U)) (α := cplx g) (t3b_contDiffOn_dz hΩ hUC)
+    (hgC.of_le (by norm_num)) hgcC hgsC
+  have h2 := integral_mul_dz' hΩ (u := cplx U) (α := dbar (cplx g)) (hUC.of_le (by norm_num))
+    (contDiff_dbar hgC) (hasCompactSupport_dbar hgcC) ((t3b_tsupport_dbar_subset _).trans hgsC)
+  calc ∫ z, (g z : ℂ) * (lap U z : ℂ) = ∫ z, dbar (dz (cplx U)) z * cplx g z := by
+        congr 1; ext z; exact e1 z
+    _ = -∫ z, dz (cplx U) z * dbar (cplx g) z := by rw [h1, neg_neg]
+    _ = ∫ z, cplx U z * dz (dbar (cplx g)) z := h2.symm
+    _ = ∫ z, (lap g z : ℂ) * (U z : ℂ) := by
+        congr 1; ext z; rw [hg2 z]; simp only [cplx]; ring
+
+/-! ### Local (W14) -/
+
+theorem t3b_dbar_normSq_mul_exp {h : ℂ → ℂ} {ψ : ℂ → ℝ} {w : ℂ} (hh : DifferentiableAt ℂ h w)
+    (hψ : DifferentiableAt ℝ ψ w) :
+    dbar (cplx (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w))) w =
+      h w * Complex.exp (-(cplx ψ w)) * conj (deriv h w - h w * dz (cplx ψ) w) := by
+  have hhR : DifferentiableAt ℝ h w := hh.restrictScalars ℝ
+  have hcψ : DifferentiableAt ℝ (cplx ψ) w := ofRealCLM.differentiableAt.comp w hψ
+  have hncψ : DifferentiableAt ℝ (fun w ↦ -(cplx ψ w)) w := hcψ.neg
+  have hEw : DifferentiableAt ℝ (fun w ↦ Complex.exp (-(cplx ψ w))) w := hncψ.cexp
+  have e : cplx (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w)) =
+      fun w ↦ h w * (conj (h w) * Complex.exp (-(cplx ψ w))) := by
+    ext w
+    simp only [cplx]
+    push_cast
+    rw [← mul_assoc, mul_conj']
+  have hcE : DifferentiableAt ℝ (fun w ↦ conj (h w) * Complex.exp (-(cplx ψ w))) w :=
+    (differentiableAt_conj hhR).mul hEw
+  rw [e, dbar_mul hhR hcE,
+    dbar_mul (differentiableAt_conj hhR) hEw, dbar_conj hhR, dz_eq_deriv hh,
+    dbar_eq_zero_of_differentiableAt hh, dbar_cexp hncψ, dbar_neg,
+    dbar_cplx_eq_conj_dz]
+  simp only [map_sub, map_mul]
+  ring
+
+/-- (W14) for `h` holomorphic near `z` only. -/
+theorem t3b_lap_normSq_mul_exp {h : ℂ → ℂ} {ψ : ℂ → ℝ} {z : ℂ}
+    (hh : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ h w) (hψ : ContDiffAt ℝ 2 ψ z) :
+    lap (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w)) z =
+      ‖deriv h z - h z * dz (cplx ψ) z‖ ^ 2 * Real.exp (-ψ z)
+        - ‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z := by
+  have hhz : DifferentiableAt ℂ h z := hh.self_of_nhds
+  have han : AnalyticAt ℂ h z := Complex.analyticAt_iff_eventually_differentiableAt.2 hh
+  have hh'z : DifferentiableAt ℂ (deriv h) z := han.deriv.differentiableAt
+  have hhRz : DifferentiableAt ℝ h z := hhz.restrictScalars ℝ
+  have hh'Rz : DifferentiableAt ℝ (deriv h) z := hh'z.restrictScalars ℝ
+  have hhC : ContDiffAt ℝ 2 h z := han.contDiffAt.restrict_scalars ℝ
+  have hU : ContDiffAt ℝ 2 (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w)) z :=
+    ((contDiff_norm_sq ℝ).contDiffAt.comp z hhC).mul
+      (Real.contDiff_exp.contDiffAt.comp z hψ.neg)
+  have hψev : ∀ᶠ w in 𝓝 z, DifferentiableAt ℝ ψ w :=
+    (hψ.eventually (by simp)).mono fun w hw ↦ hw.differentiableAt (by norm_num)
+  have hev : dbar (cplx (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w))) =ᶠ[𝓝 z]
+      fun w ↦ h w * Complex.exp (-(cplx ψ w)) * conj (deriv h w - h w * dz (cplx ψ) w) :=
+    (hψev.and hh).mono fun w hw ↦ t3b_dbar_normSq_mul_exp hw.2 hw.1
+  have hcψC2 : ContDiffAt ℝ 2 (cplx ψ) z := contDiffAt_cplx hψ
+  have hcψ : DifferentiableAt ℝ (cplx ψ) z := hcψC2.differentiableAt (by norm_num)
+  have hncψ : DifferentiableAt ℝ (fun w ↦ -(cplx ψ w)) z := hcψ.neg
+  have hEz : DifferentiableAt ℝ (fun w ↦ Complex.exp (-(cplx ψ w))) z := hncψ.cexp
+  have hdzψ : DifferentiableAt ℝ (dz (cplx ψ)) z :=
+    differentiableAt_dz (differentiableAt_fderiv_of_contDiffAt hcψC2)
+  have hGz : DifferentiableAt ℝ (fun w ↦ deriv h w - h w * dz (cplx ψ) w) z :=
+    hh'Rz.sub (hhRz.mul hdzψ)
+  have hhdz : DifferentiableAt ℝ (fun w ↦ h w * dz (cplx ψ) w) z := hhRz.mul hdzψ
+  have hhE : DifferentiableAt ℝ (fun w ↦ h w * Complex.exp (-(cplx ψ w))) z := hhRz.mul hEz
+  have hdbarG : dbar (fun w ↦ deriv h w - h w * dz (cplx ψ) w) z = -(h z * (lap ψ z : ℂ)) := by
+    rw [dbar_sub hh'Rz hhdz, dbar_mul hhRz hdzψ,
+      dbar_eq_zero_of_differentiableAt hh'z, dbar_eq_zero_of_differentiableAt hhz,
+      dbar_dz_cplx hψ]
+    ring
+  apply Complex.ofReal_injective
+  rw [← dz_dbar_cplx hU, dz_congr hev, dz_mul hhE (differentiableAt_conj hGz),
+    dz_mul hhRz hEz, dz_conj hGz, dz_eq_deriv hhz, dz_cexp' hncψ, dz_neg, hdbarG]
+  push_cast
+  rw [← mul_conj', ← mul_conj' (h z)]
+  simp only [cplx, map_neg, map_mul, conj_ofReal]
+  ring
+
+/-- `Δ U ≥ -U Δψ` for `U = |h|² e^{-ψ}`, `h` holomorphic near `z`. -/
+theorem t3b_lap_normSq_mul_exp_ge {h : ℂ → ℂ} {ψ : ℂ → ℝ} {z : ℂ}
+    (hh : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ h w) (hψ : ContDiffAt ℝ 2 ψ z) :
+    -(‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z) ≤ lap (fun w ↦ ‖h w‖ ^ 2 * Real.exp (-ψ w)) z := by
+  rw [t3b_lap_normSq_mul_exp hh hψ]
+  have : 0 ≤ ‖deriv h z - h z * dz (cplx ψ) z‖ ^ 2 * Real.exp (-ψ z) := by positivity
+  linarith
+
+/-! ### The disc cut-offs -/
+
+/-- `B(x) = x χ(x)` with `χ(x) = smoothTransition (2x - 1)`: `0` for `x ≤ 1/2`, `x` for `x ≥ 1`. -/
+def t3bB (x : ℝ) : ℝ := x * Real.smoothTransition (2 * x - 1)
+
+theorem contDiff_t3bB : ContDiff ℝ (⊤ : ℕ∞) t3bB :=
+  contDiff_id.mul (Real.smoothTransition.contDiff.comp
+    ((contDiff_const.mul contDiff_id).sub contDiff_const))
+
+theorem t3bB_of_one_le {x : ℝ} (hx : 1 ≤ x) : t3bB x = x := by
+  rw [t3bB, Real.smoothTransition.one_of_one_le (by linarith), mul_one]
+
+theorem t3bB_of_le_half {x : ℝ} (hx : x ≤ 1 / 2) : t3bB x = 0 := by
+  rw [t3bB, Real.smoothTransition.zero_of_nonpos (by linarith), mul_zero]
+
+theorem t3bB_nonneg (x : ℝ) : 0 ≤ t3bB x := by
+  rcases le_or_gt x (1 / 2) with hx | hx
+  · rw [t3bB_of_le_half hx]
+  · exact mul_nonneg (by linarith) (Real.smoothTransition.nonneg _)
+
+theorem t3bB_le {x : ℝ} (hx : 0 ≤ x) : t3bB x ≤ x :=
+  mul_le_of_le_one_right hx (Real.smoothTransition.le_one _)
+
+theorem deriv_t3bB_of_one_lt {x : ℝ} (hx : 1 < x) :
+    deriv t3bB x = 1 ∧ deriv (deriv t3bB) x = 0 := by
+  have hev : t3bB =ᶠ[𝓝 x] id := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy
+    exact t3bB_of_one_le (le_of_lt hy)
+  have hd : deriv t3bB =ᶠ[𝓝 x] fun _ ↦ 1 := by
+    filter_upwards [hev.deriv] with y hy
+    rw [hy, deriv_id]
+  exact ⟨hd.self_of_nhds, by rw [hd.deriv_eq, deriv_const]⟩
+
+theorem contDiff_deriv_t3bB : ContDiff ℝ (⊤ : ℕ∞) (deriv t3bB) :=
+  (contDiff_infty_iff_deriv.1 contDiff_t3bB).2
+
+theorem exists_deriv_t3bB_bound : ∃ K : ℝ, 1 ≤ K ∧ ∀ x ∈ Icc (0 : ℝ) 1,
+    |deriv t3bB x| ≤ K ∧ |deriv (deriv t3bB) x| ≤ K := by
+  have h1 : Continuous (deriv t3bB) := contDiff_deriv_t3bB.continuous
+  have h2 : Continuous (deriv (deriv t3bB)) := contDiff_deriv_t3bB.continuous_deriv (by simp)
+  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    h1.continuousOn
+  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    h2.continuousOn
+  refine ⟨max (max C₁ C₂) 1, le_max_right _ _, fun x hx ↦ ⟨?_, ?_⟩⟩
+  · have := hC₁ x hx
+    rw [Real.norm_eq_abs] at this
+    exact this.trans ((le_max_left _ _).trans (le_max_left _ _))
+  · have := hC₂ x hx
+    rw [Real.norm_eq_abs] at this
+    exact this.trans ((le_max_right _ _).trans (le_max_left _ _))
+
+/-- The disc cut-off `α_s(z) = s B((1 - |z|²)/s) = (1 - |z|²) χ((1 - |z|²)/s)`. -/
+def t3bCut (s : ℝ) (z : ℂ) : ℝ := s * t3bB ((1 - ‖z‖ ^ 2) / s)
+
+theorem contDiff_t3bCut (s : ℝ) : ContDiff ℝ 2 (t3bCut s) := by
+  have : ContDiff ℝ 2 (fun t : ℝ ↦ s * t3bB ((1 - t) / s)) :=
+    contDiff_const.mul ((contDiff_t3bB.of_le (by simp)).comp
+      ((contDiff_const.sub contDiff_id).div_const s))
+  exact this.comp (contDiff_norm_sq ℝ)
+
+theorem t3bCut_nonneg {s : ℝ} (hs : 0 < s) (z : ℂ) : 0 ≤ t3bCut s z :=
+  mul_nonneg hs.le (t3bB_nonneg _)
+
+theorem t3bCut_le {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : z ∈ 𝔻) : t3bCut s z ≤ 1 - ‖z‖ ^ 2 := by
+  have h0 : 0 ≤ (1 - ‖z‖ ^ 2) / s := div_nonneg (one_sub_normSq_pos hz).le hs.le
+  calc t3bCut s z ≤ s * ((1 - ‖z‖ ^ 2) / s) := mul_le_mul_of_nonneg_left (t3bB_le h0) hs.le
+    _ = 1 - ‖z‖ ^ 2 := mul_div_cancel₀ _ hs.ne'
+
+theorem t3bCut_eq {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : s ≤ 1 - ‖z‖ ^ 2) :
+    t3bCut s z = 1 - ‖z‖ ^ 2 := by
+  rw [t3bCut, t3bB_of_one_le ((le_div_iff₀ hs).2 (by linarith)), mul_div_cancel₀ _ hs.ne']
+
+theorem t3bCut_eq_zero {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {z : ℂ} (hz : 1 - s / 4 ≤ ‖z‖) :
+    t3bCut s z = 0 := by
+  rw [t3bCut, t3bB_of_le_half, mul_zero]
+  rw [div_le_iff₀ hs]
+  have h0 : 0 ≤ 1 - s / 4 := by linarith
+  have : (1 - s / 4) ^ 2 ≤ ‖z‖ ^ 2 := pow_le_pow_left₀ h0 hz 2
+  nlinarith
+
+theorem t3bCut_eventually_zero {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {z : ℂ}
+    (hz : 1 - s / 4 < ‖z‖) : t3bCut s =ᶠ[𝓝 z] fun _ ↦ 0 := by
+  have : {w : ℂ | 1 - s / 4 < ‖w‖} ∈ 𝓝 z :=
+    (isOpen_lt continuous_const continuous_norm).mem_nhds hz
+  filter_upwards [this] with w hw
+  exact t3bCut_eq_zero hs hs1 (le_of_lt hw)
+
+theorem tsupport_t3bCut_subset {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
+    tsupport (t3bCut s) ⊆ closedBall 0 (1 - s / 4) := by
+  apply closure_minimal _ isClosed_closedBall
+  intro z hz
+  rw [Function.mem_support] at hz
+  rw [mem_closedBall, dist_zero_right]
+  by_contra h
+  exact hz (t3bCut_eq_zero hs hs1 (le_of_lt (not_le.1 h)))
+
+theorem closedBall_subset_disc {s : ℝ} (hs : 0 < s) : closedBall (0 : ℂ) (1 - s / 4) ⊆ 𝔻 :=
+  closedBall_subset_ball (by linarith)
+
+theorem hasCompactSupport_t3bCut {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
+    HasCompactSupport (t3bCut s) :=
+  HasCompactSupport.intro (isCompact_closedBall 0 (1 - s / 4)) fun _ hz ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz (tsupport_t3bCut_subset hs hs1 h)
+
+theorem lap_t3bCut_eq_zero {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {z : ℂ} (hz : 1 - s / 4 < ‖z‖) :
+    lap (t3bCut s) z = 0 := by
+  rw [lap_congr (t3bCut_eventually_zero hs hs1 hz)]
+  simp [lap]
+
+theorem lap_t3bCut {s : ℝ} (hs : 0 < s) (z : ℂ) :
+    lap (t3bCut s) z = -deriv t3bB ((1 - ‖z‖ ^ 2) / s) +
+      ‖z‖ ^ 2 * (deriv (deriv t3bB) ((1 - ‖z‖ ^ 2) / s) / s) := by
+  set F : ℝ → ℝ := fun t ↦ s * t3bB ((1 - t) / s) with hF
+  have hL : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ (1 - t) / s) (-1 / s) t := fun t ↦
+    ((hasDerivAt_id t).const_sub 1).div_const s
+  have hFd : ∀ t, HasDerivAt F (-deriv t3bB ((1 - t) / s)) t := by
+    intro t
+    have h2 := ((contDiff_t3bB.differentiable (by simp)) ((1 - t) / s)).hasDerivAt.comp t (hL t)
+    convert h2.const_mul s using 1
+    · rfl
+    · field_simp
+  have hderivF : deriv F = fun t ↦ -deriv t3bB ((1 - t) / s) := funext fun t ↦ (hFd t).deriv
+  have hFd2 : ∀ t, HasDerivAt (fun t ↦ -deriv t3bB ((1 - t) / s))
+      (deriv (deriv t3bB) ((1 - t) / s) / s) t := by
+    intro t
+    have h2 := ((contDiff_deriv_t3bB.differentiable (by simp)) ((1 - t) / s)).hasDerivAt.comp t
+      (hL t)
+    convert h2.neg using 1
+    · ext y; simp
+    · field_simp
+  have hFC : ContDiffAt ℝ 2 F (‖z‖ ^ 2) :=
+    (contDiff_const.mul ((contDiff_t3bB.of_le (by simp)).comp
+      ((contDiff_const.sub contDiff_id).div_const s))).contDiffAt
+  rw [show t3bCut s = fun w ↦ F (‖w‖ ^ 2) from rfl, lap_comp_normSq hFC, hderivF,
+    (hFd2 _).deriv]
+
+theorem exists_lap_t3bCut_bound : ∃ K : ℝ, 1 ≤ K ∧ ∀ s : ℝ, 0 < s → ∀ z ∈ 𝔻,
+    |lap (t3bCut s) z| ≤ K / (1 - ‖z‖ ^ 2) ∧ (s < 1 - ‖z‖ ^ 2 → lap (t3bCut s) z ≤ 0) := by
+  obtain ⟨K, hK1, hK⟩ := exists_deriv_t3bB_bound
+  refine ⟨2 * K, by linarith, fun s hs z hz ↦ ?_⟩
+  have ht := one_sub_normSq_pos hz
+  have ht0 : 0 ≤ ‖z‖ ^ 2 := by positivity
+  have ht1 : ‖z‖ ^ 2 < 1 := by linarith
+  set x := (1 - ‖z‖ ^ 2) / s with hx
+  have hx0 : 0 ≤ x := div_nonneg ht.le hs.le
+  rw [lap_t3bCut hs]
+  have hinv : 1 ≤ 1 / (1 - ‖z‖ ^ 2) := by
+    rw [le_div_iff₀ ht]; linarith
+  rcases lt_or_ge 1 x with hx1 | hx1
+  · obtain ⟨e1, e2⟩ := deriv_t3bB_of_one_lt hx1
+    rw [← hx, e1, e2]
+    refine ⟨?_, fun _ ↦ by simp⟩
+    simp only [zero_div, mul_zero, add_zero, abs_neg, abs_one]
+    calc (1 : ℝ) ≤ 1 / (1 - ‖z‖ ^ 2) := hinv
+      _ ≤ 2 * K / (1 - ‖z‖ ^ 2) := by gcongr; linarith
+  · have hxs : 1 - ‖z‖ ^ 2 ≤ s := by rwa [hx, div_le_one hs] at hx1
+    refine ⟨?_, fun h ↦ absurd h (not_lt.2 hxs)⟩
+    obtain ⟨hb1, hb2⟩ := hK x ⟨hx0, hx1⟩
+    rw [← hx]
+    have hs' : 1 / s ≤ 1 / (1 - ‖z‖ ^ 2) := one_div_le_one_div_of_le ht hxs
+    calc |-deriv t3bB x + ‖z‖ ^ 2 * (deriv (deriv t3bB) x / s)|
+        ≤ |deriv t3bB x| + ‖z‖ ^ 2 * (|deriv (deriv t3bB) x| / s) := by
+          refine (abs_add_le _ _).trans ?_
+          rw [abs_neg, abs_mul, abs_of_nonneg ht0, abs_div, abs_of_pos hs]
+      _ ≤ K + 1 * (K / s) := by gcongr
+      _ = K * 1 + K * (1 / s) := by ring
+      _ ≤ K * (1 / (1 - ‖z‖ ^ 2)) + K * (1 / (1 - ‖z‖ ^ 2)) := by gcongr
+      _ = 2 * K / (1 - ‖z‖ ^ 2) := by ring
+
+/-! ### Step A in the disc -/
+
+theorem t3b_continuous_mul_of_tsupport {Ω : Set ℂ} (hΩ : IsOpen Ω) {f β : ℂ → ℝ}
+    (hf : ContinuousOn f Ω) (hβ : Continuous β) (hs : tsupport β ⊆ Ω) :
+    Continuous (fun x ↦ β x * f x) := by
+  rw [continuous_iff_continuousAt]
+  intro x
+  by_cases hx : x ∈ Ω
+  · exact hβ.continuousAt.mul (hf.continuousAt (hΩ.mem_nhds hx))
+  · have hx' : x ∉ tsupport β := fun h' ↦ hx (hs h')
+    rw [notMem_tsupport_iff_eventuallyEq] at hx'
+    have : (fun _ ↦ (0 : ℝ)) =ᶠ[𝓝 x] fun x ↦ β x * f x := by
+      filter_upwards [hx'] with y hy
+      simp [hy]
+    exact continuousAt_const.congr this
+
+theorem t3b_eventually_differentiableAt {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h 𝔻) {z : ℂ}
+    (hz : z ∈ 𝔻) : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ h w :=
+  Filter.eventually_of_mem (isOpen_ball.mem_nhds hz) fun _ hw ↦
+    hh.differentiableAt (isOpen_ball.mem_nhds hw)
+
+theorem t3b_measurableSet_le_one_sub (s : ℝ) : MeasurableSet {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s} :=
+  measurableSet_le (continuous_const.sub (continuous_norm.pow 2)).measurable measurable_const
+
+theorem t3b_continuousOn_one_sub_normSq_inv {U : ℂ → ℝ} (hU : ContinuousOn U 𝔻) :
+    ContinuousOn (fun z ↦ U z / (1 - ‖z‖ ^ 2)) 𝔻 :=
+  hU.div (continuousOn_const.sub (continuous_norm.pow 2).continuousOn)
+    fun _ hz ↦ (one_sub_normSq_pos hz).ne'
+
+/-- The key inequality of Step A for a fixed cut-off. -/
+theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableOn ℂ h 𝔻)
+    (hψ : ContDiffOn ℝ 2 ψ 𝔻) {K : ℝ}
+    (hK : ∀ s : ℝ, 0 < s → ∀ z ∈ 𝔻,
+      |lap (t3bCut s) z| ≤ K / (1 - ‖z‖ ^ 2) ∧ (s < 1 - ‖z‖ ^ 2 → lap (t3bCut s) z ≤ 0))
+    (hFi : IntegrableOn (fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) 𝔻)
+    {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
+    -∫ z in 𝔻, t3bCut s z * (‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z) ≤
+      K * ∫ z in 𝔻, {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s}.indicator
+        (fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) z := by
+  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
+  set F : ℂ → ℝ := fun z ↦ U z / (1 - ‖z‖ ^ 2) with hFdef
+  set α := t3bCut s with hα
+  have hD : IsOpen 𝔻 := isOpen_ball
+  have hDm : MeasurableSet 𝔻 := measurableSet_ball
+  have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
+  have hhC : ContDiffOn ℝ 2 h 𝔻 := (hh.contDiffOn hD).restrict_scalars ℝ
+  have hUC : ContDiffOn ℝ 2 U 𝔻 :=
+    ((contDiff_norm_sq ℝ).comp_contDiffOn hhC).mul (Real.contDiff_exp.comp_contDiffOn hψ.neg)
+  have hUc : ContinuousOn U 𝔻 := hUC.continuousOn
+  have hlapψc : ContinuousOn (lap ψ) 𝔻 := continuousOn_lap hD hψ
+  have hαC : ContDiff ℝ 2 α := contDiff_t3bCut s
+  have hαc : HasCompactSupport α := hasCompactSupport_t3bCut hs hs1
+  have hαs : tsupport α ⊆ 𝔻 := (tsupport_t3bCut_subset hs hs1).trans (closedBall_subset_disc hs)
+  have hα0 : ∀ z ∉ 𝔻, α z = 0 := fun z hz ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz (hαs h)
+  -- Green
+  have green : ∫ z, α z * lap U z = ∫ z, lap α z * U z := t3b_integral_mul_lap hD hαC hαc hαs hUC
+  -- support of `lap α`
+  have hlapα_supp : tsupport (lap α) ⊆ closedBall 0 (1 - s / 4) := by
+    apply closure_minimal _ isClosed_closedBall
+    intro z hz
+    rw [Function.mem_support] at hz
+    rw [mem_closedBall, dist_zero_right]
+    by_contra hc
+    exact hz (lap_t3bCut_eq_zero hs hs1 (not_le.1 hc))
+  have hlapαc : Continuous (lap α) :=
+    continuousOn_univ.1 (continuousOn_lap isOpen_univ hαC.contDiffOn)
+  have hlapα0 : ∀ z ∉ 𝔻, lap α z = 0 := fun z hz ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz (closedBall_subset_disc hs (hlapα_supp h))
+  -- integrability
+  have I1 : Integrable (fun z ↦ α z * lap U z) :=
+    (t3b_continuous_mul_of_tsupport hD (continuousOn_lap hD hUC) hαC.continuous hαs
+      ).integrable_of_hasCompactSupport hαc.mul_right
+  have I2 : Integrable (fun z ↦ α z * (U z * lap ψ z)) :=
+    (t3b_continuous_mul_of_tsupport hD (hUc.mul hlapψc) hαC.continuous hαs
+      ).integrable_of_hasCompactSupport hαc.mul_right
+  have hlapαcs : HasCompactSupport (lap α) :=
+    HasCompactSupport.intro (isCompact_closedBall 0 (1 - s / 4)) fun _ hz ↦
+      image_eq_zero_of_notMem_tsupport fun h ↦ hz (hlapα_supp h)
+  have I3 : Integrable (fun z ↦ lap α z * U z) :=
+    (t3b_continuous_mul_of_tsupport hD hUc hlapαc
+      (hlapα_supp.trans (closedBall_subset_disc hs))).integrable_of_hasCompactSupport
+      hlapαcs.mul_right
+  -- (W14)
+  have step1 : ∫ z, α z * (-(U z * lap ψ z)) ≤ ∫ z, α z * lap U z := by
+    have I2' : Integrable (fun z ↦ α z * (-(U z * lap ψ z))) :=
+      I2.neg.congr (Eventually.of_forall fun z ↦ by simp)
+    refine integral_mono I2' I1 fun z ↦ ?_
+    by_cases hz : z ∈ 𝔻
+    · exact mul_le_mul_of_nonneg_left
+        (t3b_lap_normSq_mul_exp_ge (t3b_eventually_differentiableAt hh hz)
+          (hψ.contDiffAt (hD.mem_nhds hz)))
+        (t3bCut_nonneg hs z)
+    · simp [hα0 z hz]
+  -- the cut-off estimate
+  have hFiK : IntegrableOn (fun z ↦ K * {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s}.indicator F z) 𝔻 :=
+    (hFi.indicator (t3b_measurableSet_le_one_sub s)).const_mul K
+  have step2 : ∫ z, lap α z * U z ≤
+      ∫ z in 𝔻, K * {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s}.indicator F z := by
+    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := 𝔻)
+      (fun z hz ↦ by simp [hlapα0 z hz])]
+    refine setIntegral_mono_on I3.integrableOn hFiK hDm fun z hz ↦ ?_
+    obtain ⟨hb1, hb2⟩ := hK s hs z hz
+    have ht := one_sub_normSq_pos hz
+    by_cases hzs : 1 - ‖z‖ ^ 2 ≤ s
+    · rw [indicator_of_mem (show z ∈ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s} from hzs)]
+      calc lap α z * U z ≤ K / (1 - ‖z‖ ^ 2) * U z :=
+            mul_le_mul_of_nonneg_right ((le_abs_self _).trans hb1) (hU0 z)
+        _ = K * F z := by simp only [hFdef]; ring
+    · rw [indicator_of_notMem (show z ∉ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s} from hzs), mul_zero]
+      exact mul_nonpos_of_nonpos_of_nonneg (hb2 (not_le.1 hzs)) (hU0 z)
+  have e1 : ∫ z in 𝔻, α z * (U z * lap ψ z) = ∫ z, α z * (U z * lap ψ z) :=
+    setIntegral_eq_integral_of_forall_compl_eq_zero (fun z hz ↦ by simp [hα0 z hz])
+  rw [e1, ← integral_const_mul, ← integral_neg]
+  calc ∫ z, -(α z * (U z * lap ψ z)) = ∫ z, α z * -(U z * lap ψ z) := by
+        congr 1; ext z; ring
+    _ ≤ ∫ z, α z * lap U z := step1
+    _ = ∫ z, lap α z * U z := green
+    _ ≤ _ := step2
+
+/-- **Step A in the disc**: for `h` holomorphic on `𝔻`, `ψ ∈ C²(𝔻)` with `Δ̃ψ` bounded and
+`∫_𝔻 |h|² e^{-ψ}/(1 - |z|²) < ∞`, we have `∫_𝔻 |h|² e^{-ψ} Δ̃ψ/(1 - |z|²) ≥ 0`, i.e.
+`∫_𝔻 (1 - |z|²) U Δψ ≥ 0`. -/
+theorem t3b_stepA {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableOn ℂ h 𝔻)
+    (hψ : ContDiffOn ℝ 2 ψ 𝔻) {L : ℝ} (hL : ∀ z ∈ 𝔻, |invLap ψ z| ≤ L)
+    (hfin : ∫⁻ z in 𝔻, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) < ∞) :
+    0 ≤ ∫ z in 𝔻, ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2) * invLap ψ z := by
+  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
+  set F : ℂ → ℝ := fun z ↦ U z / (1 - ‖z‖ ^ 2) with hFdef
+  have hD : IsOpen 𝔻 := isOpen_ball
+  have hDm : MeasurableSet 𝔻 := measurableSet_ball
+  have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
+  have hF0 : ∀ z ∈ 𝔻, 0 ≤ F z := fun z hz ↦ div_nonneg (hU0 z) (one_sub_normSq_pos hz).le
+  have hhC : ContDiffOn ℝ 2 h 𝔻 := (hh.contDiffOn hD).restrict_scalars ℝ
+  have hUC : ContDiffOn ℝ 2 U 𝔻 :=
+    ((contDiff_norm_sq ℝ).comp_contDiffOn hhC).mul (Real.contDiff_exp.comp_contDiffOn hψ.neg)
+  have hUc : ContinuousOn U 𝔻 := hUC.continuousOn
+  have hlapψc : ContinuousOn (lap ψ) 𝔻 := continuousOn_lap hD hψ
+  have hFc : ContinuousOn F 𝔻 := t3b_continuousOn_one_sub_normSq_inv hUc
+  have hFi : IntegrableOn F 𝔻 := by
+    refine ⟨hFc.aestronglyMeasurable hDm, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal ((ae_restrict_iff' hDm).2 (Eventually.of_forall hF0))]
+    exact hfin
+  have hid : ∀ z ∈ 𝔻, (1 - ‖z‖ ^ 2) * (U z * lap ψ z) = F z * invLap ψ z := by
+    intro z hz
+    have := (one_sub_normSq_pos hz).ne'
+    simp only [hFdef, invLap]
+    field_simp
+  obtain ⟨K, -, hK⟩ := exists_lap_t3bCut_bound
+  set s : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 2) with hsdef
+  have hs0 : ∀ n, 0 < s n := fun n ↦ by positivity
+  have hs1 : ∀ n, s n ≤ 1 := fun n ↦ by
+    rw [hsdef, div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hstend : Tendsto s atTop (𝓝 0) := by
+    have := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    have h2 : Tendsto (fun n : ℕ ↦ 1 / ((n + 1 : ℕ) + 1 : ℝ)) atTop (𝓝 0) :=
+      this.comp (tendsto_add_atTop_nat 1)
+    refine h2.congr fun n ↦ ?_
+    simp only [hsdef]; push_cast; ring
+  have hev : ∀ z ∈ 𝔻, ∀ᶠ n in atTop, s n < 1 - ‖z‖ ^ 2 := fun z hz ↦
+    hstend.eventually (gt_mem_nhds (one_sub_normSq_pos hz))
+  have key : ∀ n, -∫ z in 𝔻, t3bCut (s n) z * (U z * lap ψ z) ≤
+      K * ∫ z in 𝔻, {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s n}.indicator F z := fun n ↦
+    t3b_stepA_key hh hψ hK hFi (hs0 n) (hs1 n)
+  have hlim1 : Tendsto (fun n ↦ ∫ z in 𝔻, t3bCut (s n) z * (U z * lap ψ z)) atTop
+      (𝓝 (∫ z in 𝔻, (1 - ‖z‖ ^ 2) * (U z * lap ψ z))) := by
+    refine tendsto_integral_of_dominated_convergence (fun z ↦ L * F z)
+      (fun n ↦ ((contDiff_t3bCut (s n)).continuous.continuousOn.mul
+        (hUc.mul hlapψc)).aestronglyMeasurable hDm) (hFi.const_mul L)
+      (fun n ↦ ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
+      (ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
+    · have h1 := t3bCut_nonneg (hs0 n) z
+      have h2 := t3bCut_le (hs0 n) hz
+      have h3 : |(1 - ‖z‖ ^ 2) * (U z * lap ψ z)| ≤ L * F z := by
+        rw [hid z hz, abs_mul, abs_of_nonneg (hF0 z hz), mul_comm]
+        exact mul_le_mul_of_nonneg_right (hL z hz) (hF0 z hz)
+      rw [abs_mul, abs_of_nonneg (one_sub_normSq_pos hz).le] at h3
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h1]
+      exact (mul_le_mul_of_nonneg_right h2 (abs_nonneg _)).trans h3
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hev z hz] with n hn
+      rw [t3bCut_eq (hs0 n) hn.le]
+  have hlim2 : Tendsto (fun n ↦ ∫ z in 𝔻, {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s n}.indicator F z) atTop
+      (𝓝 0) := by
+    have := tendsto_integral_of_dominated_convergence (μ := volume.restrict 𝔻)
+      (F := fun n z ↦ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s n}.indicator F z) (f := fun _ ↦ (0 : ℝ)) F
+      (fun n ↦ (hFi.indicator (t3b_measurableSet_le_one_sub (s n))).aestronglyMeasurable) hFi
+      (fun n ↦ ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
+      (ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
+    · simpa using this
+    · by_cases hzs : z ∈ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s n}
+      · rw [indicator_of_mem hzs, Real.norm_eq_abs, abs_of_nonneg (hF0 z hz)]
+      · rw [indicator_of_notMem hzs, norm_zero]; exact hF0 z hz
+    · refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hev z hz] with n hn
+      rw [indicator_of_notMem (show z ∉ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s n} from not_le.2 hn)]
+  have hlim : -∫ z in 𝔻, (1 - ‖z‖ ^ 2) * (U z * lap ψ z) ≤ K * 0 :=
+    le_of_tendsto_of_tendsto' hlim1.neg (hlim2.const_mul K) key
+  rw [setIntegral_congr_fun hDm hid] at hlim
+  linarith
+
+end BOC
