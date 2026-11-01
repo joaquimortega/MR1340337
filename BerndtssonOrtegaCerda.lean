@@ -11,6 +11,7 @@ import BerndtssonOrtegaCerda.Dbar.Hormander
 import BerndtssonOrtegaCerda.Potential.Radial
 import BerndtssonOrtegaCerda.Potential.DensityTransfer
 import BerndtssonOrtegaCerda.Plane.Sampling
+import BerndtssonOrtegaCerda.Plane.SamplingAux
 import BerndtssonOrtegaCerda.Plane.Interpolation
 import BerndtssonOrtegaCerda.Plane.Averaged
 import BerndtssonOrtegaCerda.Disc.Geometry
