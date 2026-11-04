@@ -36,7 +36,7 @@ theorem integrable_comp_normSq_sub (a : ℂ) {F : ℝ → ℝ} (hF : IntegrableO
 theorem volume_ball_complex (a : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.ball a r) = ENNReal.ofReal (Real.pi * r ^ 2)
 
-theorem lintegral_inv_norm_sub_ball (a : ℂ) {R : ℝ} (hR : 0 ≤ R) :
+theorem lintegral_inv_norm_sub_ball (a : ℂ) (R : ℝ) :
     ∫⁻ z in Metric.ball a R, ENNReal.ofReal ‖z - a‖⁻¹ = ENNReal.ofReal (2 * Real.pi * R)
 
 theorem integrableOn_inv_sub_ball (a : ℂ) (R : ℝ) :

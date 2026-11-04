@@ -385,7 +385,7 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
   have : Countable Γ := hΓ.countable.to_subtype
   have ha := eps_sq_div_four_pos hε
   have hab := eps_sq_div_four_lt hε
-  have hβc : Continuous (kernel (ε ^ 2 / 4) (ε ^ 2)) := (contDiff_kernel ha hab).continuous
+  have hβc : Continuous (kernel (ε ^ 2 / 4) (ε ^ 2)) := (contDiff_kernel _ _).continuous
   have hpt : ∀ z, ENNReal.ofReal (U z * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z) =
       ∑' w : Γ, ENNReal.ofReal (U z * kernel (ε ^ 2 / 4) (ε ^ 2) (z - w)) := by
     intro z
@@ -393,7 +393,7 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
       apply hΓ.summable_of_vanish (z := z) (R := ε)
         (g := fun w ↦ kernel (ε ^ 2 / 4) (ε ^ 2) (z - w))
       intro w _ hw
-      apply kernel_eq_zero ha hab
+      apply kernel_eq_zero hab
       rw [Metric.mem_ball, not_lt, dist_eq_norm, norm_sub_rev] at hw
       exact pow_le_pow_left₀ hε.le hw 2
     rw [kernelSum, ← tsum_mul_left]
@@ -419,7 +419,7 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
       _ = _ := by ring
   · rw [Set.indicator_of_notMem hz]
     have : kernel (ε ^ 2 / 4) (ε ^ 2) (z - w) = 0 := by
-      apply kernel_eq_zero ha hab
+      apply kernel_eq_zero hab
       rw [Metric.mem_ball, not_lt, dist_eq_norm] at hz
       exact pow_le_pow_left₀ hε.le hz 2
     rw [this, mul_zero, ENNReal.ofReal_zero]
@@ -442,7 +442,7 @@ theorem stepB_main {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsSeparated Γ) {
   set B : ℂ → ℝ := kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ with hBdef
   have ha := eps_sq_div_four_pos hε
   have hab := eps_sq_div_four_lt hε
-  have hB0 : ∀ z, 0 ≤ B z := hΓ.kernelSum_nonneg ha hab
+  have hB0 : ∀ z, 0 ≤ B z := kernelSum_nonneg Γ ha hab
   have hBc : Continuous B := (hΓ.contDiff_kernelSum ha hab).continuous
   have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
   have hhc : Continuous h := hh.1.continuous
@@ -643,8 +643,8 @@ theorem theorem1b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ :
   have hL : ∀ z, |lap ψ z| ≤ M + Real.pi * CB + Real.pi * CK := by
     intro z
     rw [hψlap z]
-    have hB0 := hΓ.kernelSum_nonneg ha' hab' z
-    have hK0 := hΓ.kernelSum_nonneg ha hab z
+    have hB0 := kernelSum_nonneg Γ ha' hab' z
+    have hK0 := kernelSum_nonneg Γ ha hab z
     have e1 : Real.pi * t₀ * kernelSum (ε ^ 2 / 4) (ε ^ 2) Γ z ≤ Real.pi * 1 * CB := by
       gcongr; exact hCB z
     have e2 : Real.pi * t₀ * kernelSum a b Γ z ≤ Real.pi * 1 * CK := by

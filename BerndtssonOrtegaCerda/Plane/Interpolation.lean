@@ -61,11 +61,9 @@ theorem interpWeight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ
     simp only [interpWeight]
     linarith
 
--- The hypothesis `ε₀ ≤ 1/2` is not needed by this construction.
-set_option linter.unusedVariables false in
-/-- Steps 1–2: a smooth interpolant with controlled `∂̄`. -/
+/-- Steps 1–2: a smooth interpolant with controlled `∂̄` (no upper bound on `ε₀` is needed). -/
 theorem exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) {ε₀ : ℝ}
-    (hε₀ : 0 < ε₀) (hε₀1 : ε₀ ≤ 1 / 2)
+    (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w) :
     ∃ C : ℝ, ∀ c : ℂ → ℂ, ∃ f : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) f ∧ (∀ w ∈ Γ, f w = c w) ∧
       (∀ w ∈ Γ, DifferentiableOn ℂ f (Metric.ball w (ε₀ / 2))) ∧
@@ -128,12 +126,11 @@ theorem theorem1a (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ :
   obtain ⟨εs, hεs, hsepε⟩ := id hΓ
   set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
   have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
-  have hε₀1 : ε₀ ≤ 1 / 2 := min_le_right _ _
   have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w := fun v hv w hw hne ↦
     le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
   obtain ⟨hψs, hψlap, hψle, ⟨C₁, hC₁⟩, ⟨C₂, hC₂⟩⟩ := interpWeight_spec hφ hΓ ha hab hε₀ hsep
   set ψ := interpWeight φ Γ a b with hψ_def
-  obtain ⟨C, hC⟩ := exists_smooth_interpolant hφ hε₀ hε₀1 hsep
+  obtain ⟨C, hC⟩ := exists_smooth_interpolant hφ hε₀ hsep
   obtain ⟨f, hfs, hfc, hfd, hfdbar, hfnorm, hfdbarnorm⟩ := hC c
   have hΩ : IsOpen Γᶜ := hΓ.isClosed.isOpen_compl
   have hφc : Continuous φ := hφ.contDiff.continuous

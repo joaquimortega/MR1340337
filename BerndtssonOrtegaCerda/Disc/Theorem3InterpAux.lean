@@ -87,7 +87,7 @@ theorem t3a_volume_pseudoBall_le {w : ℂ} (hw : w ∈ 𝔻) {r : ℝ} (hr : 0 <
       ENNReal.ofReal (Real.pi * (r / (1 - r)) ^ 2 * (1 - ‖w‖ ^ 2) ^ 2) := by
   have hw2 := one_sub_normSq_pos hw
   have hr1' : 0 < 1 - r := by linarith
-  refine (measure_mono (pseudoBall_subset_ball hw hr hr1)).trans ?_
+  refine (measure_mono (pseudoBall_subset_ball hw hr1)).trans ?_
   rw [volume_ball_complex _ (by positivity)]
   apply le_of_eq
   congr 1

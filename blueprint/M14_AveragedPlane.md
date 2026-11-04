@@ -35,9 +35,9 @@ def phiAvg (φ : ℂ → ℝ) (r : ℝ) (z : ℂ) : ℝ :=
 ## Lean statements
 
 ```lean
-theorem contDiff_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) :
+theorem contDiff_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : ℝ) :
     ContDiff ℝ 2 (phiAvg φ r)
-theorem lap_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) (z : ℂ) :
+theorem lap_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : ℝ) (z : ℂ) :
     lap (phiAvg φ r) z = avgLap φ z r
 theorem goodWeight_phiAvg {φ : ℂ → ℝ} (hφ : GoodWeight φ) {r : ℝ} (hr : 0 < r) :
     GoodWeight (phiAvg φ r)

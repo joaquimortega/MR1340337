@@ -82,9 +82,8 @@ theorem pompeiu {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : HasCompactSup
 theorem continuous_cauchyTransform {f : ℂ → ℂ} (hf : Continuous f) (hc : HasCompactSupport f) :
     Continuous (cauchyTransform f)
 
-theorem norm_cauchyTransform_le {f : ℂ → ℂ} {M R : ℝ} {c w : ℂ} (hf : Continuous f)
-    (hM : ∀ z, ‖f z‖ ≤ M) (hsupp : tsupport f ⊆ Metric.closedBall c R)
-    (hw : w ∈ Metric.closedBall c R) :
+theorem norm_cauchyTransform_le {f : ℂ → ℂ} {M R : ℝ} {c w : ℂ} (hM : ∀ z, ‖f z‖ ≤ M)
+    (hsupp : tsupport f ⊆ Metric.closedBall c R) (hw : w ∈ Metric.closedBall c R) :
     ‖cauchyTransform f w‖ ≤ 4 * M * R
 
 theorem isWeakDbarSol_cauchyTransform {f : ℂ → ℂ} (hf : Continuous f)
@@ -98,8 +97,8 @@ theorem contDiff_cauchyTransform {β : ℂ → ℂ} (hβ : ContDiff ℝ (⊤ : �
 theorem dbar_cauchyTransform {β : ℂ → ℂ} (hβ : ContDiff ℝ (⊤ : ℕ∞) β) (hc : HasCompactSupport β)
     (w : ℂ) : dbar (cauchyTransform β) w = β w
 
-theorem differentiableOn_cauchyTransform {f : ℂ → ℂ} (hf : Integrable f)
-    (hc : HasCompactSupport f) {U : Set ℂ} (hU : IsOpen U) (hdisj : Disjoint (tsupport f) U) :
+theorem differentiableOn_cauchyTransform {f : ℂ → ℂ} (hf : Integrable f) {U : Set ℂ}
+    (hdisj : Disjoint (tsupport f) U) :
     DifferentiableOn ℂ (cauchyTransform f) U
 ```
 

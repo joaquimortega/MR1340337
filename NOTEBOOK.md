@@ -408,6 +408,6 @@ For the weights `ψ₀ = ψ₀(S)` of M22, with `δ ≤ Δ̃ψ₀ ≤ M`, these 
 
 The M22 route needed Theorem G, the canonical solution and harmonic replacement. The new route needs none of these, nor a measurable weight. The canonical solution was only a means to an a.e. bound: any solution with that bound will do.
 
-**Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, commit `4aa833e` of github.com/joaquimortega/MR1949832) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source; to update, copy its `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` again.
+**Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, commit `4aa833e` of github.com/joaquimortega/MR1949832; the lint fixes of its commit `c8916e6` were applied on 2026-11-04, see `OrtegaCerdaMultipliers/VENDORED.md`) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source; to update, copy its `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` again.
 
 **Names (final).** `BOC.theorem5` and `BOC.theorem6` are the unconditional results. The routes through the paper's external theorems are `BOC.theorem5_of_theoremF` and `BOC.theorem6_of_theoremG`. The earlier names `theorem5_uncond` and `theorem6_uncond` remain as aliases.

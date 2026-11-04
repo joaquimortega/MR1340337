@@ -70,7 +70,7 @@ theorem theorem5_of_theoremF (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeigh
   obtain ⟨r, hr, δ, hδ, hthin⟩ := ht
   obtain ⟨M, hM⟩ := abs_lap_le_of_goodWeight hφ
   have hthin' : IsThin (phiAvg φ r) Γ :=
-    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff hr]; exact hthin z⟩
+    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff r]; exact hthin z⟩
   exact isBFInterpolating_of_abs_sub_le (K := 128 * M * r ^ 2)
     (fun z ↦ by rw [abs_sub_comm]; exact abs_phiAvg_sub_le hφ.contDiff hM hr z)
     (t5_of_isThin hF (phiAvg φ r) (goodWeight_phiAvg hφ hr) Γ hΓ hthin')

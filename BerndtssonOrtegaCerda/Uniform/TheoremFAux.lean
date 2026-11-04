@@ -759,7 +759,7 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
     · rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hζ (hχfs h)), norm_zero]; exact hM0
   have hTle : ∀ w ∈ closedBall z₀ (3 / 4), ‖T w‖ ≤ 3 * M := by
     intro w hw
-    have := norm_cauchyTransform_le hχf.continuous hχfle hχfs hw
+    have := norm_cauchyTransform_le hχfle hχfs hw
     linarith
   -- mean value inequality for `H` on `B(z, 1/4)`
   have hmv := norm_sq_le_lintegral_ball (by norm_num : (0 : ℝ) < 1 / 4) (hH.mono hbz)

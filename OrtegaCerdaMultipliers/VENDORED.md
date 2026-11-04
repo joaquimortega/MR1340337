@@ -2,7 +2,15 @@
 
 This directory is a copy of the library `OrtegaCerdaMultipliers` from the companion formalization of
 J. Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002):
-https://github.com/joaquimortega/MR1949832, commit `4aa833effea581fa4a511772c4f55e3666b53930`.
+https://github.com/joaquimortega/MR1949832, commit `4aa833effea581fa4a511772c4f55e3666b53930`,
+refreshed (2026-11-04) with the lint fixes of commit `c8916e6d0343bff5b9107c77cb64aba4550f1ddb`:
+
+* every file except `Main.lean` and `Theorem3.lean` is a copy of `c8916e6` (these files did not change
+  between `4aa833e` and `0b811f4`, the parent of `c8916e6`);
+* `Main.lean`, `Theorem3.lean` and the root `OrtegaCerdaMultipliers.lean` are those of `4aa833e`
+  (later versions import the vendored `OrtegaCerdaSeip`, see the note below), with the changes of
+  `c8916e6` to `Theorem3.lean` ported (`lintegral_ball_divMeasure_le` and
+  `isWeakDbarSolMeasure_sum_mul` lose hypotheses their proofs do not use).
 
 It is vendored so that this repository builds with Mathlib as its only dependency. Do not edit it here.
 To update it, copy `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` from that repository.

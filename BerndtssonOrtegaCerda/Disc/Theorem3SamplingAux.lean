@@ -1207,7 +1207,7 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
     rw [ENNReal.ofReal_le_ofReal_iff hD20] at h2
     exact Real.le_sqrt_of_sq_le h2
   have hsub : {z ∈ 𝔻 | pseudoHyp w z < ε} ⊆ ball w (2 * ε * r) := by
-    refine (pseudoBall_subset_ball hw hε0 (by linarith)).trans (ball_subset_ball ?_)
+    refine (pseudoBall_subset_ball hw (by linarith)).trans (ball_subset_ball ?_)
     rw [div_le_iff₀ (by linarith), ← hr]
     nlinarith [mul_nonneg (mul_pos hε0 hr0).le (by linarith : (0 : ℝ) ≤ 1 - 2 * ε)]
   have hsub2 : ball w (2 * ε * r) ⊆ ball w (R / 2) := ball_subset_ball (by rw [hR]; nlinarith)

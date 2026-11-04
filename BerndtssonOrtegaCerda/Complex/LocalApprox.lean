@@ -84,7 +84,7 @@ theorem exists_local_holo_approx {φ : ℂ → ℝ} {a : ℂ} {R R' M : ℝ} (hR
   set T : ℂ → ℂ := cauchyTransform f with hT_def
   have hTc : Continuous T := continuous_cauchyTransform hfc hfcs
   have hTb : ∀ w ∈ ball a R, ‖T w‖ ≤ 4 * M * R₂ := fun w hw ↦
-    norm_cauchyTransform_le hfc hfM hfts (ball_subset_closedBall (ball_subset_ball hRR₂.le hw))
+    norm_cauchyTransform_le hfM hfts (ball_subset_closedBall (ball_subset_ball hRR₂.le hw))
   have hTsol : IsWeakDbarSol univ T f := isWeakDbarSol_cauchyTransform hfc hfcs
   -- Step 3: `K = dz φ - T` is holomorphic on `ball a R`.
   have hcplx : ContDiffOn ℝ 2 (cplx φ) (ball a R') := ofRealCLM.contDiff.comp_contDiffOn hφ
@@ -124,7 +124,7 @@ theorem exists_local_holo_approx {φ : ℂ → ℝ} {a : ℂ} {R R' M : ℝ} (hR
       simp only [L, _root_.sub_apply, _root_.smul_apply,
         ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
         ContinuousLinearMap.smulRight_apply, reCLM_apply,
-        smul_eq_mul, fderiv_real_eq_two_re_dz (hφd z hz) w, hK_def, Pi.sub_apply]
+        smul_eq_mul, fderiv_real_eq_two_re_dz φ z w, hK_def, Pi.sub_apply]
       rw [show (1 : ℂ →L[ℂ] ℂ) w = w from rfl, mul_comm w, sub_mul, sub_re]
       ring
     rw [hLw, Real.norm_eq_abs, abs_mul, abs_two]

@@ -108,17 +108,17 @@ def wFun (a b : ℝ) : ℂ → ℝ := wFn (planeProfile a b) b
 ```lean
 variable {a b : ℝ}
 
-theorem contDiff_cutProfile (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (cutProfile a b)
+theorem contDiff_cutProfile (a b : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (cutProfile a b)
 theorem cutProfile_of_le (hab : a < b) {t : ℝ} (ht : t ≤ a) : cutProfile a b t = 1
 theorem cutProfile_of_ge (hab : a < b) {t : ℝ} (ht : b ≤ t) : cutProfile a b t = 0
-theorem cutProfile_mem_Icc (hab : a < b) (t : ℝ) : cutProfile a b t ∈ Set.Icc (0 : ℝ) 1
+theorem cutProfile_mem_Icc (a b t : ℝ) : cutProfile a b t ∈ Set.Icc (0 : ℝ) 1
 theorem antitone_cutProfile (hab : a < b) : Antitone (cutProfile a b)
 theorem le_profMass (ha : 0 < a) (hab : a < b) : a ≤ profMass a b
 theorem profMass_le (ha : 0 < a) (hab : a < b) : profMass a b ≤ b
 
-theorem contDiff_kernel (ha : 0 < a) (hab : a < b) : ContDiff ℝ (⊤ : ℕ∞) (kernel a b)
+theorem contDiff_kernel (a b : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (kernel a b)
 theorem kernel_nonneg (ha : 0 < a) (hab : a < b) (z : ℂ) : 0 ≤ kernel a b z
-theorem kernel_eq_zero (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) :
+theorem kernel_eq_zero (hab : a < b) {z : ℂ} (hz : b ≤ ‖z‖ ^ 2) :
     kernel a b z = 0
 theorem integral_kernel (ha : 0 < a) (hab : a < b) : ∫ z, kernel a b z = 1
 theorem kernel_le_indicator (ha : 0 < a) (hab : a < b) (z : ℂ) :
@@ -177,7 +177,7 @@ theorem sFun_le_sFun {a₁ b₁ a₂ b₂ : ℝ} (h₁ : 0 < a₁) (h₁' : a₁
     (hb : b₁ ≤ a₂) (t : ℝ) : sFun a₂ b₂ t ≤ sFun a₁ b₁ t
 theorem sFun_scale (ha : 0 < a) (hab : a < b) {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     sFun (ε ^ 2 * a) (ε ^ 2 * b) t = sFun a b (t / ε ^ 2) - Real.log (ε ^ 2)
-theorem kernel_scale (ha : 0 < a) (hab : a < b) {ε : ℝ} (hε : 0 < ε) (z : ℂ) :
+theorem kernel_scale (hab : a < b) {ε : ℝ} (hε : 0 < ε) (z : ℂ) :
     kernel (ε ^ 2 * a) (ε ^ 2 * b) z = kernel a b (z / ε) / ε ^ 2
 ```
 

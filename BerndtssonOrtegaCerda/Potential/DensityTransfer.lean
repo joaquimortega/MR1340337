@@ -92,7 +92,7 @@ end LocallyFinite
 
 theorem kernel_sub_eq_zero_of_le_dist {a b : ℝ} (ha : 0 < a) (hab : a < b) {z w : ℂ}
     (h : Real.sqrt b ≤ dist z w) : kernel a b (z - w) = 0 := by
-  apply kernel_eq_zero ha hab
+  apply kernel_eq_zero hab
   rw [← dist_eq_norm]
   calc b = Real.sqrt b ^ 2 := (Real.sq_sqrt (by linarith)).symm
     _ ≤ dist z w ^ 2 := by gcongr
@@ -130,9 +130,9 @@ theorem IsSeparated.contDiff_kernelSum {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a 
   unfold kernelSum
   exact hΓ.contDiff_tsum_of_support_subset_ball (fun w z ↦ kernel a b (z - w))
     (fun w _ ↦ support_kernel_sub_subset ha hab w)
-    fun w _ ↦ (contDiff_kernel ha hab).comp (contDiff_id.sub contDiff_const)
-theorem IsSeparated.kernelSum_nonneg {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
-    (hab : a < b) (z : ℂ) : 0 ≤ kernelSum a b Γ z := by
+    fun w _ ↦ (contDiff_kernel a b).comp (contDiff_id.sub contDiff_const)
+theorem kernelSum_nonneg (Γ : Set ℂ) {a b : ℝ} (ha : 0 < a) (hab : a < b) (z : ℂ) :
+    0 ≤ kernelSum a b Γ z := by
   exact tsum_nonneg fun w ↦ kernel_nonneg ha hab _
 theorem IsSeparated.kernelSum_le_ncard {Γ : Set ℂ} (hΓ : IsSeparated Γ) {a b : ℝ} (ha : 0 < a)
     (hab : a < b) (z : ℂ) :

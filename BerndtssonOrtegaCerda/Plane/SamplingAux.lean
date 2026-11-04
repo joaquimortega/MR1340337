@@ -45,10 +45,10 @@ theorem lap_comp_smul {g : ℂ → ℝ} (hg : ContDiff ℝ 2 g) (c : ℝ) (z : �
 def baseCutoff (z : ℂ) : ℝ := cutProfile 1 4 (‖z‖ ^ 2)
 
 theorem contDiff_baseCutoff : ContDiff ℝ (⊤ : ℕ∞) baseCutoff :=
-  (contDiff_cutProfile (by norm_num)).comp (contDiff_norm_sq ℝ)
+  (contDiff_cutProfile 1 4).comp (contDiff_norm_sq ℝ)
 
 theorem baseCutoff_mem_Icc (z : ℂ) : baseCutoff z ∈ Set.Icc (0 : ℝ) 1 :=
-  cutProfile_mem_Icc (by norm_num) _
+  cutProfile_mem_Icc 1 4 _
 
 theorem baseCutoff_of_norm_le {z : ℂ} (hz : ‖z‖ ≤ 1) : baseCutoff z = 1 := by
   apply cutProfile_of_le (by norm_num)

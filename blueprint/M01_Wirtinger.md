@@ -79,7 +79,7 @@ Consequences:
 ## 3. Lean statements
 
 ```lean
-theorem fderiv_apply_eq_dz_dbar {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) (w : ℂ) :
+theorem fderiv_apply_eq_dz_dbar (f : ℂ → ℂ) (z w : ℂ) :
     fderiv ℝ f z w = dz f z * w + dbar f z * conj w
 
 theorem differentiableAt_iff_dbar_eq_zero {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
@@ -128,7 +128,7 @@ theorem dbar_cplx_eq_conj_dz (φ : ℂ → ℝ) (z : ℂ) : dbar (cplx φ) z = c
 theorem dbar_cexp {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     dbar (fun w ↦ Complex.exp (f w)) z = Complex.exp (f z) * dbar f z
 
-theorem fderiv_real_eq_two_re_dz {φ : ℂ → ℝ} {z : ℂ} (hφ : DifferentiableAt ℝ φ z) (w : ℂ) :
+theorem fderiv_real_eq_two_re_dz (φ : ℂ → ℝ) (z w : ℂ) :
     fderiv ℝ φ z w = 2 * (dz (cplx φ) z * w).re
 
 theorem dbar_comp_sub (f : ℂ → ℂ) (a z : ℂ) : dbar (fun w ↦ f (w - a)) z = dbar f (z - a)

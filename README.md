@@ -76,7 +76,7 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832, same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
+Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832 with the lint fixes of commit `c8916e6`, see `OrtegaCerdaMultipliers/VENDORED.md`; same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
 
 ## License
 

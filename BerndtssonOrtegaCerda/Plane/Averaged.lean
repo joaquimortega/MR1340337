@@ -175,14 +175,12 @@ theorem lap_integral_ball_add {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : 
     ← integral_const_mul]
   simp only [lap_eq_fderiv_fderiv]
 
-theorem contDiff_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) :
+theorem contDiff_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : ℝ) :
     ContDiff ℝ 2 (phiAvg φ r) := by
-  have _ := hr -- `hr` is not needed: the statement holds for every `r`
   exact contDiff_const.mul (contDiff_integral_ball_add hφ r)
 
-theorem lap_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) {r : ℝ} (hr : 0 < r) (z : ℂ) :
+theorem lap_phiAvg {φ : ℂ → ℝ} (hφ : ContDiff ℝ 2 φ) (r : ℝ) (z : ℂ) :
     lap (phiAvg φ r) z = avgLap φ z r := by
-  have _ := hr -- `hr` is not needed: the statement holds for every `r`
   have h := lap_const_mul (Real.pi * r ^ 2)⁻¹
     ((contDiff_integral_ball_add hφ r).contDiffAt (x := z))
   rw [show phiAvg φ r = fun w ↦ (Real.pi * r ^ 2)⁻¹ * ∫ v in ball (0 : ℂ) r, φ (w + v) from rfl,
@@ -194,11 +192,11 @@ theorem goodWeight_phiAvg {φ : ℂ → ℝ} (hφ : GoodWeight φ) {r : ℝ} (hr
   have hlapc : Continuous (lap φ) :=
     continuousOn_univ.mp (continuousOn_lap isOpen_univ hφ.contDiff.contDiffOn)
   have hc : 0 < Real.pi * r ^ 2 := by positivity
-  refine ⟨contDiff_phiAvg hφ.contDiff hr, fun z ↦ ?_, ⟨M, fun z ↦ ?_⟩⟩
-  · rw [lap_phiAvg hφ.contDiff hr]
+  refine ⟨contDiff_phiAvg hφ.contDiff r, fun z ↦ ?_, ⟨M, fun z ↦ ?_⟩⟩
+  · rw [lap_phiAvg hφ.contDiff r]
     exact mul_nonneg (inv_nonneg.mpr hc.le)
       (setIntegral_nonneg measurableSet_ball fun ζ _ ↦ hφ.lap_nonneg ζ)
-  · rw [lap_phiAvg hφ.contDiff hr]
+  · rw [lap_phiAvg hφ.contDiff r]
     have hle : ∫ ζ in ball z r, lap φ ζ ≤ ∫ ζ in ball z r, M :=
       setIntegral_mono_on (integrableOn_ball_of_continuous hlapc z r) integrableOn_const
         measurableSet_ball fun ζ _ ↦ hM ζ
@@ -314,7 +312,7 @@ theorem theorem2a (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ :
   obtain ⟨r, hr, δ, hδ, hthin⟩ := ht
   obtain ⟨M, hM⟩ := abs_lap_le_of_goodWeight hφ
   have hthin' : IsThin (phiAvg φ r) Γ :=
-    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff hr]; exact hthin z⟩
+    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff r]; exact hthin z⟩
   exact isInterpolating_of_abs_sub_le (K := 128 * M * r ^ 2)
     (fun z ↦ by rw [abs_sub_comm]; exact abs_phiAvg_sub_le hφ.contDiff hM hr z)
     (theorem1a (phiAvg φ r) (goodWeight_phiAvg hφ hr) Γ hΓ hthin')
@@ -325,7 +323,7 @@ theorem theorem2b (φ : ℂ → ℝ) (hφ : GoodWeight φ) (Γ : Set ℂ) (hΓ :
   obtain ⟨r, hr, δ, hδ, hdense⟩ := hd
   obtain ⟨M, hM⟩ := abs_lap_le_of_goodWeight hφ
   have hdense' : IsDenseFor (phiAvg φ r) Γ :=
-    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff hr]; exact hdense z⟩
+    ⟨r, hr, δ, hδ, fun z ↦ by rw [lap_phiAvg hφ.contDiff r]; exact hdense z⟩
   exact isSampling_of_abs_sub_le (K := 128 * M * r ^ 2)
     (fun z ↦ by rw [abs_sub_comm]; exact abs_phiAvg_sub_le hφ.contDiff hM hr z)
     (theorem1b (phiAvg φ r) (goodWeight_phiAvg hφ hr) Γ hΓ hdense')
