@@ -51,10 +51,10 @@ theorem c4_isWeakDbarSol_union {V W : Set ℂ} (hV : IsOpen V) (hW : IsOpen W) {
   have hdisj : Disjoint Oᶜ (closure O') := disjoint_compl_left_iff_subset.mpr hO'O
   obtain ⟨χ, hχs, -, hχ0, hχ1⟩ := exists_contDiff_zero_iff_one_iff_of_isClosed
     (n := (⊤ : ℕ∞)) hOo.isClosed_compl isClosed_closure hdisj
-  set χc : ℂ → ℂ := fun z ↦ (χ z : ℂ) with hχcdef
+  set χc : ℂ → ℂ := fun z ↦ (χ z : ℂ)
   have hχcs : ContDiff ℝ (⊤ : ℕ∞) χc := ofRealCLM.contDiff.comp hχs
-  set α₁ : ℂ → ℂ := fun z ↦ χc z * α z with hα₁def
-  set α₂ : ℂ → ℂ := fun z ↦ (1 - χc z) * α z with hα₂def
+  set α₁ : ℂ → ℂ := fun z ↦ χc z * α z
+  set α₂ : ℂ → ℂ := fun z ↦ (1 - χc z) * α z
   have hα₁ : ContDiff ℝ (⊤ : ℕ∞) α₁ := hχcs.mul hα
   have hα₂ : ContDiff ℝ (⊤ : ℕ∞) α₂ := (contDiff_const.sub hχcs).mul hα
   have hα₁c : HasCompactSupport α₁ := hc.mul_left
@@ -132,7 +132,8 @@ theorem c4_memLp {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) {F : �
     (hfin : (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞) :
     MemLp F 2 (c4_wmeas Ω ψ) := by
   have hF' : AEStronglyMeasurable F (c4_wmeas Ω ψ) := hF.mono_ac c4_wmeas_ac
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hF',
+  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    ENNReal.ofNat_ne_top hF',
     ENNReal.toReal_ofNat, c4_lintegral_sq_wmeas hψ]
   exact hfin
 
@@ -169,7 +170,8 @@ theorem c4_locallyIntegrableOn {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → �
   have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
   have hfk : AEStronglyMeasurable F (volume.restrict k) := hF.mono_set hkΩ
   have h2 : MemLp F 2 (volume.restrict k) := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
+    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+      ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖F z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal c⁻¹ * ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
           refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_
@@ -243,7 +245,6 @@ theorem c4_memLp_gfun {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
           have he : Real.exp (ψ z) * Real.exp (-ψ z) = 1 := by
             rw [← Real.exp_add]; simp
           have hBz : ‖dbar γ z‖ ≤ B := hB z
-          have hB0 : 0 ≤ B := (norm_nonneg _).trans hBz
           have hez : Real.exp (ψ z) ≤ 1 / c := by
             rw [le_div_iff₀ hc]
             calc Real.exp (ψ z) * c ≤ Real.exp (ψ z) * Real.exp (-ψ z) := by gcongr
@@ -264,8 +265,8 @@ theorem c4_memLp_gfun {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ)
 
 /-- **Existence of the canonical solution.** Any solution in `L²(Ω, e^{-ψ})` can be projected onto
 the orthogonal complement of the holomorphic `L²` functions; the result is the canonical solution,
-with smaller norm.  (`e^{-ψ}` bounded below on compact subsets of `Ω` makes `L²(Ω, e^{-ψ}) ⊆ L²_loc`,
-so that the holomorphic subspace is closed.) -/
+with smaller norm.  (`e^{-ψ}` bounded below on compact subsets of `Ω` makes
+`L²(Ω, e^{-ψ}) ⊆ L²_loc`, so that the holomorphic subspace is closed.) -/
 theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : Measurable ψ)
     (hloc : ∀ K ⊆ Ω, IsCompact K → ∃ c > 0, ∀ z ∈ K, c ≤ Real.exp (-ψ z))
     {U f : ℂ → ℂ} (hU : IsWeakDbarSol Ω U f) (hUm : AEStronglyMeasurable U (volume.restrict Ω))
@@ -274,7 +275,7 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
       (∫⁻ z in Ω, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (-ψ z))) ≤
         ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z)) := by
   classical
-  set μ := c4_wmeas Ω ψ with hμ
+  set μ := c4_wmeas Ω ψ
   -- the vectors `G γ ∈ L²(e^{-ψ})` representing `F ↦ ∫ F ∂̄γ`
   obtain ⟨G, hG⟩ : ∃ G : testFunctions Ω → Lp ℂ 2 μ, ∀ γ (F : Lp ℂ 2 μ) (f : ℂ → ℂ),
       F =ᵐ[μ] f → inner ℂ (G γ) F = ∫ z, f z * dbar γ z := by
@@ -291,8 +292,8 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
       _ = ∫ z, f z * dbar γ z := setIntegral_eq_integral_of_forall_compl_eq_zero (fun z hz ↦ by
           rw [dbar_eq_zero_of_notMem_tsupport (fun h ↦ hz (hγs h)), mul_zero])
   -- the closed subspace `A` of (classes of) weakly holomorphic functions
-  set K : Submodule ℂ (Lp ℂ 2 μ) := Submodule.span ℂ (Set.range G) with hK
-  set A : Submodule ℂ (Lp ℂ 2 μ) := Kᗮ with hA
+  set K : Submodule ℂ (Lp ℂ 2 μ) := Submodule.span ℂ (Set.range G)
+  set A : Submodule ℂ (Lp ℂ 2 μ) := Kᗮ
   have : CompleteSpace A := (Submodule.isClosed_orthogonal K).completeSpace_coe
   have hmemA : ∀ F : Lp ℂ 2 μ, (∀ γ, inner ℂ (G γ) F = 0) → F ∈ A := by
     intro F hF
@@ -308,12 +309,12 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
       (Submodule.subset_span (Set.mem_range_self (f := G) γ)) hF
   -- project `U` onto `A`
   have hUL : MemLp U 2 μ := c4_memLp hψ hUm hfin
-  set UL : Lp ℂ 2 μ := hUL.toLp U with hULdef
-  set w : Lp ℂ 2 μ := A.starProjection UL with hwdef
+  set UL : Lp ℂ 2 μ := hUL.toLp U
+  set w : Lp ℂ 2 μ := A.starProjection UL
   have hwA : w ∈ A := A.starProjection_apply_mem UL
   have huA : UL - w ∈ Aᗮ := A.sub_starProjection_mem_orthogonal UL
   have hULae : (UL : ℂ → ℂ) =ᵐ[μ] U := MemLp.coeFn_toLp hUL
-  set u : ℂ → ℂ := fun z ↦ U z - w z with hudef
+  set u : ℂ → ℂ := fun z ↦ U z - w z
   have huae : ((UL - w : Lp ℂ 2 μ) : ℂ → ℂ) =ᵐ[μ] u := by
     filter_upwards [Lp.coeFn_sub UL w, hULae] with z h1 h2
     rw [h1, Pi.sub_apply, h2]
@@ -576,7 +577,8 @@ theorem exists_holomorphic_clusterPt {ι : Type*} {l : Filter ι} [l.NeBot] {U :
         rw [hδdef]; field_simp
       rw [e]
       exact mul_le_of_le_one_right (by positivity) ((div_le_one (by positivity)).2 (by linarith))
-    obtain ⟨T, hTs, hTf, hcover⟩ := finite_cover_balls_of_compact (isCompact_closedBall x (r / 2)) hδ
+    obtain ⟨T, hTs, hTf, hcover⟩ := finite_cover_balls_of_compact (isCompact_closedBall x (r / 2))
+      hδ
     have hTr : ∀ y ∈ T, y ∈ ball x r := fun y hy ↦
       closedBall_subset_ball (by linarith) (hTs hy)
     have hev : ∀ᶠ i in (𝒰 : Filter ι), ∀ y ∈ T, dist (H y) (F i y) < ε / 3 := by
@@ -593,7 +595,6 @@ theorem exists_holomorphic_clusterPt {ι : Type*} {l : Filter ι} [l.NeBot] {U :
     have hy₀r := hTr y₀ hy₀T
     have hd : ‖y - y₀‖ < δ := by rw [← dist_eq_norm]; exact hyy₀
     have hd' : ‖y₀ - y‖ < δ := by rw [norm_sub_rev]; exact hd
-    have hCr : 0 ≤ C / r := by positivity
     have e1 : dist (H y) (H y₀) ≤ ε / 3 := by
       rw [dist_eq_norm]
       calc ‖H y - H y₀‖ ≤ C / r * ‖y - y₀‖ := hlipH y hyr y₀ hy₀r

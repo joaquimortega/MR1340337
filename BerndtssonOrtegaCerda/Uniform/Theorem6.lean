@@ -58,7 +58,7 @@ theorem theorem6_of_theoremG (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskW
     have h := hclose z hz
     change |invLap φ' z - invConvXi (invLap φ) r z| ≤ δ / 2 at h
     exact (hthin z hz).trans_le (ENNReal.ofReal_le_ofReal (by linarith [(abs_le.1 h).1]))
-  set φ'' : ℂ → ℝ := 𝔻.piecewise φ' 0 with hφ''_def
+  set φ'' : ℂ → ℝ := 𝔻.piecewise φ' 0
   have heq : ∀ z ∈ 𝔻, φ'' z = φ' z := fun z hz ↦ Set.piecewise_eq_of_mem _ _ _ hz
   have hlap : ∀ z ∈ 𝔻, lap φ'' z = lap φ' z := fun z hz ↦
     lap_congr (Filter.eventually_of_mem (isOpen_ball.mem_nhds hz) heq)

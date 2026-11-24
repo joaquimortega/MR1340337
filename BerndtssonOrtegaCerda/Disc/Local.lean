@@ -32,7 +32,6 @@ theorem disc_local_holo_approx {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn �
   set R' : ℝ := (1 + s) / 2 with hR'_def
   have hsR' : s < R' := by rw [hR'_def]; linarith
   have hR'1 : R' < 1 := by rw [hR'_def]; linarith
-  have hR'0 : 0 < R' := hs.trans hsR'
   have hR'2 : 0 < 1 - R' ^ 2 := by nlinarith
   set M' : ℝ := M / (1 - R' ^ 2) ^ 2 with hM'_def
   refine ⟨16 * M' * s * R', fun w hw ↦ ?_⟩
@@ -76,8 +75,7 @@ theorem disc_local_bergman {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
         ENNReal.ofReal C * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < s},
           ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
   obtain ⟨K, hK⟩ := disc_local_holo_approx hφ hM hs hs1
-  have hs1' : 0 < 1 - s := by linarith
-  set A : ℝ := (1 + s) / (1 - s) with hA_def
+  set A : ℝ := (1 + s) / (1 - s)
   have hA : 0 < A := by positivity
   set C : ℝ := 4 * (Real.exp K * A) / (Real.pi * s ^ 2) with hC_def
   refine ⟨C, by positivity, fun h hh w hw ↦ ?_⟩
@@ -85,7 +83,7 @@ theorem disc_local_bergman {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
   have hw2 := one_sub_normSq_pos hw
   set r : ℝ := s * (1 - ‖w‖ ^ 2) / 2 with hr_def
   have hr : 0 < r := by positivity
-  set P : Set ℂ := {z ∈ 𝔻 | pseudoHyp w z < s} with hP_def
+  set P : Set ℂ := {z ∈ 𝔻 | pseudoHyp w z < s}
   have hsub : ball w r ⊆ P := ball_subset_pseudoBall hw hs hs1
   set g : ℂ → ℂ := fun z ↦ h z * Complex.exp (-G z) with hg_def
   have hgd : DifferentiableOn ℂ g (ball w r) :=

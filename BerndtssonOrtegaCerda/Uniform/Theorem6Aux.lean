@@ -166,7 +166,7 @@ theorem t6_sum_discKernel_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t�
 
 theorem t6_measurable_psi0 {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
     (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t6_psi0 φ p b S) := by
-  show Measurable fun z ↦ φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
+  change Measurable fun z ↦ φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
   refine hφm.add (Finset.measurable_sum S fun w _ ↦ ?_)
   have hm : Measurable (mobius w) := by unfold mobius; fun_prop
   exact hp.contDiff_sFn.continuous.measurable.comp (hm.norm.pow_const 2)
@@ -196,7 +196,6 @@ theorem t6_eta_ge {δ L : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ∈ 𝔻)
   have hr := norm_lt_one_of_mem_disc hz
   have hr0 := norm_nonneg z
   set r := ‖z‖
-  have h1r : 0 < 1 - r := by linarith
   have h2 : 0 < 1 - r ^ 2 := by nlinarith
   refine le_min ?_ ?_
   · calc min (δ / 4) 1 / (1 - r) ≤ δ / 4 / (1 - r) := by gcongr; exact min_le_left _ _
@@ -287,7 +286,6 @@ theorem t6_disc_local_holo_approx (M : ℝ) {s : ℝ} (hs : 0 < s) (hs1 : s < 1)
   set R' : ℝ := (1 + s) / 2 with hR'_def
   have hsR' : s < R' := by rw [hR'_def]; linarith
   have hR'1 : R' < 1 := by rw [hR'_def]; linarith
-  have hR'0 : 0 < R' := hs.trans hsR'
   have hR'2 : 0 < 1 - R' ^ 2 := by nlinarith
   set M' : ℝ := M / (1 - R' ^ 2) ^ 2 with hM'_def
   refine ⟨16 * M' * s * R', fun φ hφ hM w hw ↦ ?_⟩
@@ -337,7 +335,7 @@ theorem t6_exists_P (M : ℝ) :
     refine hGd.comp ((differentiableOn_mobius ha).mono hball) fun y hy ↦ ?_
     have hyD := hball hy
     refine ⟨mobius_mem_disc ha hyD, ?_⟩
-    show ‖mobius a (mobius a y)‖ < 7 / 8
+    change ‖mobius a (mobius a y)‖ < 7 / 8
     rw [mobius_mobius ha hyD]
     simpa using hy
   obtain ⟨T, hTd, hT⟩ := t6_exists_poly_approx hg
@@ -382,7 +380,7 @@ theorem t6_lap_sub_re {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiffOn ℝ 2 ψ₀ �
   ring
 
 /-- Applying Theorem G to the twisted canonical solutions `u e^{-P_a}` (blueprint §4, step 2):
-for a smooth strictly subharmonic weight `ψ` admitting harmonic replacements `P_a` with error `K`,
+for a smooth strictly subharmonic weight `ψ` having harmonic replacements `P_a` with error `K`,
 the canonical solution satisfies `|u| e^{-ψ/2} ≤ C B` a.e., with `C` depending only on `K`. -/
 theorem t6_ae_bound (hG : TheoremG) (K : ℝ) :
     ∃ C : ℝ, ∀ ψ : ℂ → ℝ, ContDiffOn ℝ 2 ψ 𝔻 → (∀ z ∈ 𝔻, 0 < lap ψ z) →
@@ -737,9 +735,6 @@ theorem t6_lintegral_lt_top {ψ : ℂ → ℝ} {g : ℂ → ℂ} {A : ℝ} {L : 
       positivity
     · have hzL := hgL z hz h0
       have hA : 0 ≤ A / (1 - ‖z‖ ^ 2) := (by positivity : (0 : ℝ) ≤ _).trans (hgb z hz)
-      have hA0 : 0 ≤ A := by
-        have := mul_nonneg hA hz2.le
-        rwa [div_mul_cancel₀ _ hz2.ne'] at this
       have h1 := t6_sq_le_of_mul_exp_half_le (norm_nonneg _) (hgb z hz)
       have h2 : 1 / (1 - ‖z‖ ^ 2) ≤ R' := by
         have := hR z hzL
@@ -768,7 +763,7 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
   obtain ⟨t₁, t₂, t₃, t₄, δ, h₁, h₁₂, h₂₃, h₃₄, h₄, hδ, hker⟩ := disc_thin_kernel hΓ hM ht
   have hp := isProfile_discProfile h₁ h₁₂ h₂₃ h₃₄ h₄
   obtain ⟨hΓD, εs, hεs, hsepε⟩ := id hΓ
-  set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
+  set ε₀ : ℝ := min (εs / 2) (1 / 2)
   have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
   have hε₀1 : ε₀ < 1 := (min_le_right _ _).trans_lt (by norm_num)
   have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w := fun v hv w hw hne ↦
@@ -799,11 +794,10 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
   obtain ⟨C₂, hC₂⟩ := t6_exists_sum_wFn_ge hp h₄ hΓ (half_pos hε₀)
   obtain ⟨KP, hKP⟩ := t6_exists_P M
   obtain ⟨CA, hCA⟩ := t6_ae_bound hG KP
-  set p := discProfile t₁ t₂ t₃ t₄ with hp_def
-  set m : ℝ := min (δ / 4) 1 with hm_def
+  set p := discProfile t₁ t₂ t₃ t₄
+  set m : ℝ := min (δ / 4) 1
   have hm : 0 < m := lt_min (by positivity) one_pos
-  set Bc : ℝ := Cχ * Real.exp ((K + C₂) / 2) with hBc_def
-  have hBc : 0 ≤ Bc := by positivity
+  set Bc : ℝ := Cχ * Real.exp ((K + C₂) / 2)
   refine ⟨Real.exp (K / 2) + |CA| * (Bc / m), by positivity, fun c D hD0 hD S hSΓ ↦ ?_⟩
   -- the finite set `S`
   have hSD : (↑S : Set ℂ) ⊆ 𝔻 := hSΓ.trans hΓD
@@ -816,7 +810,7 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
       |φ z - φ w - 2 * (G w z).re| ≤ K := fun w hw ↦ hGb w (hSΓ hw)
   have hDS : ∀ w ∈ (↑S : Set ℂ), ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2 := fun w hw ↦ hD w (hSΓ hw)
   -- the glued interpolant
-  set f := t3a_glue (↑S) χc G c with hf_def
+  set f := t3a_glue (↑S) χc G c
   have hfs : ContDiffOn ℝ (⊤ : ℕ∞) f 𝔻 := t6_contDiffOn_glue hSD hε₀ hsepS hχs hχ0 hGdS
   have hf1 : ContDiffOn ℝ 1 f 𝔻 := hfs.of_le (by exact_mod_cast le_top)
   have hfc : ∀ w ∈ S, f w = c w := fun w hw ↦
@@ -831,8 +825,8 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
         dbar_eq_zero_of_differentiableAt
           ((hfd s hs).differentiableAt (t3a_pseudoBall_mem_nhds hsD hy.1 hy.2))
   -- the weights: `ψ₀` smooth, `ψ = ψ₀ + log |B_S|²` with poles
-  set ψ₀ := t6_psi0 φ p t₄ S with hψ₀_def
-  set ψ := t3a_weight φ ↑S p t₄ with hψ_def
+  set ψ₀ := t6_psi0 φ p t₄ S
+  set ψ := t3a_weight φ ↑S p t₄
   have hψeq : logPoleWeightDisc ψ₀ S = ψ := t6_logPoleWeightDisc_eq φ p t₄ S
   obtain ⟨-, -, hψφ, -, -⟩ := t3a_weight_spec hφ.contDiffOn hSsep hp h₄ hε₀ hε₀1 hsepS
   have hψ₀s : ContDiffOn ℝ 2 ψ₀ 𝔻 := t6_contDiffOn_psi0 hp hφ.contDiffOn hSD
@@ -913,7 +907,6 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
     intro z hz
     have hη := t6_eta_ge hδ hz (hψ₀lap z hz)
     have hr := norm_lt_one_of_mem_disc hz
-    have hr1 : 0 < 1 - ‖z‖ := by linarith
     have hr2 : 1 - ‖z‖ ≤ 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
     calc ‖g z‖ * Real.exp (-ψ₀ z / 2) ≤ Bc * D / (1 - ‖z‖ ^ 2) := hgb z hz
       _ ≤ Bc * D / (1 - ‖z‖) := by gcongr
@@ -924,7 +917,7 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
   -- `W B_S` solves `∂̄(W B_S) = ∂̄f`, so `f − W B_S` is holomorphic
   have hBW : IsWeakDbarSol 𝔻 (fun z ↦ W z * Bl z) (dbar f) :=
     (t6_isWeakDbarSol_mul_holo isOpen_ball hW.1 hBd).congr isOpen_ball fun z hz ↦ by
-      show g z * Bl z = dbar f z
+      change g z * Bl z = dbar f z
       by_cases hzS : z ∈ S
       · rw [show Bl z = 0 from t6_blaschke_eq_zero hzS, mul_zero]
         exact ((hdf0 z hzS).self_of_nhds).symm
@@ -937,7 +930,7 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
     intro s hs
     have hsD := hSD hs
     have hs2 := one_sub_normSq_pos hsD
-    set r : ℝ := ε₀ / 2 * (1 - ‖s‖ ^ 2) / 2 with hr_def
+    set r : ℝ := ε₀ / 2 * (1 - ‖s‖ ^ 2) / 2
     have hr : 0 < r := by positivity
     have hsubP : ball s r ⊆ {z ∈ 𝔻 | pseudoHyp s z < ε₀ / 2} :=
       ball_subset_pseudoBall hsD (half_pos hε₀) (by linarith)

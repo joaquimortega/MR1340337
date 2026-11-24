@@ -273,7 +273,7 @@ theorem lap_t3bCut_eq_zero {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {z : ℂ} (hz 
 theorem lap_t3bCut {s : ℝ} (hs : 0 < s) (z : ℂ) :
     lap (t3bCut s) z = -deriv t3bB ((1 - ‖z‖ ^ 2) / s) +
       ‖z‖ ^ 2 * (deriv (deriv t3bB) ((1 - ‖z‖ ^ 2) / s) / s) := by
-  set F : ℝ → ℝ := fun t ↦ s * t3bB ((1 - t) / s) with hF
+  set F : ℝ → ℝ := fun t ↦ s * t3bB ((1 - t) / s)
   have hL : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ (1 - t) / s) (-1 / s) t := fun t ↦
     ((hasDerivAt_id t).const_sub 1).div_const s
   have hFd : ∀ t, HasDerivAt F (-deriv t3bB ((1 - t) / s)) t := by
@@ -370,9 +370,9 @@ theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableO
     -∫ z in 𝔻, t3bCut s z * (‖h z‖ ^ 2 * Real.exp (-ψ z) * lap ψ z) ≤
       K * ∫ z in 𝔻, {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s}.indicator
         (fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) z := by
-  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
+  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z)
   set F : ℂ → ℝ := fun z ↦ U z / (1 - ‖z‖ ^ 2) with hFdef
-  set α := t3bCut s with hα
+  set α := t3bCut s
   have hD : IsOpen 𝔻 := isOpen_ball
   have hDm : MeasurableSet 𝔻 := measurableSet_ball
   have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
@@ -434,7 +434,6 @@ theorem t3b_stepA_key {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableO
       (fun z hz ↦ by simp [hlapα0 z hz])]
     refine setIntegral_mono_on I3.integrableOn hFiK hDm fun z hz ↦ ?_
     obtain ⟨hb1, hb2⟩ := hK s hs z hz
-    have ht := one_sub_normSq_pos hz
     by_cases hzs : 1 - ‖z‖ ^ 2 ≤ s
     · rw [indicator_of_mem (show z ∈ {z : ℂ | 1 - ‖z‖ ^ 2 ≤ s} from hzs)]
       calc lap α z * U z ≤ K / (1 - ‖z‖ ^ 2) * U z :=
@@ -458,7 +457,7 @@ theorem t3b_stepA {h : ℂ → ℂ} {ψ : ℂ → ℝ} (hh : DifferentiableOn �
     (hψ : ContDiffOn ℝ 2 ψ 𝔻) {L : ℝ} (hL : ∀ z ∈ 𝔻, |invLap ψ z| ≤ L)
     (hfin : ∫⁻ z in 𝔻, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) < ∞) :
     0 ≤ ∫ z in 𝔻, ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2) * invLap ψ z := by
-  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
+  set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z)
   set F : ℂ → ℝ := fun z ↦ U z / (1 - ‖z‖ ^ 2) with hFdef
   have hD : IsOpen 𝔻 := isOpen_ball
   have hDm : MeasurableSet 𝔻 := measurableSet_ball
@@ -546,7 +545,9 @@ theorem t3b_tsum_eq_sum {Γ : Set ℂ} {T : Finset ℂ} (hT : ↑T ⊆ Γ) {g : 
 theorem t3b_tsum_eq_sum_pseudoBall {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1)
     {z : ℂ} (hz : z ∈ 𝔻) {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, R ≤ pseudoHyp z w → g w = 0) :
     ∑' w : Γ, g w = ∑ w ∈ (hΓ.finite_pseudoBall hR z hz).toFinset, g w :=
-  t3b_tsum_eq_sum (fun _ hw ↦ by simp at hw; exact hw.1) fun w hwΓ hwT ↦
+  t3b_tsum_eq_sum
+    (fun _ hw ↦ by rw [Finset.mem_coe, Set.Finite.mem_toFinset] at hw; exact hw.1)
+    fun w hwΓ hwT ↦
     hg w hwΓ (not_lt.1 fun h ↦ hwT ((Set.Finite.mem_toFinset _).2 ⟨hwΓ, h⟩))
 
 theorem t3b_summable {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1) {z : ℂ}
@@ -565,7 +566,7 @@ theorem t3b_abs_tsum_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR 
   rw [t3b_tsum_eq_sum_pseudoBall hΓ hR hz hg]
   have hfin := hΓ.finite_pseudoBall hR z hz
   calc |∑ w ∈ hfin.toFinset, g w| ≤ ∑ w ∈ hfin.toFinset, |g w| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ w ∈ hfin.toFinset, C := Finset.sum_le_sum fun w hw ↦ by
+    _ ≤ ∑ _ ∈ hfin.toFinset, C := Finset.sum_le_sum fun w hw ↦ by
         rw [Set.Finite.mem_toFinset] at hw; exact hgC w hw.1
     _ = hfin.toFinset.card * C := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ N * C := by
@@ -579,7 +580,7 @@ theorem t3b_eventually_tsum_eq_sum {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R 
     (hz₀ : z₀ ∈ 𝔻) :
     ∃ T : Finset ℂ, ↑T ⊆ Γ ∧ (∀ w ∈ Γ, w ∉ T → R ≤ pseudoHyp w z₀) ∧
       ∀ᶠ z in 𝓝 z₀, z ∈ 𝔻 ∧ ∑' w : Γ, F w z = ∑ w ∈ T, F w z := by
-  set R₀ := max R 0 with hR₀def
+  set R₀ := max R 0
   have hR₀ : R₀ < 1 := max_lt hR one_pos
   set η := (1 - R₀) / 2 with hηdef
   have hη : 0 < η := by rw [hηdef]; linarith
@@ -597,7 +598,8 @@ theorem t3b_eventually_tsum_eq_sum {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R 
     rw [ContinuousAt, mobius_self, norm_zero] at h
     exact h
   filter_upwards [hc.eventually (gt_mem_nhds hη), isOpen_ball.mem_nhds hz₀] with z hz hzD
-  refine ⟨hzD, t3b_tsum_eq_sum (fun w hw ↦ by simp at hw; exact hw.1)
+  refine ⟨hzD, t3b_tsum_eq_sum
+    (fun w hw ↦ by rw [Finset.mem_coe, Set.Finite.mem_toFinset] at hw; exact hw.1)
     fun w hwΓ hwT ↦ hF w hwΓ z hzD ?_⟩
   have h1 := hfar w hwΓ hwT
   have h2 := pseudoHyp_triangle hz₀ hzD (hΓ.1 hwΓ)
@@ -810,6 +812,45 @@ theorem continuous_t3bBeta (hε : 0 < ε) : Continuous (t3bBeta ε) :=
 theorem t3b_sqrt_lt_one {b : ℝ} (hb : b < 1) : Real.sqrt b < 1 :=
   (Real.sqrt_lt' one_pos).2 (by rw [one_pow]; exact hb)
 
+theorem t3bBeta_mobius_eq_zero (hε : 0 < ε) {z w : ℂ} (h : ε ≤ pseudoHyp z w) :
+    t3bBeta ε (mobius w z) = 0 := by
+  rw [pseudoHyp_comm] at h
+  exact t3bBeta_eq_zero hε h
+
+theorem t3bKappa_mobius_eq_zero (hp : IsProfile p b) {z w : ℂ}
+    (h : Real.sqrt b ≤ pseudoHyp z w) : t3bKappa p (mobius w z) = 0 := by
+  rw [pseudoHyp_comm] at h
+  exact t3bKappa_eq_zero hp h
+
+theorem t3b_summable_beta {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hε : 0 < ε) (hε1 : ε < 1)
+    {z : ℂ} (hz : z ∈ 𝔻) : Summable (fun w : Γ ↦ t3bBeta ε (mobius w z)) :=
+  t3b_summable hΓ hε1 hz (g := fun w ↦ t3bBeta ε (mobius w z)) fun _ _ h ↦
+    t3bBeta_mobius_eq_zero hε h
+
+theorem t3b_summable_kappa {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b)
+    (hsb : Real.sqrt b < 1) {z : ℂ} (hz : z ∈ 𝔻) :
+    Summable (fun w : Γ ↦ t3bKappa p (mobius w z)) :=
+  t3b_summable hΓ hsb hz (g := fun w ↦ t3bKappa p (mobius w z)) fun _ _ h ↦
+    t3bKappa_mobius_eq_zero hp h
+
+theorem t3b_tsum_beta_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hε : 0 < ε) (hε1 : ε < 1)
+    {N : ℕ} (hN : ∀ z ∈ 𝔻, {w ∈ Γ | pseudoHyp z w < ε}.ncard ≤ N) {z : ℂ} (hz : z ∈ 𝔻) :
+    ∑' w : Γ, t3bBeta ε (mobius w z) ≤ N * (4 / ε ^ 2) :=
+  (le_abs_self _).trans (t3b_abs_tsum_le hΓ hε1 hN hz (C := 4 / ε ^ 2) (by positivity)
+    (g := fun w ↦ t3bBeta ε (mobius w z)) (fun _ _ h ↦ t3bBeta_mobius_eq_zero hε h) fun w hw ↦ by
+      rw [abs_of_nonneg (t3bBeta_nonneg hε _)]
+      exact t3bBeta_le hε (norm_lt_one_of_mem_disc (mobius_mem_disc (hΓ.1 hw) hz)).le)
+
+theorem t3b_tsum_kappa_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b)
+    (hsb : Real.sqrt b < 1) {N : ℕ}
+    (hN : ∀ z ∈ 𝔻, {w ∈ Γ | pseudoHyp z w < Real.sqrt b}.ncard ≤ N) {P : ℝ} (hP0 : 0 ≤ P)
+    (hP : ∀ ζ : ℂ, ‖ζ‖ ≤ 1 → t3bKappa p ζ ≤ P) {z : ℂ} (hz : z ∈ 𝔻) :
+    ∑' w : Γ, t3bKappa p (mobius w z) ≤ N * P :=
+  (le_abs_self _).trans (t3b_abs_tsum_le hΓ hsb hN hz hP0
+    (g := fun w ↦ t3bKappa p (mobius w z)) (fun _ _ h ↦ t3bKappa_mobius_eq_zero hp h) fun w hw ↦ by
+      rw [abs_of_nonneg (t3bKappa_nonneg hp _)]
+      exact hP _ (norm_lt_one_of_mem_disc (mobius_mem_disc (hΓ.1 hw) hz)).le)
+
 theorem t3b_contDiffOn_tsum_Q {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) (hp : IsProfile p b)
     (hb1 : b < 1) (hε : 0 < ε) (hεb : ε ^ 2 ≤ b) :
     ContDiffOn ℝ 2 (fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z)) 𝔻 := by
@@ -859,7 +900,7 @@ theorem t3b_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
   obtain ⟨hΓ𝔻, εs, hεs0, hsep⟩ := id hΓ
   have hsb := t3b_sqrt_lt_one hb1
   obtain ⟨N, hN⟩ := hΓ.exists_ncard_le hsb
-  obtain ⟨Cown, hCown0, hown⟩ := exists_abs_t3bQ_sub_log_le hp
+  obtain ⟨Cown, -, hown⟩ := exists_abs_t3bQ_sub_log_le hp
   obtain ⟨Cfar, hCfar0, hfar⟩ := exists_abs_t3bQ_far_le hp (half_pos hεs0)
   refine ⟨min (Real.sqrt t₁) (εs / 2), lt_min (Real.sqrt_pos.2 ht₁) (half_pos hεs0),
     Cown + N * Cfar, fun t ht ε hε ↦ ?_⟩
@@ -869,7 +910,7 @@ theorem t3b_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
   have hεb : ε ^ 2 ≤ b := hεt.trans ht₁b
   have hεs : ε ≤ εs / 2 := hε1.trans (min_le_right _ _)
   have hεsb : ε ≤ Real.sqrt b := Real.le_sqrt_of_sq_le hεb
-  set S : ℂ → ℝ := fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z) with hS
+  set S : ℂ → ℝ := fun z ↦ ∑' w : Γ, t3bQ p b ε (mobius w z)
   have hψ : t3bWeight φ Γ p b t ε = fun z ↦ φ z + t * S z := rfl
   have hSC : ContDiffOn ℝ 2 S 𝔻 := t3b_contDiffOn_tsum_Q hΓ hp hb1 hε0 hεb
   have hvan : ∀ z ∈ 𝔻, ∀ w ∈ Γ, Real.sqrt b ≤ pseudoHyp z w →
@@ -906,13 +947,13 @@ theorem t3b_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
     have h2 : |∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)| ≤ N * Cfar := by
       calc |∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)|
           ≤ ∑ w ∈ T.erase w₀, |t3bQ p b ε (mobius w z)| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ w ∈ T.erase w₀, Cfar := Finset.sum_le_sum fun w hw ↦ by
+        _ ≤ ∑ _ ∈ T.erase w₀, Cfar := Finset.sum_le_sum fun w hw ↦ by
             rw [Finset.mem_erase, hT, Set.Finite.mem_toFinset] at hw
             have hd := hsep w hw.2.1 w₀ hw₀ hw.1
             have htri := pseudoHyp_triangle (hΓ𝔻 hw.2.1) hz (hΓ𝔻 hw₀)
             have hzw0' : pseudoHyp z w₀ < ε := by rw [pseudoHyp_comm]; exact hzw₀
             have hwz : εs / 2 ≤ ‖mobius w z‖ := by
-              show εs / 2 ≤ pseudoHyp w z
+              change εs / 2 ≤ pseudoHyp w z
               linarith
             exact hfar ε hε0 _ hwz (hεs.trans hwz)
         _ = (T.erase w₀).card * Cfar := by rw [Finset.sum_const, nsmul_eq_mul]
@@ -931,7 +972,7 @@ theorem t3b_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
             ∑ w ∈ T.erase w₀, t3bQ p b ε (mobius w z)| := by congr 1; ring
         _ ≤ _ := (abs_add_le _ _).trans (add_le_add h1 h2)
     rw [hψ]
-    show |φ z + t * S z - φ z - t * Real.log (ε ^ 2)| ≤ Cown + N * Cfar
+    change |φ z + t * S z - φ z - t * Real.log (ε ^ 2)| ≤ Cown + N * Cfar
     rw [show φ z + t * S z - φ z - t * Real.log (ε ^ 2) = t * (S z - Real.log (ε ^ 2)) by ring,
       abs_mul, abs_of_pos ht0]
     calc t * |S z - Real.log (ε ^ 2)| ≤ 1 * |S z - Real.log (ε ^ 2)| := by gcongr
@@ -949,6 +990,82 @@ end weight
 
 /-! ### Step B in the disc -/
 
+/-- Pointwise comparison of the Bergman integrands of two weights with `φ - C ≤ ψ`. -/
+theorem t3b_pt_le {φ ψ : ℂ → ℝ} (h : ℂ → ℂ) {C : ℝ} {z : ℂ} (hz : z ∈ 𝔻)
+    (hC : φ z - C ≤ ψ z) :
+    ‖h z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2) ≤
+      Real.exp C * (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+  rw [mul_div_assoc', div_le_div_iff_of_pos_right (one_sub_normSq_pos hz)]
+  calc ‖h z‖ ^ 2 * Real.exp (-ψ z) ≤ ‖h z‖ ^ 2 * Real.exp (C + -φ z) := by
+        gcongr; linarith
+    _ = Real.exp C * (‖h z‖ ^ 2 * Real.exp (-φ z)) := by rw [Real.exp_add]; ring
+
+/-- A nonnegative integrable function times a continuous function bounded on the disc is
+integrable on the disc. -/
+theorem t3b_integrableOn_mul {F G : ℂ → ℝ} {K : ℝ} (hFi : IntegrableOn F 𝔻)
+    (hFc : ContinuousOn F 𝔻) (hGc : ContinuousOn G 𝔻) (hF0 : ∀ z ∈ 𝔻, 0 ≤ F z)
+    (hG : ∀ z ∈ 𝔻, |G z| ≤ K) : IntegrableOn (fun z ↦ F z * G z) 𝔻 := by
+  have hDm : MeasurableSet (𝔻 : Set ℂ) := measurableSet_ball
+  refine Integrable.mono' (hFi.const_mul K) ((hFc.mul hGc).aestronglyMeasurable hDm)
+    (ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
+  rw [norm_mul, Real.norm_of_nonneg (hF0 z hz), Real.norm_eq_abs, mul_comm]
+  exact mul_le_mul_of_nonneg_right (hG z hz) (hF0 z hz)
+
+/-- The integral of `F · ∑_w β(φ_w z)` over the disc is bounded by the local integrals of `Fφ`
+over the pseudo-hyperbolic discs `Δ_ρ(w, ε)`, if `F ≤ E Fφ` there. -/
+theorem t3b_lintegral_mul_beta_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {ε : ℝ} (hε : 0 < ε)
+    (hε1 : ε < 1) {F Fφ : ℂ → ℝ} {E : ℝ} (hE : 0 ≤ E) (hF0 : ∀ z ∈ 𝔻, 0 ≤ F z)
+    (hFc : ContinuousOn F 𝔻)
+    (hloc : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε → F z ≤ E * Fφ z) :
+    ∫⁻ z in 𝔻, ENNReal.ofReal (F z * ∑' w : Γ, t3bBeta ε (mobius w z)) ≤
+      ENNReal.ofReal (4 / ε ^ 2 * E) *
+        ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (Fφ z) := by
+  have hDm : MeasurableSet (𝔻 : Set ℂ) := measurableSet_ball
+  have hc0 : 0 ≤ 4 / ε ^ 2 * E := by positivity
+  have : Countable Γ := hΓ.countable.to_subtype
+  have hpt : ∀ z ∈ 𝔻, ENNReal.ofReal (F z * ∑' w : Γ, t3bBeta ε (mobius w z)) =
+      ∑' w : Γ, ENNReal.ofReal (F z * t3bBeta ε (mobius w z)) := by
+    intro z hz
+    have hsum : Summable (fun w : Γ ↦ F z * t3bBeta ε (mobius w z)) :=
+      t3b_summable hΓ hε1 hz (g := fun w ↦ F z * t3bBeta ε (mobius w z))
+        fun w _ h ↦ by rw [t3bBeta_mobius_eq_zero hε h, mul_zero]
+    rw [← tsum_mul_left]
+    exact ENNReal.ofReal_tsum_of_nonneg
+      (fun w ↦ mul_nonneg (hF0 z hz) (t3bBeta_nonneg hε _)) hsum
+  rw [setLIntegral_congr_fun hDm hpt]
+  have hcw : ∀ w : Γ, ContinuousOn (fun z ↦ F z * t3bBeta ε (mobius w z)) 𝔻 := fun w ↦
+    hFc.mul ((continuous_t3bBeta hε).comp_continuousOn
+      (differentiableOn_mobius (hΓ.1 w.2)).continuousOn)
+  rw [lintegral_tsum (f := fun (w : Γ) z ↦ ENNReal.ofReal (F z * t3bBeta ε (mobius w z)))
+    fun w ↦ ((hcw w).aemeasurable hDm).ennreal_ofReal]
+  rw [← ENNReal.tsum_mul_left]
+  refine tsum_le_tsum fun w ↦ ?_
+  set Δ := {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < ε}
+  calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z * t3bBeta ε (mobius w z))
+      ≤ ∫⁻ z in 𝔻, Δ.indicator (fun z ↦ ENNReal.ofReal (4 / ε ^ 2 * E) *
+          ENNReal.ofReal (Fφ z)) z := by
+        refine setLIntegral_mono' hDm fun z hz ↦ ?_
+        by_cases hzΔ : z ∈ Δ
+        · rw [indicator_of_mem hzΔ, ← ENNReal.ofReal_mul hc0]
+          apply ENNReal.ofReal_le_ofReal
+          have h1 := hloc w w.2 z hz hzΔ.2
+          have h2 := t3bBeta_le hε (norm_lt_one_of_mem_disc (mobius_mem_disc (hΓ.1 w.2) hz)).le
+          calc F z * t3bBeta ε (mobius w z) ≤ F z * (4 / ε ^ 2) :=
+                mul_le_mul_of_nonneg_left h2 (hF0 z hz)
+            _ ≤ E * Fφ z * (4 / ε ^ 2) := mul_le_mul_of_nonneg_right h1 (by positivity)
+            _ = 4 / ε ^ 2 * E * Fφ z := by ring
+        · rw [indicator_of_notMem hzΔ]
+          have : ε ≤ pseudoHyp z w := by
+            rw [pseudoHyp_comm]
+            exact not_lt.1 fun h ↦ hzΔ ⟨hz, h⟩
+          rw [t3bBeta_mobius_eq_zero hε this, mul_zero, ENNReal.ofReal_zero]
+    _ ≤ ∫⁻ z, Δ.indicator (fun z ↦ ENNReal.ofReal (4 / ε ^ 2 * E) *
+          ENNReal.ofReal (Fφ z)) z := setLIntegral_le_lintegral _ _
+    _ = ∫⁻ z in Δ, ENNReal.ofReal (4 / ε ^ 2 * E) * ENNReal.ofReal (Fφ z) :=
+        lintegral_indicator (measurableSet_pseudoBall _ _) _
+    _ = ENNReal.ofReal (4 / ε ^ 2 * E) * ∫⁻ z in Δ, ENNReal.ofReal (Fφ z) :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+
 /-- Step B (the paper's inequality after "Taking into account (7)", p. 123):
 `(δ/2) ‖h‖² ≤ t (4/ε²) e^{C₁ - t log ε²} ∑_w ∫_{Δ_ρ(w,ε)} |h|² e^{-φ}/(1 - |z|²)`. -/
 theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {h : ℂ → ℂ}
@@ -965,14 +1082,11 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
   set U : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-ψ z) with hUdef
   set F : ℂ → ℝ := fun z ↦ U z / (1 - ‖z‖ ^ 2) with hFdef
   set Fφ : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) with hFφdef
-  set B : ℂ → ℝ := fun z ↦ ∑' w : Γ, t3bBeta ε (mobius w z) with hBdef
-  set c : ℝ := 4 / ε ^ 2 * Real.exp (C₁ - t * Real.log (ε ^ 2)) with hcdef
-  have hc0 : 0 ≤ c := by positivity
+  set B : ℂ → ℝ := fun z ↦ ∑' w : Γ, t3bBeta ε (mobius w z)
+  set c : ℝ := 4 / ε ^ 2 * Real.exp (C₁ - t * Real.log (ε ^ 2))
   have hDm : MeasurableSet 𝔻 := measurableSet_ball
   have hU0 : ∀ z, 0 ≤ U z := fun z ↦ by positivity
   have hF0 : ∀ z ∈ 𝔻, 0 ≤ F z := fun z hz ↦ div_nonneg (hU0 z) (one_sub_normSq_pos hz).le
-  have hFφ0 : ∀ z ∈ 𝔻, 0 ≤ Fφ z := fun z hz ↦ div_nonneg (by positivity)
-    (one_sub_normSq_pos hz).le
   have hhc : ContinuousOn h 𝔻 := hh.1.continuousOn
   have hUc : ContinuousOn U 𝔻 :=
     ((continuous_norm.comp_continuousOn hhc).pow 2).mul
@@ -981,27 +1095,10 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
   have hBc : ContinuousOn B 𝔻 :=
     t3b_continuousOn_tsum hΓ hε1 (continuous_t3bBeta hε) fun ζ hζ ↦ t3bBeta_eq_zero hε hζ
   have hB0 : ∀ z, 0 ≤ B z := fun z ↦ tsum_nonneg fun w ↦ t3bBeta_nonneg hε _
-  have hβvan : ∀ z, ∀ w : ℂ, ε ≤ pseudoHyp z w → t3bBeta ε (mobius w z) = 0 := fun z w h ↦ by
-    rw [pseudoHyp_comm] at h
-    exact t3bBeta_eq_zero hε h
   obtain ⟨N, hN⟩ := hΓ.exists_ncard_le hε1
-  have hBle : ∀ z ∈ 𝔻, B z ≤ N * (4 / ε ^ 2) := by
-    intro z hz
-    have := t3b_abs_tsum_le hΓ hε1 hN hz (C := 4 / ε ^ 2) (by positivity)
-      (g := fun w ↦ t3bBeta ε (mobius w z)) (fun w _ h ↦ hβvan z w h)
-      (fun w hw ↦ by
-        rw [abs_of_nonneg (t3bBeta_nonneg hε _)]
-        exact t3bBeta_le hε (norm_lt_one_of_mem_disc (mobius_mem_disc (hΓ.1 hw) hz)).le)
-    exact (le_abs_self _).trans this
-  have hUle : ∀ z ∈ 𝔻, F z ≤ Real.exp Cε * Fφ z := by
-    intro z hz
-    have h1 := hCε z hz
-    have h2 := (one_sub_normSq_pos hz).le
-    simp only [hFdef, hFφdef, hUdef]
-    rw [mul_div_assoc', div_le_div_iff_of_pos_right (one_sub_normSq_pos hz)]
-    calc ‖h z‖ ^ 2 * Real.exp (-ψ z) ≤ ‖h z‖ ^ 2 * Real.exp (Cε + -φ z) := by
-          gcongr; linarith
-      _ = Real.exp Cε * (‖h z‖ ^ 2 * Real.exp (-φ z)) := by rw [Real.exp_add]; ring
+  have hBle : ∀ z ∈ 𝔻, B z ≤ N * (4 / ε ^ 2) := fun z hz ↦ t3b_tsum_beta_le hΓ hε hε1 hN hz
+  have hUle : ∀ z ∈ 𝔻, F z ≤ Real.exp Cε * Fφ z := fun z hz ↦
+    t3b_pt_le (φ := φ) (ψ := ψ) h hz (hCε z hz)
   have hfin : ∫⁻ z in 𝔻, ENNReal.ofReal (F z) < ∞ := by
     calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z)
         ≤ ∫⁻ z in 𝔻, ENNReal.ofReal (Real.exp Cε) * ENNReal.ofReal (Fφ z) := by
@@ -1017,19 +1114,15 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
     exact hfin
   have hA : 0 ≤ ∫ z in 𝔻, F z * invLap ψ z := t3b_stepA hh.1 hψ hL hfin
   have hinvc : ContinuousOn (invLap ψ) 𝔻 := by
-    show ContinuousOn (fun z ↦ (1 - ‖z‖ ^ 2) ^ 2 * lap ψ z) 𝔻
+    change ContinuousOn (fun z ↦ (1 - ‖z‖ ^ 2) ^ 2 * lap ψ z) 𝔻
     exact ((continuousOn_const.sub (continuous_norm.pow 2).continuousOn).pow 2).mul
       (continuousOn_lap isOpen_ball hψ)
-  have hVi : IntegrableOn (fun z ↦ F z * invLap ψ z) 𝔻 := by
-    refine Integrable.mono' (hFi.const_mul L)
-      ((hFc.mul hinvc).aestronglyMeasurable hDm) (ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
-    rw [norm_mul, Real.norm_of_nonneg (hF0 z hz), Real.norm_eq_abs, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hL z hz) (hF0 z hz)
-  have hFBi : IntegrableOn (fun z ↦ F z * B z) 𝔻 := by
-    refine Integrable.mono' (hFi.const_mul (N * (4 / ε ^ 2)))
-      ((hFc.mul hBc).aestronglyMeasurable hDm) (ae_restrict_of_forall_mem hDm fun z hz ↦ ?_)
-    rw [norm_mul, Real.norm_of_nonneg (hF0 z hz), Real.norm_of_nonneg (hB0 z), mul_comm]
-    exact mul_le_mul_of_nonneg_right (hBle z hz) (hF0 z hz)
+  have hVi : IntegrableOn (fun z ↦ F z * invLap ψ z) 𝔻 :=
+    t3b_integrableOn_mul hFi hFc hinvc hF0 hL
+  have hFBi : IntegrableOn (fun z ↦ F z * B z) 𝔻 :=
+    t3b_integrableOn_mul hFi hFc hBc hF0 (K := N * (4 / ε ^ 2)) fun z hz ↦ by
+      rw [abs_of_nonneg (hB0 z)]
+      exact hBle z hz
   have hB1 : δ / 2 * ∫ z in 𝔻, F z ≤ t * ∫ z in 𝔻, F z * B z := by
     have h1 : ∫ z in 𝔻, F z * invLap ψ z ≤ ∫ z in 𝔻, (t * (F z * B z) - δ / 2 * F z) := by
       refine setIntegral_mono_on hVi ((hFBi.const_mul _).sub (hFi.const_mul _)) hDm
@@ -1042,7 +1135,7 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
     linarith
   have hφU : bergmanNormSq φ h ≤ ∫⁻ z in 𝔻, ENNReal.ofReal (F z) := by
     refine setLIntegral_mono' hDm fun z hz ↦ ENNReal.ofReal_le_ofReal ?_
-    show Fφ z ≤ F z
+    change Fφ z ≤ F z
     have := hψφ z hz
     simp only [hFdef, hFφdef, hUdef]
     gcongr
@@ -1057,58 +1150,10 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
       F z ≤ Real.exp (C₁ - t * Real.log (ε ^ 2)) * Fφ z := by
     intro w hw z hz hwz
     have := (abs_le.1 (hloc w hw z hz hwz)).1
-    simp only [hFdef, hFφdef, hUdef]
-    rw [mul_div_assoc', div_le_div_iff_of_pos_right (one_sub_normSq_pos hz)]
-    calc ‖h z‖ ^ 2 * Real.exp (-ψ z)
-        ≤ ‖h z‖ ^ 2 * Real.exp ((C₁ - t * Real.log (ε ^ 2)) + -φ z) := by
-          gcongr; linarith
-      _ = _ := by rw [Real.exp_add]; ring
+    exact t3b_pt_le (φ := φ) (ψ := ψ) h hz (by linarith)
   have hB2 : ∫⁻ z in 𝔻, ENNReal.ofReal (F z * B z) ≤ ENNReal.ofReal c *
-      ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (Fφ z) := by
-    have : Countable Γ := hΓ.countable.to_subtype
-    have hpt : ∀ z ∈ 𝔻, ENNReal.ofReal (F z * B z) =
-        ∑' w : Γ, ENNReal.ofReal (F z * t3bBeta ε (mobius w z)) := by
-      intro z hz
-      have hsum : Summable (fun w : Γ ↦ F z * t3bBeta ε (mobius w z)) :=
-        t3b_summable hΓ hε1 hz (g := fun w ↦ F z * t3bBeta ε (mobius w z))
-          fun w _ h ↦ by rw [hβvan z w h, mul_zero]
-      rw [hBdef, ← tsum_mul_left]
-      exact ENNReal.ofReal_tsum_of_nonneg
-        (fun w ↦ mul_nonneg (hF0 z hz) (t3bBeta_nonneg hε _)) hsum
-    rw [setLIntegral_congr_fun hDm hpt]
-    have hcw : ∀ w : Γ, ContinuousOn (fun z ↦ F z * t3bBeta ε (mobius w z)) 𝔻 := fun w ↦
-      hFc.mul ((continuous_t3bBeta hε).comp_continuousOn
-        (differentiableOn_mobius (hΓ.1 w.2)).continuousOn)
-    rw [lintegral_tsum (f := fun (w : Γ) z ↦ ENNReal.ofReal (F z * t3bBeta ε (mobius w z)))
-      fun w ↦ ((hcw w).aemeasurable hDm).ennreal_ofReal]
-    rw [← ENNReal.tsum_mul_left]
-    refine tsum_le_tsum fun w ↦ ?_
-    set Δ := {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < ε} with hΔ
-    calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z * t3bBeta ε (mobius w z))
-        ≤ ∫⁻ z in 𝔻, Δ.indicator (fun z ↦ ENNReal.ofReal c * ENNReal.ofReal (Fφ z)) z := by
-          refine setLIntegral_mono' hDm fun z hz ↦ ?_
-          by_cases hzΔ : z ∈ Δ
-          · rw [indicator_of_mem hzΔ, ← ENNReal.ofReal_mul hc0]
-            apply ENNReal.ofReal_le_ofReal
-            have h1 := hloc' w w.2 z hz hzΔ.2
-            have h2 := t3bBeta_le hε (norm_lt_one_of_mem_disc (mobius_mem_disc (hΓ.1 w.2) hz)).le
-            have h3 := t3bBeta_nonneg hε (mobius w z)
-            calc F z * t3bBeta ε (mobius w z) ≤ F z * (4 / ε ^ 2) :=
-                  mul_le_mul_of_nonneg_left h2 (hF0 z hz)
-              _ ≤ Real.exp (C₁ - t * Real.log (ε ^ 2)) * Fφ z * (4 / ε ^ 2) :=
-                  mul_le_mul_of_nonneg_right h1 (by positivity)
-              _ = c * Fφ z := by rw [hcdef]; ring
-          · rw [indicator_of_notMem hzΔ]
-            have : ε ≤ pseudoHyp z w := by
-              rw [pseudoHyp_comm]
-              exact not_lt.1 fun h ↦ hzΔ ⟨hz, h⟩
-            rw [hβvan z w this, mul_zero, ENNReal.ofReal_zero]
-      _ ≤ ∫⁻ z, Δ.indicator (fun z ↦ ENNReal.ofReal c * ENNReal.ofReal (Fφ z)) z :=
-          setLIntegral_le_lintegral _ _
-      _ = ∫⁻ z in Δ, ENNReal.ofReal c * ENNReal.ofReal (Fφ z) :=
-          lintegral_indicator (measurableSet_pseudoBall _ _) _
-      _ = ENNReal.ofReal c * ∫⁻ z in Δ, ENNReal.ofReal (Fφ z) :=
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (Fφ z) :=
+    t3b_lintegral_mul_beta_le hΓ hε hε1 (Real.exp_pos _).le hF0 hFc hloc'
   calc ENNReal.ofReal (δ / 2) * bergmanNormSq φ h
       ≤ ENNReal.ofReal (δ / 2) * ENNReal.ofReal (∫ z in 𝔻, F z) := by
         gcongr; rw [← hUint]; exact hφU
@@ -1121,6 +1166,106 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
     _ = _ := by rw [← mul_assoc, ← ENNReal.ofReal_mul ht]
 
 /-! ### The local estimate (Step C) -/
+
+/-- Comparison of `1 - |z|²` and `1 - |w|²` on `Δ_ρ(w, 1/2)`. -/
+theorem t3b_one_sub_normSq_half {w z : ℂ} (hw : w ∈ 𝔻) (hz : z ∈ 𝔻)
+    (hρ : pseudoHyp w z < 1 / 2) :
+    (1 - ‖w‖ ^ 2) / 3 ≤ 1 - ‖z‖ ^ 2 ∧ 1 - ‖z‖ ^ 2 ≤ 3 * (1 - ‖w‖ ^ 2) := by
+  have := one_sub_normSq_comparable hw hz (s := 1 / 2) (by norm_num) hρ
+  have e1 : (1 - 1 / 2) / (1 + 1 / 2) * (1 - ‖w‖ ^ 2) = (1 - ‖w‖ ^ 2) / 3 := by ring
+  have e2 : (1 + 1 / 2) / (1 - 1 / 2) * (1 - ‖w‖ ^ 2) = 3 * (1 - ‖w‖ ^ 2) := by ring
+  rw [e1, e2] at this
+  exact this
+
+/-- The `L²`-mass of `g = h e^{-G}` on a small disc is controlled by the weighted mass of `h`. -/
+theorem t3b_gint_le {φ : ℂ → ℝ} {h g : ℂ → ℂ} {w : ℂ} {R r A J : ℝ} (hA0 : 0 < A) (hr0 : 0 < r)
+    (hballR : ball w R ⊆ {z ∈ 𝔻 | pseudoHyp w z < 1 / 2})
+    (hb : ∀ z ∈ {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+      ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)))
+    (hcomp : ∀ z ∈ {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, 1 - ‖z‖ ^ 2 ≤ 3 * r)
+    (hJ : ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+      ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) = ENNReal.ofReal J) :
+    ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2) ≤
+      ENNReal.ofReal (3 * A * Real.exp (φ w) * r * J) := by
+  calc ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2)
+      ≤ ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, ENNReal.ofReal (‖g z‖ ^ 2) :=
+        lintegral_mono_set hballR
+    _ ≤ ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}, ENNReal.ofReal (3 * A * Real.exp (φ w) * r) *
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+        refine setLIntegral_mono' (measurableSet_pseudoBall w _) fun z hz ↦ ?_
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        apply ENNReal.ofReal_le_ofReal
+        have h1 := hb z hz
+        have h2 := hcomp z hz
+        have hz2 := one_sub_normSq_pos hz.1
+        have e : ‖h z‖ ^ 2 * Real.exp (-φ z) =
+            (1 - ‖z‖ ^ 2) * (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+          field_simp
+        calc ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)) := h1
+          _ = A * Real.exp (φ w) * (1 - ‖z‖ ^ 2) *
+              (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
+                rw [mul_assoc (A * Real.exp (φ w)), ← e]
+          _ ≤ A * Real.exp (φ w) * (3 * r) *
+              (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by gcongr
+          _ = 3 * A * Real.exp (φ w) * r *
+              (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by ring
+    _ = ENNReal.ofReal (3 * A * Real.exp (φ w) * r) * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
+          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ = _ := by rw [hJ, ← ENNReal.ofReal_mul (by positivity)]
+
+/-- Mean value estimate for `g` from a bound on its derivative on `B(w, R/2)`. -/
+theorem t3b_sq_le_of_deriv_le {g : ℂ → ℂ} {w z : ℂ} {R ρ D : ℝ} (hR0 : 0 < R)
+    (hgd : DifferentiableOn ℂ g (ball w R)) (hD : 0 ≤ D)
+    (hderiv : ∀ z ∈ ball w (R / 2), ‖deriv g z‖ ≤ Real.sqrt D) (hzR : z ∈ ball w (R / 2))
+    (hzρ : ‖z - w‖ ≤ ρ) : ‖g z‖ ^ 2 ≤ 2 * ‖g w‖ ^ 2 + 2 * ρ ^ 2 * D := by
+  have hmv : ‖g z - g w‖ ≤ Real.sqrt D * ‖z - w‖ := by
+    refine Convex.norm_image_sub_le_of_norm_deriv_le (fun x hx ↦ ?_) hderiv
+      (convex_ball _ _) (mem_ball_self (by positivity)) hzR
+    exact hgd.differentiableAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) hx))
+  have hgz : ‖g z‖ ≤ ‖g w‖ + Real.sqrt D * ρ := by
+    have := norm_le_norm_add_norm_sub' (g z) (g w)
+    nlinarith [Real.sqrt_nonneg D]
+  have hb2 : (Real.sqrt D * ρ) ^ 2 = D * ρ ^ 2 := by rw [mul_pow, Real.sq_sqrt hD]
+  have h0 : 0 ≤ ‖g z‖ := norm_nonneg _
+  nlinarith [sq_nonneg (‖g w‖ - Real.sqrt D * ρ), Real.sqrt_nonneg D]
+
+/-- The integral of `f` over `Δ_ρ(w, ε) ⊆ B(w, ρ)` if `f ≤ Y` there. -/
+theorem t3b_lintegral_pseudoBall_le {f : ℂ → ℝ} {w : ℂ} {ε ρ Y : ℝ} (hρ : 0 < ρ) (hY : 0 ≤ Y)
+    (hsub : {z ∈ 𝔻 | pseudoHyp w z < ε} ⊆ ball w ρ)
+    (hpt : ∀ z ∈ {z ∈ 𝔻 | pseudoHyp w z < ε}, f z ≤ Y) :
+    ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (f z) ≤
+      ENNReal.ofReal (Y * (Real.pi * ρ ^ 2)) := by
+  calc ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal (f z)
+      ≤ ∫⁻ _ in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal Y :=
+        setLIntegral_mono' (measurableSet_pseudoBall w ε) fun z hz ↦
+          ENNReal.ofReal_le_ofReal (hpt z hz)
+    _ = ENNReal.ofReal Y * volume {z ∈ 𝔻 | pseudoHyp w z < ε} := setLIntegral_const _ _
+    _ ≤ ENNReal.ofReal Y * volume (ball w ρ) := by gcongr
+    _ = ENNReal.ofReal Y * ENNReal.ofReal (Real.pi * ρ ^ 2) := by
+        rw [volume_ball_eq_ofReal w hρ.le]
+    _ = _ := by rw [← ENNReal.ofReal_mul hY]
+
+/-- The algebra behind the constant of Step C. -/
+theorem t3b_local_arith {A r ε J a φw : ℝ} (hr0 : 0 < r) :
+    3 * A * Real.exp (-φw) / r * (2 * a + 2 * (2 * ε * r) ^ 2 *
+      (256 / (Real.pi * (r / 4) ^ 4) * (3 * A * Real.exp φw * r * J))) *
+      (Real.pi * (2 * ε * r) ^ 2) =
+    24 * Real.pi * A * ε ^ 2 * (a * Real.exp (-φw) * r) + 18874368 * A ^ 2 * ε ^ 4 * J := by
+  rw [Real.exp_neg]
+  field_simp
+  ring
+
+/-- The final bookkeeping of Step C. -/
+theorem t3b_local_final {A X J ε : ℝ} (hA : 0 ≤ A) (hX : 0 ≤ X) (hJ : 0 ≤ J) :
+    ENNReal.ofReal (24 * Real.pi * A * ε ^ 2 * X + 18874368 * A ^ 2 * ε ^ 4 * J) ≤
+      ENNReal.ofReal ((24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 2 * X) +
+        ENNReal.ofReal ((24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 4) * ENNReal.ofReal J := by
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+    (by positivity)]
+  apply ENNReal.ofReal_le_ofReal
+  have : 0 ≤ 18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by positivity
+  nlinarith
 
 /-- Step C in the disc: for `0 < ε ≤ 1/16`,
 `∫_{Δ_ρ(w,ε)} |h|² e^{-φ}/(1-|z|²) ≤ C ε² |h(w)|² e^{-φ(w)} (1-|w|²) +
@@ -1136,15 +1281,15 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
           ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
             ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
   obtain ⟨C₀, hC₀⟩ := disc_local_holo_approx hφ hM (s := 1 / 2) (by norm_num) (by norm_num)
-  set A : ℝ := Real.exp C₀ with hA
+  set A : ℝ := Real.exp C₀
   have hA0 : 0 < A := Real.exp_pos _
   set C : ℝ := 24 * Real.pi * A + 18874368 * A ^ 2 with hC
   refine ⟨C, by positivity, fun h hh w hw ε hε ↦ ?_⟩
   obtain ⟨hε0, hε1⟩ := hε
   set r := 1 - ‖w‖ ^ 2 with hr
   have hr0 : 0 < r := one_sub_normSq_pos hw
-  set Δh := {z ∈ 𝔻 | pseudoHyp w z < 1 / 2} with hΔh
-  set I₁ := ∫⁻ z in Δh, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) with hI₁
+  set Δh := {z ∈ 𝔻 | pseudoHyp w z < 1 / 2}
+  set I₁ := ∫⁻ z in Δh, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
   by_cases htop : I₁ = ⊤
   · rw [htop, ENNReal.mul_top (by rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity)]
     simp
@@ -1163,44 +1308,13 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
   have hb : ∀ z ∈ Δh, ‖h z‖ ^ 2 * Real.exp (-φ z) ≤ A * Real.exp (-φ w) * ‖g z‖ ^ 2 ∧
       ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
     fun z hz ↦ local_g_bounds (hGb z hz.1 hz.2) h
-  have hcomp : ∀ z ∈ Δh, r / 3 ≤ 1 - ‖z‖ ^ 2 ∧ 1 - ‖z‖ ^ 2 ≤ 3 * r := by
-    intro z hz
-    have := one_sub_normSq_comparable hw hz.1 (s := 1 / 2) (by norm_num) hz.2
-    rw [← hr] at this
-    have e1 : (1 - 1 / 2) / (1 + 1 / 2) * r = r / 3 := by ring
-    have e2 : (1 + 1 / 2) / (1 - 1 / 2) * r = 3 * r := by ring
-    rw [e1, e2] at this
-    exact this
-  set J := I₁.toReal with hJ
-  have hJ0 : 0 ≤ J := ENNReal.toReal_nonneg
+  have hcomp : ∀ z ∈ Δh, r / 3 ≤ 1 - ‖z‖ ^ 2 ∧ 1 - ‖z‖ ^ 2 ≤ 3 * r := fun z hz ↦
+    t3b_one_sub_normSq_half hw hz.1 hz.2
+  set J := I₁.toReal
   have hI₁J : I₁ = ENNReal.ofReal J := (ENNReal.ofReal_toReal htop).symm
   have hgint : ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2) ≤
-      ENNReal.ofReal (3 * A * Real.exp (φ w) * r * J) := by
-    calc ∫⁻ z in ball w R, ENNReal.ofReal (‖g z‖ ^ 2)
-        ≤ ∫⁻ z in Δh, ENNReal.ofReal (‖g z‖ ^ 2) := lintegral_mono_set hballR
-      _ ≤ ∫⁻ z in Δh, ENNReal.ofReal (3 * A * Real.exp (φ w) * r) *
-            ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
-          refine setLIntegral_mono' (measurableSet_pseudoBall w _) fun z hz ↦ ?_
-          rw [← ENNReal.ofReal_mul (by positivity)]
-          apply ENNReal.ofReal_le_ofReal
-          have h1 := (hb z hz).2
-          have h2 := (hcomp z hz).2
-          have hz2 := one_sub_normSq_pos hz.1
-          have e : ‖h z‖ ^ 2 * Real.exp (-φ z) =
-              (1 - ‖z‖ ^ 2) * (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
-            field_simp
-          have hq : 0 ≤ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) := by positivity
-          calc ‖g z‖ ^ 2 ≤ A * Real.exp (φ w) * (‖h z‖ ^ 2 * Real.exp (-φ z)) := h1
-            _ = A * Real.exp (φ w) * (1 - ‖z‖ ^ 2) *
-                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
-                  rw [mul_assoc (A * Real.exp (φ w)), ← e]
-            _ ≤ A * Real.exp (φ w) * (3 * r) *
-                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by gcongr
-            _ = 3 * A * Real.exp (φ w) * r *
-                (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by ring
-      _ = ENNReal.ofReal (3 * A * Real.exp (φ w) * r) * I₁ :=
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-      _ = _ := by rw [hI₁J, ← ENNReal.ofReal_mul (by positivity)]
+      ENNReal.ofReal (3 * A * Real.exp (φ w) * r * J) :=
+    t3b_gint_le hA0 hr0 hballR (fun z hz ↦ (hb z hz).2) (fun z hz ↦ (hcomp z hz).2) hI₁J
   set D2 : ℝ := 256 / (Real.pi * R ^ 4) * (3 * A * Real.exp (φ w) * r * J) with hD2
   have hD20 : 0 ≤ D2 := by positivity
   have hderiv : ∀ z ∈ ball w (R / 2), ‖deriv g z‖ ≤ Real.sqrt D2 := by
@@ -1226,23 +1340,13 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
     have hzb : z ∈ ball w (2 * ε * r) := hsub hz
     have hzR : z ∈ ball w (R / 2) := hsub2 hzb
     have hzh : z ∈ Δh := hΔεh hz
-    have hmv : ‖g z - g w‖ ≤ Real.sqrt D2 * ‖z - w‖ := by
-      refine Convex.norm_image_sub_le_of_norm_deriv_le (fun x hx ↦ ?_) hderiv
-        (convex_ball _ _) (mem_ball_self (by positivity)) hzR
-      exact hgd.differentiableAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) hx))
     have hzw' : ‖z - w‖ ≤ 2 * ε * r := by rw [← dist_eq_norm]; exact (mem_ball.1 hzb).le
-    have hgz : ‖g z‖ ≤ ‖h w‖ + Real.sqrt D2 * (2 * ε * r) := by
-      have := norm_le_norm_add_norm_sub' (g z) (g w)
-      rw [hgw] at this hmv
-      nlinarith [Real.sqrt_nonneg D2]
     have hgz2 : ‖g z‖ ^ 2 ≤ 2 * ‖h w‖ ^ 2 + 2 * (2 * ε * r) ^ 2 * D2 := by
-      have hs := Real.sq_sqrt hD20
-      have h0 : 0 ≤ ‖g z‖ := norm_nonneg _
-      nlinarith [sq_nonneg (‖h w‖ - Real.sqrt D2 * (2 * ε * r)), Real.sqrt_nonneg D2]
+      have := t3b_sq_le_of_deriv_le hR0 hgd hD20 hderiv hzR hzw'
+      rwa [hgw] at this
     have hz2 := one_sub_normSq_pos hz.1
     have hinv : 1 / (1 - ‖z‖ ^ 2) ≤ 3 / r := by
       rw [div_le_div_iff₀ hz2 hr0]; linarith [(hcomp z hzh).1]
-    have hpos1 : 0 ≤ ‖h z‖ ^ 2 * Real.exp (-φ z) := by positivity
     calc ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)
         = ‖h z‖ ^ 2 * Real.exp (-φ z) * (1 / (1 - ‖z‖ ^ 2)) := by ring
       _ ≤ A * Real.exp (-φ w) * ‖g z‖ ^ 2 * (3 / r) :=
@@ -1252,35 +1356,16 @@ theorem t3b_local_estimate {φ : ℂ → ℝ} {M : ℝ} (hφ : ContDiffOn ℝ 2 
       _ = Y := by rw [hY]; ring
   have hint : ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
       ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
-      ENNReal.ofReal (Y * (Real.pi * (2 * ε * r) ^ 2)) := by
-    calc ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε},
-          ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
-        ≤ ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < ε}, ENNReal.ofReal Y :=
-          setLIntegral_mono' (measurableSet_pseudoBall w ε) fun z hz ↦
-            ENNReal.ofReal_le_ofReal (hpt z hz)
-      _ = ENNReal.ofReal Y * volume {z ∈ 𝔻 | pseudoHyp w z < ε} := setLIntegral_const _ _
-      _ ≤ ENNReal.ofReal Y * volume (ball w (2 * ε * r)) := by gcongr
-      _ = ENNReal.ofReal Y * ENNReal.ofReal (Real.pi * (2 * ε * r) ^ 2) := by
-          rw [volume_ball_eq_ofReal w (by positivity)]
-      _ = _ := by rw [← ENNReal.ofReal_mul (by rw [hY]; positivity)]
+      ENNReal.ofReal (Y * (Real.pi * (2 * ε * r) ^ 2)) :=
+    t3b_lintegral_pseudoBall_le (by positivity) (by rw [hY]; positivity) hsub hpt
   set X : ℝ := ‖h w‖ ^ 2 * Real.exp (-φ w) * r with hX
-  have hX0 : 0 ≤ X := by positivity
   have hYeq : Y * (Real.pi * (2 * ε * r) ^ 2) =
       24 * Real.pi * A * ε ^ 2 * X + 18874368 * A ^ 2 * ε ^ 4 * J := by
-    rw [hY, hD2, hR, hX, Real.exp_neg]
-    field_simp
-    ring
+    rw [hY, hD2, hR, hX]
+    exact t3b_local_arith hr0
   refine hint.trans ?_
-  rw [hI₁J, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-    (by positivity)]
-  apply ENNReal.ofReal_le_ofReal
-  rw [hYeq, hC]
-  have : (24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 2 * X +
-      (24 * Real.pi * A + 18874368 * A ^ 2) * ε ^ 4 * J -
-      (24 * Real.pi * A * ε ^ 2 * X + 18874368 * A ^ 2 * ε ^ 4 * J) =
-      18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by ring
-  have : 0 ≤ 18874368 * A ^ 2 * ε ^ 2 * X + 24 * Real.pi * A * ε ^ 4 * J := by positivity
-  linarith
+  rw [hYeq, hI₁J, hC]
+  exact t3b_local_final hA0.le (by positivity) ENNReal.toReal_nonneg
 
 /-! ### Summing over `Γ`; the upper bound -/
 
@@ -1298,7 +1383,7 @@ theorem t3b_tsum_pseudoBall_le {φ : ℂ → ℝ} {Γ : Set ℂ} {N₁ : ℕ}
     ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
         ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) ≤
       (N₁ : ℝ≥0∞) * bergmanNormSq φ h := by
-  set Fφ : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2) with hFφ
+  set Fφ : ℂ → ℝ := fun z ↦ ‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)
   have hF : Measurable (𝔻.indicator fun z ↦ ENNReal.ofReal (Fφ z)) := by
     classical
     refine ContinuousOn.measurable_piecewise ?_ continuous_const.continuousOn measurableSet_ball

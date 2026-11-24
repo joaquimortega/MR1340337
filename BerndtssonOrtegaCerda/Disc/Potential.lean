@@ -362,7 +362,6 @@ theorem discKernel_le_xiRaw_div {r : ℝ} (hr : 0 ≤ r) (h₁₂ : t₁ < t₂)
 theorem xiRaw_div_le_discKernel {r : ℝ} (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃)
     (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1) (ht₂ : t₂ ≤ 1 / 4) (ht₃ : r ^ 2 ≤ t₃) (ζ : ℂ) :
     xiRaw r ζ / discConst t₁ t₂ t₃ t₄ ≤ discKernel t₁ t₂ t₃ t₄ ζ := by
-  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ h₄
   have hK := discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ ζ
   unfold discKernel xiRaw at *
   split_ifs with h
@@ -473,8 +472,6 @@ theorem disc_thin_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsDi
               discIntegrand (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) t :=
             intervalIntegral.integral_mono_interval h₁₂.le h₂₃ h₃₄.le
               (ae_of_all _ (discIntegrand_nonneg h₁ h₁₂ h₃₄ hr21)) (hq.intervalIntegrable _ _)
-    have q1 : C * (1 / 4 + η - 1 / 4) = C * η := by ring
-    have q3 : C * (r ^ 2 - (r ^ 2 - η)) = C * η := by ring
     linarith
   refine ⟨1 / 4, 1 / 4 + η, r ^ 2 - η, r ^ 2, δ / 2, h₁, h₁₂, h₂₃, h₃₄, hr21, by positivity,
     fun z hz ↦ ?_⟩
@@ -568,8 +565,6 @@ theorem disc_dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsD
     have e3 := integral_xiDensity_le (u := r ^ 2) (v := r ^ 2 + η) ha0 hb1 (by linarith)
       h₃₄.le (by linarith)
     rw [← hC_def] at e1 e3
-    have q1 : C * (1 / 4 - (1 / 4 - η)) = C * η := by ring
-    have q3 : C * (r ^ 2 + η - r ^ 2) = C * η := by ring
     linarith
   refine ⟨1 / 4 - η, 1 / 4, r ^ 2, r ^ 2 + η, δ / 2, h₁, h₁₂, h₂₃, h₃₄, h₄, by positivity,
     fun z hz ↦ ?_⟩

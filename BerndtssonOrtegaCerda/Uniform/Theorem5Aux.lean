@@ -488,6 +488,27 @@ theorem t5_lintegral_div_normSq_lt_top {Γ : Set ℂ} {ε₀ : ℝ} (hε₀ : 0 
         gcongr
     _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hU
 
+/-- The Hörmander input is finite: `g` is bounded against `e^{-ψ/2}` and boundedly supported. -/
+theorem t5_lintegral_dbar_lt_top {g : ℂ → ℂ} {ψ : ℂ → ℝ} {δ B R : ℝ} (hδ : 0 < δ)
+    (hB : ∀ z, ‖g z‖ * Real.exp (-ψ z / 2) ≤ B) (hR : ∀ z, g z ≠ 0 → z ∈ closedBall (0 : ℂ) R)
+    (s : Set ℂ) : ∫⁻ z in s, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) / δ) < ∞ := by
+  calc _ ≤ ∫⁻ z, (closedBall (0 : ℂ) R).indicator (fun _ ↦ ENNReal.ofReal (B ^ 2 / δ)) z := by
+        refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun z ↦ ?_)
+        by_cases h0 : g z = 0
+        · simp [h0]
+        · rw [indicator_of_mem (hR z h0)]
+          apply ENNReal.ofReal_le_ofReal
+          have h2 : 0 ≤ ‖g z‖ * Real.exp (-ψ z / 2) := by positivity
+          have h3 : ‖g z‖ ^ 2 * Real.exp (-ψ z) =
+              (‖g z‖ * Real.exp (-ψ z / 2)) ^ 2 := by
+            rw [mul_pow, sq (Real.exp _), ← Real.exp_add]
+            ring_nf
+          rw [h3]
+          exact div_le_div_of_nonneg_right (pow_le_pow_left₀ h2 (hB z) 2) hδ.le
+    _ = ENNReal.ofReal (B ^ 2 / δ) * volume (closedBall (0 : ℂ) R) :=
+        lintegral_indicator_const measurableSet_closedBall _
+    _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_closedBall_lt_top
+
 /-- **Step 1 for a finite `S`**: Hörmander on `ℂ ∖ S`, extension across `S`, the canonical
 solution `u_S`, and the entire function `H_S = f − u_S` interpolating `c` on `S`. -/
 theorem t5_exists_H {φ : ℂ → ℝ} (hφ : GoodWeight φ) {a b δ ε₀ : ℝ} (ha : 0 < a) (hab : a < b)
@@ -518,23 +539,8 @@ theorem t5_exists_H {φ : ℂ → ℝ} (hφ : GoodWeight φ) {a b δ ε₀ : ℝ
     exact t5_logPoleWeight_le φ ha hab S z
   -- Hörmander's input is finite: `∂̄f` is bounded against `e^{-ψ/2}` and boundedly supported.
   have hI : ∫⁻ z in (↑S : Set ℂ)ᶜ,
-      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) / δ) < ∞ := by
-    calc _ ≤ ∫⁻ z, (closedBall (0 : ℂ) R).indicator (fun _ ↦ ENNReal.ofReal (B ^ 2 / δ)) z := by
-          refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun z ↦ ?_)
-          by_cases h0 : dbar f z = 0
-          · simp [h0]
-          · rw [indicator_of_mem (hfR z h0)]
-            apply ENNReal.ofReal_le_ofReal
-            have h2 : 0 ≤ ‖dbar f z‖ * Real.exp (-ψ z / 2) := by positivity
-            have h3 : ‖dbar f z‖ ^ 2 * Real.exp (-ψ z) =
-                (‖dbar f z‖ * Real.exp (-ψ z / 2)) ^ 2 := by
-              rw [mul_pow, sq (Real.exp _), ← Real.exp_add]
-              ring_nf
-            rw [h3]
-            exact div_le_div_of_nonneg_right (pow_le_pow_left₀ h2 (hfB z) 2) hδ.le
-      _ = ENNReal.ofReal (B ^ 2 / δ) * volume (closedBall (0 : ℂ) R) :=
-          lintegral_indicator_const measurableSet_closedBall _
-      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_closedBall_lt_top
+      ENNReal.ofReal (‖dbar f z‖ ^ 2 * Real.exp (-ψ z) / δ) < ∞ :=
+    t5_lintegral_dbar_lt_top hδ hfB hfR _
   have hlapΩ : ∀ z ∈ (↑S : Set ℂ)ᶜ, δ ≤ lap ψ z := by
     intro z hz
     rw [hψlap z hz]
@@ -619,7 +625,7 @@ theorem t5_exists_finite (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ
   obtain ⟨M, hM⟩ := hφ.lap_bdd
   obtain ⟨a, b, δ, ha, hab, hδ, hker⟩ := thin_kernel hΓ hM ht
   obtain ⟨εs, hεs, hsepε⟩ := id hΓ
-  set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
+  set ε₀ : ℝ := min (εs / 2) (1 / 2)
   have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
   have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ dist v w := fun v hv w hw hne ↦
     le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
@@ -636,7 +642,7 @@ theorem t5_exists_finite (hF : TheoremF) {φ : ℂ → ℝ} (hφ : GoodWeight φ
   refine ⟨Real.exp (K / 2) * D + CU * B * Real.exp (|sFun a b 0| / 2), fun S hS ↦ ?_⟩
   have hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ dist v w :=
     fun v hv w hw ↦ hsep v (hS hv) w (hS hw)
-  set f := glue ↑S χc G c with hf_def
+  set f := glue ↑S χc G c
   have hfs : ContDiff ℝ (⊤ : ℕ∞) f := contDiff_glue hε₀ hsepS hχs hχ0 hGd
   have hfB := t5_dbar_glue_le hΓ ha hab hε₀ hsep hC₂ hχs hχ1 hχ0 hCχ hGd hGb hD hc hS
   have hfR : ∀ z, dbar f z ≠ 0 → z ∈ closedBall 0 (ε₀ + ∑ w ∈ S, ‖w‖) :=

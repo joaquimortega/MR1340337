@@ -115,7 +115,8 @@ theorem tf_lintegral_div_normSq_lt_top {ψ₀ : ℂ → ℝ} (hψ₀ : Continuou
         rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
         refine ENNReal.ofReal_le_ofReal ?_
         rcases eq_or_ne z s with rfl | hzs
-        · simp only [sub_self, norm_zero]; simp; positivity
+        · simp only [sub_self, norm_zero]
+          simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, div_zero]; positivity
         have hd : 0 < ‖z - s‖ ^ 2 := by
           have : z - s ≠ 0 := sub_ne_zero.2 hzs
           positivity
@@ -144,7 +145,7 @@ theorem tf_contDiffAt_log_normSq_sub {s z : ℂ} (hz : z ≠ s) {n : WithTop ℕ
 
 theorem tf_contDiffAt_logPoleWeight {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiff ℝ 2 ψ₀) {S : Finset ℂ} {z : ℂ}
     (hz : z ∉ S) : ContDiffAt ℝ 2 (logPoleWeight ψ₀ S) z := by
-  show ContDiffAt ℝ 2 (fun z ↦ ψ₀ z + ∑ s ∈ S, Real.log (‖z - s‖ ^ 2)) z
+  change ContDiffAt ℝ 2 (fun z ↦ ψ₀ z + ∑ s ∈ S, Real.log (‖z - s‖ ^ 2)) z
   exact hψ₀.contDiffAt.add (ContDiffAt.sum fun s hs ↦
     tf_contDiffAt_log_normSq_sub (fun h : z = s ↦ hz (h ▸ hs)))
 
@@ -157,7 +158,7 @@ theorem tf_lap_logPoleWeight {ψ₀ : ℂ → ℝ} (hψ₀ : ContDiff ℝ 2 ψ�
     (hz : z ∉ S) : lap (logPoleWeight ψ₀ S) z = lap ψ₀ z := by
   have hL : ∀ s ∈ S, ContDiffAt ℝ 2 (fun w ↦ Real.log (‖w - s‖ ^ 2)) z := fun s hs ↦
     tf_contDiffAt_log_normSq_sub (fun h : z = s ↦ hz (h ▸ hs))
-  show lap (fun w ↦ ψ₀ w + ∑ s ∈ S, Real.log (‖w - s‖ ^ 2)) z = lap ψ₀ z
+  change lap (fun w ↦ ψ₀ w + ∑ s ∈ S, Real.log (‖w - s‖ ^ 2)) z = lap ψ₀ z
   rw [lap_add hψ₀.contDiffAt (ContDiffAt.sum hL), lap_sum_finset S hL]
   have h0 : ∀ s ∈ S, lap (fun w ↦ Real.log (‖w - s‖ ^ 2)) z = 0 := fun s hs ↦
     (lap_comp_sub (fun w ↦ Real.log (‖w‖ ^ 2)) s z).trans
@@ -194,7 +195,6 @@ theorem tf_eta_nonpos (hb : 0 < b) (z₀ z : ℂ) : tf_eta b z₀ z ≤ 0 := by
 
 theorem tf_exp_eta (hb : 0 < b) (z₀ z : ℂ) :
     Real.exp (tf_eta b z₀ z) = ((1 + b * ‖z - z₀‖ ^ 2) ^ 2)⁻¹ := by
-  have hp := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
   rw [tf_eta, tf_prof, show (-2 : ℝ) * Real.log (1 + b * ‖z - z₀‖ ^ 2) =
       -Real.log ((1 + b * ‖z - z₀‖ ^ 2) ^ 2) by rw [Real.log_pow]; push_cast; ring,
     Real.exp_neg, Real.exp_log (by positivity)]
@@ -226,7 +226,7 @@ theorem tf_hasDerivAt_dprof {t : ℝ} (ht : 0 < 1 + b * t) :
 theorem tf_lap_eta_ge (hb : 0 < b) (z₀ z : ℂ) : -(2 * b) ≤ lap (tf_eta b z₀) z := by
   have he := lap_comp_sub (fun w ↦ tf_prof b (‖w‖ ^ 2)) z₀ z
   rw [show lap (tf_eta b z₀) z = lap (fun w ↦ tf_prof b (‖w‖ ^ 2)) (z - z₀) from he]
-  set t := ‖z - z₀‖ ^ 2 with ht_def
+  set t := ‖z - z₀‖ ^ 2
   have ht : 0 ≤ t := sq_nonneg _
   have hpos : 0 < 1 + b * t := tf_one_add_pos hb ht
   have hC : ContDiffAt ℝ 2 (tf_prof b) t := by
@@ -258,7 +258,7 @@ theorem tf_norm_dbar_eta_sq_le (hb : 0 < b) (z₀ z : ℂ) :
     ‖dbar (cplx (tf_eta b z₀)) z‖ ^ 2 ≤ b := by
   rw [tf_dbar_eta hb, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
   have hpos := tf_one_add_pos hb (sq_nonneg ‖z - z₀‖)
-  set t := ‖z - z₀‖ ^ 2 with ht
+  set t := ‖z - z₀‖ ^ 2
   rw [show (-2 * (b / (1 + b * t))) ^ 2 * t = 4 * b ^ 2 * t / (1 + b * t) ^ 2 by
     field_simp; ring, div_le_iff₀ (by positivity)]
   nlinarith [mul_nonneg hb.le (sq_nonneg (1 - b * t))]
@@ -278,7 +278,8 @@ theorem tf_integrableOn_prof (hb : 0 < b) :
   refine integrableOn_Ioi_deriv_of_nonneg (g := g) (l := 0) ?_ hderiv
     (fun t _ ↦ by positivity) ?_
   · have hc : Continuous (fun t : ℝ ↦ b * (1 + b * t)) := by fun_prop
-    exact (hc.continuousAt.inv₀ (by simp; exact hb.ne')).neg.continuousWithinAt
+    exact (hc.continuousAt.inv₀
+      (by simp only [mul_zero, add_zero, mul_one, ne_eq]; exact hb.ne')).neg.continuousWithinAt
   · have h1 : Tendsto (fun t : ℝ ↦ b * (1 + b * t)) atTop atTop :=
       Tendsto.const_mul_atTop hb
         (tendsto_atTop_add_const_left _ 1 (tendsto_id.const_mul_atTop hb))
@@ -413,8 +414,8 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
       ENNReal.ofReal (8 / δ) *
         ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - logPoleWeight ψ₀ S z)) := by
   set ψ := logPoleWeight ψ₀ S with hψdef
-  set Fv := ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) with hFv
-  set A := ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) with hA
+  set Fv := ∫⁻ z, ENNReal.ofReal (‖f z‖ ^ 2 * Real.exp (η z - ψ z))
+  set A := ∫⁻ z, ENNReal.ofReal (‖u z‖ ^ 2 * Real.exp (η z - ψ z))
   by_cases hFtop : Fv = ∞
   · rw [hFtop, ENNReal.mul_top (by simp [hδ])]; exact le_top
   have hFfin : Fv < ∞ := lt_top_iff_ne_top.2 hFtop
@@ -450,7 +451,7 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
     congr 2; ring
   have hEw : ∀ z, E z * ((Real.exp (-ψ' z) : ℝ) : ℂ) = ((Real.exp (-ψ z) : ℝ) : ℂ) := by
     intro z
-    show Complex.exp ((η z : ℝ) : ℂ) * _ = _
+    change Complex.exp ((η z : ℝ) : ℂ) * _ = _
     rw [← Complex.ofReal_exp, ← Complex.ofReal_mul, ← Real.exp_add, hψ'eq]
     congr 2; ring
   -- the twisted function `v = u e^η` and its equation `∂̄v = g`
@@ -488,7 +489,6 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
     have h1 := tf_norm_add_sq_le (f z) (u z * dbar (cplx η) z)
     have h2 : ‖u z * dbar (cplx η) z‖ ^ 2 ≤ ‖u z‖ ^ 2 * (δ / 8) := by
       rw [norm_mul, mul_pow]; gcongr; exact hηd z
-    have he := Real.exp_pos (η z - ψ z)
     calc ‖f z + u z * dbar (cplx η) z‖ ^ 2 * Real.exp (η z - ψ z) / (δ / 2)
         ≤ (2 * ‖f z‖ ^ 2 + 2 * (‖u z‖ ^ 2 * (δ / 8))) * Real.exp (η z - ψ z) / (δ / 2) := by
           gcongr; linarith
@@ -600,9 +600,8 @@ theorem tf_local_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finset 
       ENNReal.ofReal (tf_K1 δ * B ^ 2) := by
   set b := δ / 8 with hbdef
   have hb : 0 < b := by positivity
-  set ψ := logPoleWeight ψ₀ S with hψdef
-  set η := tf_eta b z₀ with hηdef
-  have hB0 : 0 ≤ B := le_trans (by positivity) (hfB 0)
+  set ψ := logPoleWeight ψ₀ S
+  set η := tf_eta b z₀
   have h1 := tf_twisted_L2 hδ hψ₀ hlap (η := η) (tf_contDiff_eta hb z₀) (tf_eta_nonpos hb z₀)
     (fun z ↦ by linarith [tf_lap_eta_ge hb z₀ z]) (fun z ↦ tf_norm_dbar_eta_sq_le hb z₀ z) hu
   have hfB2 : ∀ z, ‖f z‖ ^ 2 * Real.exp (η z - ψ z) ≤ B ^ 2 * Real.exp (η z) := by
@@ -704,10 +703,10 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
     ∀ᵐ z, z ∈ ball z₀ (1 / 4) →
       ‖u z‖ * Real.exp (-supBall (logPoleWeight ψ₀ S) 1 z / 2) ≤
         Real.sqrt (54 + 64 * K / Real.pi) * B := by
-  set ψ := logPoleWeight ψ₀ S with hψdef
+  set ψ := logPoleWeight ψ₀ S
   have hB0 : 0 ≤ B := le_trans (by positivity) (hfB 0)
   -- the cut-off and the Cauchy transform
-  set χ := tf_bump z₀ with hχdef
+  set χ := tf_bump z₀
   have hrIn : χ.rIn = 1 / 2 := rfl
   have hrOut : χ.rOut = 3 / 4 := rfl
   set χf : ℂ → ℂ := fun z ↦ ((χ z : ℝ) : ℂ) * f z with hχfdef
@@ -719,7 +718,7 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
     have : z ∈ Function.support χ := hχz
     rw [χ.support_eq, hrOut] at this
     exact ball_subset_closedBall this
-  set T := cauchyTransform χf with hTdef
+  set T := cauchyTransform χf
   have hT : IsWeakDbarSol univ T χf := isWeakDbarSol_cauchyTransform hχf.continuous hχfc
   have hD : IsWeakDbarSol (ball z₀ (1 / 2)) (u - T) 0 := by
     refine ((hsol.sub hT).mono (subset_univ _)).congr isOpen_ball fun z hz ↦ ?_
@@ -731,7 +730,7 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
   filter_upwards [hHae'] with z hzH hz
   have hz2 : z ∈ ball z₀ (1 / 2) := ball_subset_ball (by norm_num) hz
   have hzH' := hzH hz2
-  set Sz := supBall ψ 1 z with hSz
+  set Sz := supBall ψ 1 z
   set M := B * Real.exp (Sz / 2) with hM
   have hM0 : 0 ≤ M := by positivity
   have hdz : dist z z₀ < 1 / 4 := hz
@@ -826,7 +825,6 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
     have e : u z = T z + H z := by rw [← hzH', Pi.sub_apply]; ring
     have := tf_norm_add_sq_le (T z) (H z)
     rw [← e] at this
-    have hX : 0 ≤ B ^ 2 * Real.exp Sz := by positivity
     have : 64 * K / Real.pi * (B ^ 2 * Real.exp Sz) =
         2 * (32 * K / Real.pi * (B ^ 2 * Real.exp Sz)) := by ring
     nlinarith

@@ -35,14 +35,14 @@ theorem theorem3a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
   obtain ⟨t₁, t₂, t₃, t₄, δ, h₁, h₁₂, h₂₃, h₃₄, h₄, hδ, hker⟩ := disc_thin_kernel hΓ hM ht
   have hp := isProfile_discProfile h₁ h₁₂ h₂₃ h₃₄ h₄
   obtain ⟨hΓD, εs, hεs, hsepε⟩ := id hΓ
-  set ε₀ : ℝ := min (εs / 2) (1 / 2) with hε₀_def
+  set ε₀ : ℝ := min (εs / 2) (1 / 2)
   have hε₀ : 0 < ε₀ := lt_min (by positivity) (by norm_num)
   have hε₀1 : ε₀ < 1 := (min_le_right _ _).trans_lt (by norm_num)
   have hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w := fun v hv w hw hne ↦
     le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
   obtain ⟨hψs, hψlap, hψle, ⟨C₁, hC₁⟩, ⟨C₂, hC₂⟩⟩ :=
     t3a_weight_spec hφ.contDiffOn hΓ hp h₄ hε₀ hε₀1 hsep
-  set ψ := t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ with hψ_def
+  set ψ := t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄
   obtain ⟨C, hC⟩ := t3a_exists_smooth_interpolant hφ hΓ hε₀ hε₀1 hsep
   obtain ⟨f, hfs, hfc, hfd, hfdbar, hfnorm, hfdbarnorm⟩ := hC c
   have hΩ : IsOpen (𝔻 \ Γ) := hΓ.isOpen_diff

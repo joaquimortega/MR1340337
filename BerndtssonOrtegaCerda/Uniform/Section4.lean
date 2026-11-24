@@ -17,5 +17,6 @@ Theorems 5 and 6 rest on two results that the paper quotes and uses as black box
 ([Be3]) and Theorem G ([Be2]). They are formalized here *conditionally*, with faithful `Prop`
 formulations of F and G (`BOC.TheoremF`, `BOC.TheoremG` in `Uniform/Defs4.lean`) as hypotheses:
 * `BOC.theorem5 : TheoremF → … → IsBFInterpolating φ Γ` (`Uniform/Theorem5.lean`);
-* `BOC.theorem6_of_theoremG : TheoremG → … → IsDiskBFInterpolating φ Γ` (`Uniform/Theorem6.lean`); the unconditional `BOC.theorem6` is in `Uniform/Theorem6Unconditional.lean`.
+* `BOC.theorem6_of_theoremG : TheoremG → … → IsDiskBFInterpolating φ Γ` (`Uniform/Theorem6.lean`);
+  the unconditional `BOC.theorem6` is in `Uniform/Theorem6Unconditional.lean`.
 -/

@@ -91,7 +91,6 @@ theorem t3a_volume_pseudoBall_le {w : ℂ} (hw : w ∈ 𝔻) {r : ℝ} (hr : 0 <
     volume {z ∈ 𝔻 | pseudoHyp w z < r} ≤
       ENNReal.ofReal (Real.pi * (r / (1 - r)) ^ 2 * (1 - ‖w‖ ^ 2) ^ 2) := by
   have hw2 := one_sub_normSq_pos hw
-  have hr1' : 0 < 1 - r := by linarith
   refine (measure_mono (pseudoBall_subset_ball hw hr1)).trans ?_
   rw [volume_ball_complex _ (by positivity)]
   apply le_of_eq
@@ -218,7 +217,7 @@ theorem t3a_lap_wFn (hp : IsProfile p b) {ζ : ℂ} (hζ : ζ ≠ 0) :
     (Real.contDiffAt_log.2 (by positivity)).comp ζ hn
   have h2 : ContDiffAt ℝ 2 (fun w : ℂ ↦ sFn p b (‖w‖ ^ 2)) ζ :=
     (hp.contDiff_sFn.contDiffAt.of_le (by simp)).comp ζ hn
-  show lap (fun w ↦ Real.log (‖w‖ ^ 2) + sFn p b (‖w‖ ^ 2)) ζ = _
+  change lap (fun w ↦ Real.log (‖w‖ ^ 2) + sFn p b (‖w‖ ^ 2)) ζ = _
   rw [lap_add h1 h2, lap_log_normSq hζ, zero_add]
   exact hp.lap_sFn_normSq ζ
 
@@ -338,10 +337,10 @@ theorem t3a_exists_abs_tsum_wFn_sub_log_le (hp : IsProfile p b) (hb1 : b < 1) {�
       |∑' w : Γ, wFn p b (mobius w z) - Real.log (‖mobius w₀ z‖ ^ 2)| ≤ C₁ := by
   obtain ⟨CS, hCS⟩ := hp.exists_abs_sFn_le 1
   obtain ⟨CW, hCW⟩ := hp.exists_wFn_ge hε₀
-  set R : ℝ := max (Real.sqrt b) ε₀ with hR_def
+  set R : ℝ := max (Real.sqrt b) ε₀
   have hR1 : R < 1 := max_lt (t3a_sqrt_lt_one hb1) hε₀1
   obtain ⟨N, hN⟩ := hΓ.exists_ncard_le hR1
-  refine ⟨CS + N * |CW|, fun w₀ hw₀ z hz hzw₀ hzw ↦ ?_⟩
+  refine ⟨CS + N * |CW|, fun w₀ hw₀ z hz hzw₀ _ ↦ ?_⟩
   rw [t3a_tsum_eq_sum hΓ hR1 hz (fun w ↦ wFn p b (mobius w z)) fun w _ h ↦ by
     rw [pseudoHyp_comm]
     exact (t3a_pseudoHyp_lt_of_wFn_ne_zero hp h).trans_le (le_max_left _ _)]
@@ -476,7 +475,7 @@ theorem t3a_glue_eq_of_mem (hΓD : Γ ⊆ 𝔻)
   have hne : (w' : ℂ) ≠ w := fun h ↦ hw' (Subtype.ext h)
   have := t3a_lt_pseudoHyp_of_sep hΓD hsep hw w'.2 hne hz hzw
   rw [hχ0 (mobius w' z) (by
-    show 3 * ε₀ / 4 ≤ pseudoHyp w' z; linarith [pseudoHyp_nonneg w z]), zero_mul]
+    change 3 * ε₀ / 4 ≤ pseudoHyp w' z; linarith [pseudoHyp_nonneg w z]), zero_mul]
 
 theorem t3a_glue_eventuallyEq_of_mem (hΓD : Γ ⊆ 𝔻)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
@@ -664,7 +663,7 @@ theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countabl
     ∫⁻ z in 𝔻, ENNReal.ofReal (F z) ≤
       ENNReal.ofReal (D * (Real.pi * (r / (1 - r)) ^ 2)) * ∑' w : Γ, ENNReal.ofReal (A w) := by
   have := hΓc.to_subtype
-  set P : ℂ → Set ℂ := fun w ↦ {z ∈ 𝔻 | pseudoHyp w z < r} with hP
+  set P : ℂ → Set ℂ := fun w ↦ {z ∈ 𝔻 | pseudoHyp w z < r}
   set B : ℂ → ℝ≥0∞ := fun w ↦ ENNReal.ofReal (D * A w / (1 - ‖w‖ ^ 2) ^ 2) with hB
   calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z)
       ≤ ∫⁻ z in 𝔻, ∑' w : Γ, (P w).indicator (fun _ ↦ B w) z := by
@@ -709,7 +708,6 @@ theorem t3a_inv_one_sub_normSq_le {w z : ℂ} (hw : w ∈ 𝔻) (hz : z ∈ 𝔻
   have hz2 := one_sub_normSq_pos hz
   have hw2 := one_sub_normSq_pos hw
   have hs0 : 0 ≤ s := (pseudoHyp_nonneg w z).trans hzw.le
-  have hs1' : 0 < 1 - s := by linarith
   have h := (one_sub_normSq_comparable hw hz hs1 hzw).1
   rw [div_le_div_iff₀ hz2 hw2, one_mul]
   calc 1 - ‖w‖ ^ 2 = (1 + s) / (1 - s) * ((1 - s) / (1 + s) * (1 - ‖w‖ ^ 2)) := by
@@ -749,8 +747,7 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
   have hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K :=
     fun w hw ↦ (hG w (hΓD hw)).2.2
   obtain ⟨χc, hχs, hχ1, hχ0, hχb, Cχ, hCχ⟩ := exists_cutoff hε₀
-  set Q : ℝ := (1 + ε₀) / (1 - ε₀) with hQ_def
-  have hQ : 0 ≤ Q := by rw [hQ_def]; exact div_nonneg (by linarith) (by linarith)
+  set Q : ℝ := (1 + ε₀) / (1 - ε₀)
   set D : ℝ := (1 + Cχ ^ 2) * Real.exp K * Q with hD_def
   have hD : 0 ≤ D := by positivity
   refine ⟨D * (Real.pi * (ε₀ / (1 - ε₀)) ^ 2), fun c ↦ ?_⟩
@@ -761,7 +758,7 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
       X ≤ (1 + Cχ ^ 2) * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) →
       X / (1 - ‖z‖ ^ 2) ≤ D * (‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) /
         (1 - ‖w‖ ^ 2) ^ 2 := by
-    intro w hw z hz hzw X hX hXle
+    intro w hw z hz hzw X _ hXle
     have hw2 := one_sub_normSq_pos (hΓD hw)
     have hinv := t3a_inv_one_sub_normSq_le (hΓD hw) hz hε₀1 hzw
     have hz2 := one_sub_normSq_pos hz
@@ -779,7 +776,7 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
     refine t3a_lintegral_le_of_forall_pseudoBall hΓc hΓD hε₀ hε₀1 hD
       (fun z ↦ ‖t3a_glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
       (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) hA ?_ ?_
-    · intro z hz hfar
+    · intro z _ hfar
       rw [t3a_glue_eq_zero_of_far hχ0 fun w hw ↦ by linarith [hfar w hw]]
       simp
     · intro w hw z hz hzw
@@ -975,11 +972,9 @@ theorem t3a_exists_holo_of_removable (hΓD : Γ ⊆ 𝔻) (hΩ : IsOpen (𝔻 \ 
   · obtain ⟨V, hVd, hV0, hVeq⟩ :=
       t3a_exists_removable_at hΓD hε₀ hε₀1 hsep hφc hψ4 hf hH hae hU hz
     have hz2 := one_sub_normSq_pos hzD
-    set r : ℝ := ε₀ / 2 * (1 - ‖z‖ ^ 2) / 2 with hr_def
+    set r : ℝ := ε₀ / 2 * (1 - ‖z‖ ^ 2) / 2
     have hr : 0 < r := by positivity
     have hball : ball z r ∈ 𝓝 z := ball_mem_nhds z hr
-    have hsubP : ball z r ⊆ {y ∈ 𝔻 | pseudoHyp z y < ε₀ / 2} :=
-      ball_subset_pseudoBall hzD (half_pos hε₀) (by linarith)
     have hfz : DifferentiableAt ℂ f z :=
       (hf z hz).differentiableAt
         (t3a_pseudoBall_mem_nhds hzD hzD (by rw [pseudoHyp_self]; positivity))

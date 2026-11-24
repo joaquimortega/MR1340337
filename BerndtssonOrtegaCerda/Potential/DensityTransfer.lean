@@ -204,7 +204,7 @@ theorem dense_kernel {φ : ℂ → ℝ} {Γ : Set ℂ} {M : ℝ} (hΓ : IsSepara
     ∃ a b δ : ℝ, 0 < a ∧ a < b ∧ 0 < δ ∧ ∀ z, lap φ z + δ ≤ Real.pi * kernelSum a b Γ z := by
   obtain ⟨r, hr, δ, hδ, h⟩ := h
   have hM0 : 0 ≤ M := (h0 0).trans (hM 0)
-  set η : ℝ := δ / (2 * M + δ + 1) with hη
+  set η : ℝ := δ / (2 * M + δ + 1)
   have hη0 : 0 < η := by positivity
   have hηeq : η * (2 * M + δ + 1) = δ := div_mul_cancel₀ _ (by positivity)
   have hr2 : 0 < r ^ 2 := by positivity
