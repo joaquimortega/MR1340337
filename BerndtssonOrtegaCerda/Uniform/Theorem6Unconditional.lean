@@ -128,13 +128,13 @@ theorem t6u_finite_step {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {Γ : Set �
       |φ z - φ w - 2 * (G w z).re| ≤ K := fun w hw ↦ hGb w (hSΓ hw)
   have hDS : ∀ w ∈ (↑S : Set ℂ), ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2 := fun w hw ↦ hD w (hSΓ hw)
   -- the glued interpolant
-  set f := t3a_glue (↑S) χc G c
+  set f := t3aGlue (↑S) χc G c
   obtain ⟨hfs, hfc, hfd, hdf0⟩ := t6_glue_props c hSD hε₀ hsepS hχs hχ1 hχ0 hGdS
     (fun w hw ↦ hG0 w (hSΓ hw))
   have hf1 : ContDiffOn ℝ 1 f 𝔻 := hfs.of_le (by exact_mod_cast le_top)
   -- the weights: `ψ₀` smooth, `ψ = ψ₀ + log |B_S|²` with poles
-  set ψ₀ := t6_psi0 φ p t₄ S
-  set ψ := t3a_weight φ ↑S p t₄
+  set ψ₀ := t6Psi0 φ p t₄ S
+  set ψ := t3aWeight φ ↑S p t₄
   have hψeq : logPoleWeightDisc ψ₀ S = ψ := t6_logPoleWeightDisc_eq φ p t₄ S
   obtain ⟨-, -, hψφ, -, -⟩ := t3a_weight_spec hφ.contDiffOn hSsep hp h₄ hε₀ hε₀1 hsepS
   have hψ₀s : ContDiffOn ℝ 2 ψ₀ 𝔻 := t6_contDiffOn_psi0 hp hφ.contDiffOn hSD
@@ -143,7 +143,7 @@ theorem t6u_finite_step {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {Γ : Set �
   have hψ₀M : ∀ z ∈ 𝔻, invLap ψ₀ z ≤ M := fun z hz ↦
     t6_invLap_psi0_le hp hφ.contDiffOn hSD hM hz
   -- the Blaschke product
-  set Bl := t6_blaschke S
+  set Bl := t6Blaschke S
   have hBd : DifferentiableOn ℂ Bl 𝔻 := t6_differentiableOn_blaschke hSD
   have hBe : ∀ z ∈ 𝔻, z ∉ S → ‖Bl z‖ * Real.exp (ψ₀ z / 2) = Real.exp (ψ z / 2) :=
     fun z hz hzS ↦ by rw [← hψeq]; exact t6_norm_blaschke_mul_exp hSD ψ₀ hz hzS

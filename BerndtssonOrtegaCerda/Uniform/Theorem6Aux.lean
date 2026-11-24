@@ -96,20 +96,20 @@ section Weight
 variable {p : ℝ → ℝ} {b : ℝ}
 
 /-- The smooth part `ψ₀ = φ + ∑_{w ∈ S} S_p(|φ_w|²)` of the weight `ψ_S`. -/
-def t6_psi0 (φ : ℂ → ℝ) (p : ℝ → ℝ) (b : ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
+def t6Psi0 (φ : ℂ → ℝ) (p : ℝ → ℝ) (b : ℝ) (S : Finset ℂ) (z : ℂ) : ℝ :=
   φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
 
 theorem t6_weight_eq_sum (φ : ℂ → ℝ) (p : ℝ → ℝ) (b : ℝ) (S : Finset ℂ) (z : ℂ) :
-    t3a_weight φ ↑S p b z = φ z + ∑ w ∈ S, wFn p b (mobius w z) := by
-  simp only [t3a_weight]
+    t3aWeight φ ↑S p b z = φ z + ∑ w ∈ S, wFn p b (mobius w z) := by
+  simp only [t3aWeight]
   rw [Finset.tsum_subtype' S (fun w ↦ wFn p b (mobius w z))]
 
-/-- `ψ_S = logPoleWeightDisc ψ₀ S` is the weight `t3a_weight φ S` of Theorem 3(a). -/
+/-- `ψ_S = logPoleWeightDisc ψ₀ S` is the weight `t3aWeight φ S` of Theorem 3(a). -/
 theorem t6_logPoleWeightDisc_eq (φ : ℂ → ℝ) (p : ℝ → ℝ) (b : ℝ) (S : Finset ℂ) :
-    logPoleWeightDisc (t6_psi0 φ p b S) S = t3a_weight φ ↑S p b := by
+    logPoleWeightDisc (t6Psi0 φ p b S) S = t3aWeight φ ↑S p b := by
   funext z
   rw [t6_weight_eq_sum]
-  simp only [logPoleWeightDisc, t6_psi0, wFn, Finset.sum_add_distrib]
+  simp only [logPoleWeightDisc, t6Psi0, wFn, Finset.sum_add_distrib]
   ring
 
 theorem t6_contDiff_sFn_normSq (hp : IsProfile p b) :
@@ -117,7 +117,7 @@ theorem t6_contDiff_sFn_normSq (hp : IsProfile p b) :
   (hp.contDiff_sFn.comp (contDiff_norm_sq ℝ)).of_le (by simp)
 
 theorem t6_contDiffOn_psi0 (hp : IsProfile p b) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
-    {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻) : ContDiffOn ℝ 2 (t6_psi0 φ p b S) 𝔻 := by
+    {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻) : ContDiffOn ℝ 2 (t6Psi0 φ p b S) 𝔻 := by
   intro z hz
   refine (hφ z hz).add (ContDiffAt.contDiffWithinAt ?_)
   exact ContDiffAt.sum fun w hw ↦
@@ -125,7 +125,7 @@ theorem t6_contDiffOn_psi0 (hp : IsProfile p b) {φ : ℂ → ℝ} (hφ : ContDi
 
 theorem t6_invLap_psi0 (hp : IsProfile p b) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻)
     {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ 𝔻) {z : ℂ} (hz : z ∈ 𝔻) :
-    invLap (t6_psi0 φ p b S) z =
+    invLap (t6Psi0 φ p b S) z =
       invLap φ z - ∑ w ∈ S, (1 - ‖mobius w z‖ ^ 2) ^ 2 * p (‖mobius w z‖ ^ 2) := by
   have hterm : ∀ w ∈ S, ContDiffAt ℝ 2 (fun y ↦ sFn p b (‖mobius w y‖ ^ 2)) z := fun w hw ↦
     (t6_contDiff_sFn_normSq hp).contDiffAt.comp z (contDiffAt_mobius (hS hw) hz)
@@ -133,7 +133,7 @@ theorem t6_invLap_psi0 (hp : IsProfile p b) {φ : ℂ → ℝ} (hφ : ContDiffOn
   have hsum : ContDiffAt ℝ 2 (fun y ↦ ∑ w ∈ S, sFn p b (‖mobius w y‖ ^ 2)) z :=
     ContDiffAt.sum hterm
   unfold invLap
-  rw [show t6_psi0 φ p b S = fun y ↦ φ y + ∑ w ∈ S, sFn p b (‖mobius w y‖ ^ 2) from rfl,
+  rw [show t6Psi0 φ p b S = fun y ↦ φ y + ∑ w ∈ S, sFn p b (‖mobius w y‖ ^ 2) from rfl,
     lap_add hφz hsum, lap_finset_sum S (fun w y ↦ sFn p b (‖mobius w y‖ ^ 2)) hterm, mul_add,
     Finset.mul_sum]
   have h : ∀ w ∈ S, (1 - ‖z‖ ^ 2) ^ 2 * lap (fun y ↦ sFn p b (‖mobius w y‖ ^ 2)) z =
@@ -165,7 +165,7 @@ theorem t6_sum_discKernel_le {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {t₁ t�
     fun w _ ↦ discKernel_nonneg h₁ h₁₂ h₂₃ h₃₄ h₄ _
 
 theorem t6_measurable_psi0 {p : ℝ → ℝ} {b : ℝ} (hp : IsProfile p b) {φ : ℂ → ℝ}
-    (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t6_psi0 φ p b S) := by
+    (hφm : Measurable φ) (S : Finset ℂ) : Measurable (t6Psi0 φ p b S) := by
   change Measurable fun z ↦ φ z + ∑ w ∈ S, sFn p b (‖mobius w z‖ ^ 2)
   refine hφm.add (Finset.measurable_sum S fun w _ ↦ ?_)
   have hm : Measurable (mobius w) := by unfold mobius; fun_prop
@@ -178,7 +178,7 @@ theorem t6_invLap_psi0_ge {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻) {�
     (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₂₃ : t₂ ≤ t₃) (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1)
     (hker : ∀ z ∈ 𝔻, discKernelSum t₁ t₂ t₃ t₄ Γ z ≤ invLap φ z - δ)
     {S : Finset ℂ} (hS : (↑S : Set ℂ) ⊆ Γ) {z : ℂ} (hz : z ∈ 𝔻) :
-    δ ≤ invLap (t6_psi0 φ (discProfile t₁ t₂ t₃ t₄) t₄ S) z := by
+    δ ≤ invLap (t6Psi0 φ (discProfile t₁ t₂ t₃ t₄) t₄ S) z := by
   have hp := isProfile_discProfile h₁ h₁₂ h₂₃ h₃₄ h₄
   rw [t6_invLap_psi0 hp hφ (hS.trans hΓ.1) hz]
   linarith [t6_sum_discKernel_le hΓ h₁ h₁₂ h₂₃ h₃₄ h₄ hS hz, hker z hz]
@@ -482,7 +482,7 @@ theorem t6_contDiffOn_glue (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀}) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (t3a_glue Γ χc G c) 𝔻 := by
+    ContDiffOn ℝ (⊤ : ℕ∞) (t3aGlue Γ χc G c) 𝔻 := by
   intro z hz
   refine ContDiffAt.contDiffWithinAt ?_
   by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
@@ -536,7 +536,7 @@ theorem t6_glue_bound (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K)
     {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ w ∈ Γ, ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2)
     {z : ℂ} (hz : z ∈ 𝔻) :
-    ‖t3a_glue Γ χc G c z‖ * Real.exp (-φ z / 2) ≤ Real.exp (K / 2) * D := by
+    ‖t3aGlue Γ χc G c z‖ * Real.exp (-φ z / 2) ≤ Real.exp (K / 2) * D := by
   by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
   · obtain ⟨w, hw, hzw⟩ := h
     refine t6_mul_exp_half_le_of_sq_le (norm_nonneg _) (by positivity) ?_
@@ -563,7 +563,7 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
     (hC₂ : ∀ z ∈ 𝔻, (∀ w ∈ S, ε₀ / 2 ≤ pseudoHyp w z) → -C₂ ≤ ∑ w ∈ S, wFn p b (mobius w z))
     {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ w ∈ Γ, ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2)
     {z : ℂ} (hz : z ∈ 𝔻) :
-    ‖dbar (t3a_glue ↑S χc G c) z‖ * Real.exp (-t3a_weight φ ↑S p b z / 2) ≤
+    ‖dbar (t3aGlue ↑S χc G c) z‖ * Real.exp (-t3aWeight φ ↑S p b z / 2) ≤
       Cχ * Real.exp ((K + C₂) / 2) * D / (1 - ‖z‖ ^ 2) := by
   have hz2 := one_sub_normSq_pos hz
   have hCχ0 : 0 ≤ Cχ := (norm_nonneg _).trans (hCχ 0)
@@ -573,7 +573,7 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
     fun w hw ↦ hGd w (hSΓ hw)
   have hGbS : ∀ w ∈ (↑S : Set ℂ), ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ →
       |φ z - φ w - 2 * (G w z).re| ≤ K := fun w hw ↦ hGb w (hSΓ hw)
-  by_cases h0 : dbar (t3a_glue ↑S χc G c) z = 0
+  by_cases h0 : dbar (t3aGlue ↑S χc G c) z = 0
   · rw [h0, norm_zero, zero_mul]
     positivity
   obtain ⟨w, hw, hw1, hw2⟩ := t3a_dbar_glue_ne_zero hSD hε₀ hsepS hχ1 hχ0 hGdS hz h0
@@ -583,12 +583,12 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
     · rw [hvw]; exact hw1
     · have := t3a_lt_pseudoHyp_of_sep hSD hsepS hw hv hvw hz hw2
       linarith
-  have hψ : φ z - C₂ ≤ t3a_weight φ ↑S p b z := by
+  have hψ : φ z - C₂ ≤ t3aWeight φ ↑S p b z := by
     rw [t6_weight_eq_sum]
     linarith [hC₂ z hz hall]
   have hb := t3a_dbar_glue_bound hSD hsepS hχs hχ0 hCχ hGdS hGbS hw hz hw2 (c := c) (φ := φ)
   refine t6_mul_exp_half_le_of_sq_le (norm_nonneg _) (by positivity) ?_
-  have hexp : Real.exp (-t3a_weight φ ↑S p b z) ≤ Real.exp C₂ * Real.exp (-φ z) := by
+  have hexp : Real.exp (-t3aWeight φ ↑S p b z) ≤ Real.exp C₂ * Real.exp (-φ z) := by
     rw [← Real.exp_add]
     exact Real.exp_le_exp.2 (by linarith)
   have e : (Cχ * Real.exp ((K + C₂) / 2) * D / (1 - ‖z‖ ^ 2)) ^ 2 =
@@ -598,9 +598,9 @@ theorem t6_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
     rw [this, Real.exp_add]
     ring
   rw [e]
-  calc ‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * Real.exp (-t3a_weight φ ↑S p b z)
-      ≤ ‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * (Real.exp C₂ * Real.exp (-φ z)) := by gcongr
-    _ = Real.exp C₂ * (‖dbar (t3a_glue ↑S χc G c) z‖ ^ 2 * Real.exp (-φ z)) := by ring
+  calc ‖dbar (t3aGlue ↑S χc G c) z‖ ^ 2 * Real.exp (-t3aWeight φ ↑S p b z)
+      ≤ ‖dbar (t3aGlue ↑S χc G c) z‖ ^ 2 * (Real.exp C₂ * Real.exp (-φ z)) := by gcongr
+    _ = Real.exp C₂ * (‖dbar (t3aGlue ↑S χc G c) z‖ ^ 2 * Real.exp (-φ z)) := by ring
     _ ≤ Real.exp C₂ * (Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) /
           (1 - ‖z‖ ^ 2) ^ 2) := by gcongr
     _ ≤ Real.exp C₂ * (Cχ ^ 2 * Real.exp K * D ^ 2 / (1 - ‖z‖ ^ 2) ^ 2) := by
@@ -616,25 +616,25 @@ section Blaschke
 variable {S : Finset ℂ}
 
 /-- The finite Blaschke product `B_S(z) = ∏_{s ∈ S} φ_s(z)`. -/
-def t6_blaschke (S : Finset ℂ) (z : ℂ) : ℂ :=
+def t6Blaschke (S : Finset ℂ) (z : ℂ) : ℂ :=
   ∏ s ∈ S, mobius s z
 
 theorem t6_differentiableOn_blaschke (hS : (↑S : Set ℂ) ⊆ 𝔻) :
-    DifferentiableOn ℂ (t6_blaschke S) 𝔻 :=
+    DifferentiableOn ℂ (t6Blaschke S) 𝔻 :=
   DifferentiableOn.fun_finsetProd fun _ hs ↦ differentiableOn_mobius (hS hs)
 
-theorem t6_blaschke_eq_zero {s : ℂ} (hs : s ∈ S) : t6_blaschke S s = 0 :=
+theorem t6_blaschke_eq_zero {s : ℂ} (hs : s ∈ S) : t6Blaschke S s = 0 :=
   Finset.prod_eq_zero hs (mobius_self s)
 
 theorem t6_blaschke_ne_zero (hS : (↑S : Set ℂ) ⊆ 𝔻) {z : ℂ} (hz : z ∈ 𝔻) (hzS : z ∉ S) :
-    t6_blaschke S z ≠ 0 :=
+    t6Blaschke S z ≠ 0 :=
   Finset.prod_ne_zero_iff.2 fun _ hs ↦ t3a_mobius_ne_zero (hS hs) hz fun h ↦ hzS (h ▸ hs)
 
 /-- `|B_S| e^{ψ₀/2} = e^{ψ_S/2}` off `S`, with `ψ_S = ψ₀ + ∑_{s ∈ S} log |φ_s|²`. -/
 theorem t6_norm_blaschke_mul_exp (hS : (↑S : Set ℂ) ⊆ 𝔻) (ψ₀ : ℂ → ℝ) {z : ℂ} (hz : z ∈ 𝔻)
     (hzS : z ∉ S) :
-    ‖t6_blaschke S z‖ * Real.exp (ψ₀ z / 2) = Real.exp (logPoleWeightDisc ψ₀ S z / 2) := by
-  unfold logPoleWeightDisc t6_blaschke
+    ‖t6Blaschke S z‖ * Real.exp (ψ₀ z / 2) = Real.exp (logPoleWeightDisc ψ₀ S z / 2) := by
+  unfold logPoleWeightDisc t6Blaschke
   rw [norm_prod, add_div, Real.exp_add, Finset.sum_div, Real.exp_sum, mul_comm]
   congr 1
   refine Finset.prod_congr rfl fun s hs ↦ ?_
@@ -647,13 +647,13 @@ theorem t6_norm_blaschke_mul_exp (hS : (↑S : Set ℂ) ⊆ 𝔻) (ψ₀ : ℂ �
 /-- Dividing a smooth function vanishing near `S` by `B_S` keeps it smooth on `𝔻`. -/
 theorem t6_contDiffOn_div_blaschke (hS : (↑S : Set ℂ) ⊆ 𝔻) {f : ℂ → ℂ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f 𝔻) (hf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, f z = 0) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ f z / t6_blaschke S z) 𝔻 := by
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ f z / t6Blaschke S z) 𝔻 := by
   intro z hz
   refine ContDiffAt.contDiffWithinAt ?_
   by_cases hzS : z ∈ S
   · exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq
       ((hf0 z hzS).mono fun y hy ↦ by simp [hy])
-  · have hB : ContDiffAt ℝ (⊤ : ℕ∞) (t6_blaschke S) z :=
+  · have hB : ContDiffAt ℝ (⊤ : ℕ∞) (t6Blaschke S) z :=
       (((t6_differentiableOn_blaschke hS).contDiffOn isOpen_ball).contDiffAt
         (isOpen_ball.mem_nhds hz)).restrict_scalars ℝ
     have hBi := hB.inv (t6_blaschke_ne_zero hS hz hzS)
@@ -756,11 +756,11 @@ theorem t6_glue_props {S : Finset ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : �
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGdS : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀})
     (hG0S : ∀ w ∈ (↑S : Set ℂ), G w w = 0) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (t3a_glue (↑S) χc G c) 𝔻 ∧
-      (∀ w ∈ S, t3a_glue (↑S) χc G c w = c w) ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) (t3aGlue (↑S) χc G c) 𝔻 ∧
+      (∀ w ∈ S, t3aGlue (↑S) χc G c w = c w) ∧
       (∀ w ∈ (↑S : Set ℂ),
-        DifferentiableOn ℂ (t3a_glue (↑S) χc G c) {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2}) ∧
-      ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar (t3a_glue (↑S) χc G c) z = 0 := by
+        DifferentiableOn ℂ (t3aGlue (↑S) χc G c) {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2}) ∧
+      ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar (t3aGlue (↑S) χc G c) z = 0 := by
   refine ⟨t6_contDiffOn_glue hSD hε₀ hsepS hχs hχ0 hGdS,
     fun w hw ↦ t3a_glue_apply_of_mem hSD hε₀ hsepS hχ1 hχ0 hG0S hw,
     fun w hw ↦ t3a_differentiableOn_glue hSD hε₀ hsepS hχ1 hχ0 hGdS hw, fun s hs ↦ ?_⟩
@@ -777,15 +777,15 @@ theorem t6_g_props {S : Finset ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ �
     (hsepS : ∀ v ∈ (↑S : Set ℂ), ∀ w ∈ (↑S : Set ℂ), v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGdS : ∀ w ∈ (↑S : Set ℂ), DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀})
-    (hfs : ContDiffOn ℝ (⊤ : ℕ∞) (t3a_glue (↑S) χc G c) 𝔻)
-    (hdf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar (t3a_glue (↑S) χc G c) z = 0) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ dbar (t3a_glue (↑S) χc G c) z / t6_blaschke S z) 𝔻 ∧
+    (hfs : ContDiffOn ℝ (⊤ : ℕ∞) (t3aGlue (↑S) χc G c) 𝔻)
+    (hdf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar (t3aGlue (↑S) χc G c) z = 0) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun z ↦ dbar (t3aGlue (↑S) χc G c) z / t6Blaschke S z) 𝔻 ∧
       ∃ L : Set ℂ, IsCompact L ∧ L ⊆ 𝔻 ∧ ∀ z ∈ 𝔻,
-        dbar (t3a_glue (↑S) χc G c) z / t6_blaschke S z ≠ 0 → z ∈ L := by
+        dbar (t3aGlue (↑S) χc G c) z / t6Blaschke S z ≠ 0 → z ∈ L := by
   refine ⟨t6_contDiffOn_div_blaschke hSD (t6_contDiffOn_dbar isOpen_ball hfs) hdf0, ?_⟩
   obtain ⟨L, hL, hLD, hLmem⟩ := t6_exists_compact hSD hε₀1
   refine ⟨L, hL, hLD, fun z hz h0 ↦ ?_⟩
-  have h0' : dbar (t3a_glue (↑S) χc G c) z ≠ 0 := fun h ↦ h0 (by simp [h])
+  have h0' : dbar (t3aGlue (↑S) χc G c) z ≠ 0 := fun h ↦ h0 (by simp [h])
   obtain ⟨w, hw, -, hw2⟩ := t3a_dbar_glue_ne_zero hSD hε₀ hsepS hχ1 hχ0 hGdS hz h0'
   exact hLmem z hz w hw hw2
 
@@ -793,7 +793,7 @@ theorem t6_g_props {S : Finset ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ �
 theorem t6_invLap_psi0_le {φ : ℂ → ℝ} {p : ℝ → ℝ} {t₄ M : ℝ} {S : Finset ℂ}
     (hp : IsProfile p t₄) (hφ : ContDiffOn ℝ 2 φ 𝔻) (hSD : (↑S : Set ℂ) ⊆ 𝔻)
     (hM : ∀ z ∈ 𝔻, invLap φ z ≤ M) {z : ℂ} (hz : z ∈ 𝔻) :
-    invLap (t6_psi0 φ p t₄ S) z ≤ M := by
+    invLap (t6Psi0 φ p t₄ S) z ≤ M := by
   rw [t6_invLap_psi0 hp hφ hSD hz]
   have : 0 ≤ ∑ w ∈ S, (1 - ‖mobius w z‖ ^ 2) ^ 2 * p (‖mobius w z‖ ^ 2) :=
     Finset.sum_nonneg fun w _ ↦ mul_nonneg (sq_nonneg _) (hp.nonneg _)
@@ -843,20 +843,20 @@ theorem t6_premG {δ X u L : ℝ} {z : ℂ} (hδ : 0 < δ) (hz : z ∈ 𝔻)
 
 /-- `f - W B_S` is holomorphic if `W` solves `∂̄W = ∂̄f / B_S`. -/
 theorem t6_exists_holo_diff {S : Finset ℂ} {f W g : ℂ → ℂ} (hSD : (↑S : Set ℂ) ⊆ 𝔻)
-    (hg : ∀ z, g z = dbar f z / t6_blaschke S z) (hW : IsWeakDbarSol 𝔻 W g)
-    (hBd : DifferentiableOn ℂ (t6_blaschke S) 𝔻) (hf1 : ContDiffOn ℝ 1 f 𝔻)
+    (hg : ∀ z, g z = dbar f z / t6Blaschke S z) (hW : IsWeakDbarSol 𝔻 W g)
+    (hBd : DifferentiableOn ℂ (t6Blaschke S) 𝔻) (hf1 : ContDiffOn ℝ 1 f 𝔻)
     (hdf0 : ∀ s ∈ S, ∀ᶠ z in 𝓝 s, dbar f z = 0) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H 𝔻 ∧
-      ∀ᵐ z ∂(volume.restrict 𝔻), f z - W z * t6_blaschke S z = H z := by
-  have hBW : IsWeakDbarSol 𝔻 (fun z ↦ W z * t6_blaschke S z) (dbar f) :=
+      ∀ᵐ z ∂(volume.restrict 𝔻), f z - W z * t6Blaschke S z = H z := by
+  have hBW : IsWeakDbarSol 𝔻 (fun z ↦ W z * t6Blaschke S z) (dbar f) :=
     (t6_isWeakDbarSol_mul_holo isOpen_ball hW hBd).congr isOpen_ball fun z hz ↦ by
-      change g z * t6_blaschke S z = dbar f z
+      change g z * t6Blaschke S z = dbar f z
       by_cases hzS : z ∈ S
       · rw [t6_blaschke_eq_zero hzS, mul_zero]
         exact ((hdf0 z hzS).self_of_nhds).symm
       · rw [hg z]
         exact div_mul_cancel₀ _ (t6_blaschke_ne_zero hSD hz hzS)
-  have hsol0 : IsWeakDbarSol 𝔻 (fun z ↦ f z - W z * t6_blaschke S z) 0 :=
+  have hsol0 : IsWeakDbarSol 𝔻 (fun z ↦ f z - W z * t6Blaschke S z) 0 :=
     ((isWeakDbarSol_of_contDiffOn isOpen_ball hf1).sub hBW).congr isOpen_ball fun z _ ↦ by simp
   exact hsol0.exists_holomorphic isOpen_ball
 
@@ -1022,13 +1022,13 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
       |φ z - φ w - 2 * (G w z).re| ≤ K := fun w hw ↦ hGb w (hSΓ hw)
   have hDS : ∀ w ∈ (↑S : Set ℂ), ‖c w‖ ^ 2 * Real.exp (-φ w) ≤ D ^ 2 := fun w hw ↦ hD w (hSΓ hw)
   -- the glued interpolant
-  set f := t3a_glue (↑S) χc G c
+  set f := t3aGlue (↑S) χc G c
   obtain ⟨hfs, hfc, hfd, hdf0⟩ := t6_glue_props c hSD hε₀ hsepS hχs hχ1 hχ0 hGdS
     (fun w hw ↦ hG0 w (hSΓ hw))
   have hf1 : ContDiffOn ℝ 1 f 𝔻 := hfs.of_le (by exact_mod_cast le_top)
   -- the weights: `ψ₀` smooth, `ψ = ψ₀ + log |B_S|²` with poles
-  set ψ₀ := t6_psi0 φ p t₄ S
-  set ψ := t3a_weight φ ↑S p t₄
+  set ψ₀ := t6Psi0 φ p t₄ S
+  set ψ := t3aWeight φ ↑S p t₄
   have hψeq : logPoleWeightDisc ψ₀ S = ψ := t6_logPoleWeightDisc_eq φ p t₄ S
   obtain ⟨-, -, hψφ, -, -⟩ := t3a_weight_spec hφ.contDiffOn hSsep hp h₄ hε₀ hε₀1 hsepS
   have hψ₀s : ContDiffOn ℝ 2 ψ₀ 𝔻 := t6_contDiffOn_psi0 hp hφ.contDiffOn hSD
@@ -1042,7 +1042,7 @@ theorem t6_finite_step (hG : TheoremG) {φ : ℂ → ℝ} (hφ : GoodDiskWeight 
   have hψ₀lap0 : ∀ z ∈ 𝔻, 0 < lap ψ₀ z := fun z hz ↦
     lt_of_lt_of_le (div_pos hδ (pow_pos (one_sub_normSq_pos hz) 2)) (hψ₀lap z hz)
   -- the Blaschke product
-  set Bl := t6_blaschke S
+  set Bl := t6Blaschke S
   have hBd : DifferentiableOn ℂ Bl 𝔻 := t6_differentiableOn_blaschke hSD
   have hBe : ∀ z ∈ 𝔻, z ∉ S → ‖Bl z‖ * Real.exp (ψ₀ z / 2) = Real.exp (ψ z / 2) :=
     fun z hz hzS ↦ by rw [← hψeq]; exact t6_norm_blaschke_mul_exp hSD ψ₀ hz hzS

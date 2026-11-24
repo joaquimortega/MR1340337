@@ -39,10 +39,10 @@ TheoremG : ∃ C, ∀ ψ, ContDiffOn ℝ 2 ψ 𝔻 → (∀ z ∈ 𝔻, 0 < lap 
 ## 2. Proof of the finite step (`t6_finite_step`)
 
 Let `φ'`, `p`, `t₄`, `δ` and the glued interpolant `f_S` be as in M20 §4 (step 0 and step 1). The proof uses two weights:
-- `ψ₀ := φ' + ∑_{w∈S} sFn p t₄ (|φ_w|²)` (`t6_psi0`). It is `C²` on `𝔻` and satisfies `δ ≤ Δ̃ψ₀ ≤ M` **uniformly in `S`**:
+- `ψ₀ := φ' + ∑_{w∈S} sFn p t₄ (|φ_w|²)` (`t6Psi0`). It is `C²` on `𝔻` and satisfies `δ ≤ Δ̃ψ₀ ≤ M` **uniformly in `S`**:
   - the lower bound comes from the disc kernel with margin δ;
   - the upper bound holds because `Δ̃ψ₀ = Δ̃φ'` minus a sum of nonnegative terms.
-- `ψ_S := ψ₀ + log|B_S|² = logPoleWeightDisc ψ₀ S`, where `B_S(z) := ∏_{s∈S} φ_s(z)` is the finite Blaschke product (`t6_blaschke`). Off `S`, `ψ_S ≤ φ'` (`t3a_weight_spec`).
+- `ψ_S := ψ₀ + log|B_S|² = logPoleWeightDisc ψ₀ S`, where `B_S(z) := ∏_{s∈S} φ_s(z)` is the finite Blaschke product (`t6Blaschke`). Off `S`, `ψ_S ≤ φ'` (`t3a_weight_spec`).
 
 **Step 1 (divide out the nodes).** `∂̄f_S` vanishes on a neighbourhood of `S`. So `g := ∂̄f_S / B_S` is smooth on `𝔻`:
 - it is identically 0 near `S`;

@@ -42,7 +42,7 @@ theorem theorem3a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
     le_trans (by linarith [min_le_left (εs / 2) (1 / 2)]) (hsepε v hv w hw hne)
   obtain ⟨hψs, hψlap, hψle, ⟨C₁, hC₁⟩, ⟨C₂, hC₂⟩⟩ :=
     t3a_weight_spec hφ.contDiffOn hΓ hp h₄ hε₀ hε₀1 hsep
-  set ψ := t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄
+  set ψ := t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄
   obtain ⟨C, hC⟩ := t3a_exists_smooth_interpolant hφ hΓ hε₀ hε₀1 hsep
   obtain ⟨f, hfs, hfc, hfd, hfdbar, hfnorm, hfdbarnorm⟩ := hC c
   have hΩ : IsOpen (𝔻 \ Γ) := hΓ.isOpen_diff

@@ -95,4 +95,4 @@ The formal proof (`Uniform/TheoremFAux.lean`, `Uniform/TheoremFProof.lean`) foll
   - `Δη = −2b/(1+bt)² ≥ −δ/4`, `|∂̄η|² = 4b²t/(1+bt)² ≤ b = δ/8`, and `e^η ≥ (1+b)^{-2}` on `B(z₀,1)`.
 - **No lemma E1.** Hörmander's solution `V` is not extended across `S` directly. Instead `V − v` solves `∂̄(V − v) = 0` on `ℂ∖S` and is `L²(|z−s|^{-2})` near each pole (both `V` and `v` are in `L²(e^{-ψ'})`, and `e^{-ψ'} ≳ |z−s|^{-2}`). So `IsWeakDbarSol.of_diff_finset` (M20) applies with right-hand side `0`.
 
-The constant is `C(δ) = √(54 + 64 K₁/π)`, with `K₁ = (1+δ/8)²(8/δ) ∫ e^η` (`tf_K1`).
+The constant is `C(δ) = √(54 + 64 K₁/π)`, with `K₁ = (1+δ/8)²(8/δ) ∫ e^η` (`tfK1`).

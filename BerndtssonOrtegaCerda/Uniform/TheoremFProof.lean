@@ -37,7 +37,7 @@ namespace BOC
 /-- **Theorem F** of [Be3] (paper, p. 125) holds for the weights considered in `TheoremF`. -/
 theorem theoremF_holds : TheoremF := by
   intro δ hδ
-  refine ⟨Real.sqrt (54 + 64 * tf_K1 δ / Real.pi),
+  refine ⟨Real.sqrt (54 + 64 * tfK1 δ / Real.pi),
     fun ψ₀ S hψ₀ hlap f u B hf hfc hfB hu ↦ ?_⟩
   refine tf_ae_of_forall_ball (r := 1 / 4) (by norm_num) fun z₀ ↦ ?_
   exact tf_pointwise hψ₀.continuous hf hfc hfB hu.1 (tf_K1_nonneg hδ) z₀

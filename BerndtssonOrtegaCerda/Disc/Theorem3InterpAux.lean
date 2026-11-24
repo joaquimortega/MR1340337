@@ -207,7 +207,7 @@ section Weight
 variable {p : ℝ → ℝ} {b : ℝ}
 
 /-- The interpolation weight `ψ = φ + ∑_{w ∈ Γ} wFn p b (φ_w z)` (M17.3). -/
-def t3a_weight (φ : ℂ → ℝ) (Γ : Set ℂ) (p : ℝ → ℝ) (b : ℝ) (z : ℂ) : ℝ :=
+def t3aWeight (φ : ℂ → ℝ) (Γ : Set ℂ) (p : ℝ → ℝ) (b : ℝ) (z : ℂ) : ℝ :=
   φ z + ∑' w : Γ, wFn p b (mobius w z)
 
 theorem t3a_lap_wFn (hp : IsProfile p b) {ζ : ℂ} (hζ : ζ ≠ 0) :
@@ -407,15 +407,15 @@ theorem t3a_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
     (hΓ : IsDiskSeparated Γ) {t₁ t₂ t₃ t₄ : ℝ} (hp : IsProfile (discProfile t₁ t₂ t₃ t₄) t₄)
     (h₄ : t₄ < 1) {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w) :
-    ContDiffOn ℝ 2 (t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄) (𝔻 \ Γ) ∧
-    (∀ z ∈ 𝔻 \ Γ, invLap (t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄) z =
+    ContDiffOn ℝ 2 (t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄) (𝔻 \ Γ) ∧
+    (∀ z ∈ 𝔻 \ Γ, invLap (t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄) z =
       invLap φ z - discKernelSum t₁ t₂ t₃ t₄ Γ z) ∧
-    (∀ z ∈ 𝔻 \ Γ, t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z ≤ φ z) ∧
+    (∀ z ∈ 𝔻 \ Γ, t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z ≤ φ z) ∧
     (∃ C₁ : ℝ, ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → z ≠ w →
-      |t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤
+      |t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z - φ z - Real.log (‖mobius w z‖ ^ 2)| ≤
         C₁) ∧
     (∃ C₂ : ℝ, ∀ z ∈ 𝔻, (∀ w ∈ Γ, ε₀ / 2 ≤ pseudoHyp w z) →
-      φ z - C₂ ≤ t3a_weight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z) := by
+      φ z - C₂ ≤ t3aWeight φ Γ (discProfile t₁ t₂ t₃ t₄) t₄ z) := by
   set p := discProfile t₁ t₂ t₃ t₄
   have hT := t3a_contDiffOn_tsum_wFn hp h₄ hΓ
   have hopen : IsOpen (𝔻 \ Γ) := hΓ.isOpen_diff
@@ -440,18 +440,18 @@ theorem t3a_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
     ring
   · intro z hz
     have := t3a_tsum_wFn_nonpos hp hΓ.1 hz
-    simp only [t3a_weight]
+    simp only [t3aWeight]
     linarith
   · obtain ⟨C₁, hC₁⟩ := t3a_exists_abs_tsum_wFn_sub_log_le hp h₄ hΓ hε₀ hε₀1 hsep
     refine ⟨C₁, fun w hw z hz hzw hne ↦ ?_⟩
     have := hC₁ w hw z hz hzw hne
-    simp only [t3a_weight]
+    simp only [t3aWeight]
     convert this using 2
     ring
   · obtain ⟨C₂, hC₂⟩ := t3a_exists_tsum_wFn_ge hp h₄ hΓ (half_pos hε₀)
     refine ⟨C₂, fun z hz hfar ↦ ?_⟩
     have := hC₂ z hz hfar
-    simp only [t3a_weight]
+    simp only [t3aWeight]
     linarith
 
 /-! ## Gluing local interpolants -/
@@ -459,7 +459,7 @@ theorem t3a_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
 section Glue
 
 /-- The glued interpolant `f = ∑_{w ∈ Γ} χ(φ_w(z)) c(w) e^{G_w(z)}`. -/
-def t3a_glue (Γ : Set ℂ) (χc : ℂ → ℂ) (G : ℂ → ℂ → ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
+def t3aGlue (Γ : Set ℂ) (χc : ℂ → ℂ) (G : ℂ → ℂ → ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑' w : Γ, χc (mobius w z) * (c w * Complex.exp (G w z))
 
 variable {Γ : Set ℂ} {ε₀ : ℝ} {χc : ℂ → ℂ} {G : ℂ → ℂ → ℂ} {c : ℂ → ℂ}
@@ -468,8 +468,8 @@ theorem t3a_glue_eq_of_mem (hΓD : Γ ⊆ 𝔻)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻)
     (hzw : pseudoHyp w z < ε₀) :
-    t3a_glue Γ χc G c z = χc (mobius w z) * (c w * Complex.exp (G w z)) := by
-  unfold t3a_glue
+    t3aGlue Γ χc G c z = χc (mobius w z) * (c w * Complex.exp (G w z)) := by
+  unfold t3aGlue
   rw [tsum_eq_single (⟨w, hw⟩ : Γ)]
   intro w' hw'
   have hne : (w' : ℂ) ≠ w := fun h ↦ hw' (Subtype.ext h)
@@ -481,19 +481,19 @@ theorem t3a_glue_eventuallyEq_of_mem (hΓD : Γ ⊆ 𝔻)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻)
     (hzw : pseudoHyp w z < ε₀) :
-    t3a_glue Γ χc G c =ᶠ[𝓝 z] fun y ↦ χc (mobius w y) * (c w * Complex.exp (G w y)) :=
+    t3aGlue Γ χc G c =ᶠ[𝓝 z] fun y ↦ χc (mobius w y) * (c w * Complex.exp (G w y)) :=
   Filter.eventually_of_mem (t3a_pseudoBall_mem_nhds (hΓD hw) hz hzw)
     fun _ hy ↦ t3a_glue_eq_of_mem hΓD hsep hχ0 hw hy.1 hy.2
 
 theorem t3a_glue_eq_zero_of_far (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {z : ℂ}
-    (hz : ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ pseudoHyp w z) : t3a_glue Γ χc G c z = 0 := by
-  unfold t3a_glue
+    (hz : ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ pseudoHyp w z) : t3aGlue Γ χc G c z = 0 := by
+  unfold t3aGlue
   refine (tsum_congr fun w ↦ ?_).trans tsum_zero
   rw [hχ0 _ (hz w w.2), zero_mul]
 
 theorem t3a_glue_eventuallyEq_zero (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {z : ℂ} (hz : z ∈ 𝔻)
-    (hfar : ∀ w ∈ Γ, ε₀ ≤ pseudoHyp w z) : t3a_glue Γ χc G c =ᶠ[𝓝 z] fun _ ↦ 0 := by
+    (hfar : ∀ w ∈ Γ, ε₀ ≤ pseudoHyp w z) : t3aGlue Γ χc G c =ᶠ[𝓝 z] fun _ ↦ 0 := by
   refine Filter.eventually_of_mem (t3a_pseudoBall_mem_nhds hz hz
     (by rw [pseudoHyp_self]; exact (by positivity : 0 < ε₀ / 4)))
     fun y hy ↦ t3a_glue_eq_zero_of_far hχ0 fun w hw ↦ ?_
@@ -520,7 +520,7 @@ theorem t3a_contDiffOn_glue (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀}) :
-    ContDiffOn ℝ 2 (t3a_glue Γ χc G c) 𝔻 := by
+    ContDiffOn ℝ 2 (t3aGlue Γ χc G c) 𝔻 := by
   intro z hz
   refine ContDiffAt.contDiffWithinAt ?_
   by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
@@ -533,7 +533,7 @@ theorem t3a_contDiffOn_glue (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
 theorem t3a_glue_apply_of_mem (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
-    (hG0 : ∀ w ∈ Γ, G w w = 0) {w : ℂ} (hw : w ∈ Γ) : t3a_glue Γ χc G c w = c w := by
+    (hG0 : ∀ w ∈ Γ, G w w = 0) {w : ℂ} (hw : w ∈ Γ) : t3aGlue Γ χc G c w = c w := by
   rw [t3a_glue_eq_of_mem hΓD hsep hχ0 hw (hΓD hw) (by rw [pseudoHyp_self]; exact hε₀),
     mobius_self, hχ1 0 (by rw [norm_zero]; positivity), hG0 w hw, Complex.exp_zero, mul_one,
     one_mul]
@@ -543,7 +543,7 @@ theorem t3a_glue_eventuallyEq_local (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻) (hzw : pseudoHyp w z < ε₀ / 2) :
-    t3a_glue Γ χc G c =ᶠ[𝓝 z] fun y ↦ c w * Complex.exp (G w y) := by
+    t3aGlue Γ χc G c =ᶠ[𝓝 z] fun y ↦ c w * Complex.exp (G w y) := by
   refine Filter.eventually_of_mem (t3a_pseudoBall_mem_nhds (hΓD hw) hz hzw) fun y hy ↦ ?_
   rw [t3a_glue_eq_of_mem hΓD hsep hχ0 hw hy.1 (by linarith [hy.2]), hχ1 _ hy.2, one_mul]
 
@@ -551,7 +551,7 @@ theorem t3a_differentiableOn_glue (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀}) {w : ℂ}
-    (hw : w ∈ Γ) : DifferentiableOn ℂ (t3a_glue Γ χc G c) {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2} := by
+    (hw : w ∈ Γ) : DifferentiableOn ℂ (t3aGlue Γ χc G c) {z ∈ 𝔻 | pseudoHyp w z < ε₀ / 2} := by
   intro z hz
   have hz' : pseudoHyp w z < ε₀ := by linarith [hz.2]
   have hd : DifferentiableAt ℂ (fun y ↦ c w * Complex.exp (G w y)) z :=
@@ -565,7 +565,7 @@ theorem t3a_dbar_glue_ne_zero (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hsep : ∀ v ∈ Γ, ∀ w ∈ Γ, v ≠ w → 2 * ε₀ ≤ pseudoHyp v w)
     (hχ1 : ∀ z, ‖z‖ < ε₀ / 2 → χc z = 1) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀}) {z : ℂ}
-    (hz : z ∈ 𝔻) (hne : dbar (t3a_glue Γ χc G c) z ≠ 0) :
+    (hz : z ∈ 𝔻) (hne : dbar (t3aGlue Γ χc G c) z ≠ 0) :
     ∃ w ∈ Γ, ε₀ / 2 ≤ pseudoHyp w z ∧ pseudoHyp w z < ε₀ := by
   by_cases h : ∃ w ∈ Γ, pseudoHyp w z < ε₀
   · obtain ⟨w, hw, hzw⟩ := h
@@ -586,7 +586,7 @@ theorem t3a_dbar_glue_eq (hΓD : Γ ⊆ 𝔻)
     (hχs : ContDiff ℝ (⊤ : ℕ∞) χc) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀})
     {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻) (hzw : pseudoHyp w z < ε₀) :
-    dbar (t3a_glue Γ χc G c) z =
+    dbar (t3aGlue Γ χc G c) z =
       dbar χc (mobius w z) * conj (deriv (mobius w) z) * (c w * Complex.exp (G w z)) := by
   rw [dbar_congr (t3a_glue_eventuallyEq_of_mem hΓD hsep hχ0 hw hz hzw)]
   have hd : DifferentiableAt ℂ (fun y ↦ c w * Complex.exp (G w y)) z :=
@@ -606,7 +606,7 @@ theorem t3a_glue_bound (hΓD : Γ ⊆ 𝔻)
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) (hχb : ∀ z, ‖χc z‖ ≤ 1) {φ : ℂ → ℝ} {K : ℝ}
     (hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K)
     {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻) (hzw : pseudoHyp w z < ε₀) :
-    ‖t3a_glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) ≤
+    ‖t3aGlue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) ≤
       Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) := by
   rw [t3a_glue_eq_of_mem hΓD hsep hχ0 hw hz hzw, norm_mul, mul_pow]
   have h1 : ‖χc (mobius w z)‖ ^ 2 ≤ 1 := by
@@ -627,7 +627,7 @@ theorem t3a_dbar_glue_bound (hΓD : Γ ⊆ 𝔻)
     (hGd : ∀ w ∈ Γ, DifferentiableOn ℂ (G w) {z ∈ 𝔻 | pseudoHyp w z < ε₀})
     (hGb : ∀ w ∈ Γ, ∀ z ∈ 𝔻, pseudoHyp w z < ε₀ → |φ z - φ w - 2 * (G w z).re| ≤ K)
     {w : ℂ} (hw : w ∈ Γ) {z : ℂ} (hz : z ∈ 𝔻) (hzw : pseudoHyp w z < ε₀) :
-    ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) ≤
+    ‖dbar (t3aGlue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) ≤
       Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) / (1 - ‖z‖ ^ 2) ^ 2 := by
   rw [t3a_dbar_glue_eq hΓD hsep hχs hχ0 hGd hw hz hzw, norm_mul, norm_mul, Complex.norm_conj,
     mul_pow, mul_pow]
@@ -767,14 +767,14 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
             (Q / (1 - ‖w‖ ^ 2)) := by
           gcongr
       _ = _ := by rw [hD_def]; field_simp
-  refine ⟨t3a_glue Γ χc G c,
+  refine ⟨t3aGlue Γ χc G c,
     t3a_contDiffOn_glue hΓD hε₀ hsep hχs hχ0 hGd,
     fun w hw ↦ t3a_glue_apply_of_mem hΓD hε₀ hsep hχ1 hχ0 hG0 hw,
     fun w hw ↦ t3a_differentiableOn_glue hΓD hε₀ hsep hχ1 hχ0 hGd hw,
     fun z hz ↦ t3a_dbar_glue_ne_zero hΓD hε₀ hsep hχ1 hχ0 hGd hz, ?_, ?_⟩
   · unfold bergmanNormSq diskSeqNormSq
     refine t3a_lintegral_le_of_forall_pseudoBall hΓc hΓD hε₀ hε₀1 hD
-      (fun z ↦ ‖t3a_glue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
+      (fun z ↦ ‖t3aGlue Γ χc G c z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))
       (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) hA ?_ ?_
     · intro z _ hfar
       rw [t3a_glue_eq_zero_of_far hχ0 fun w hw ↦ by linarith [hfar w hw]]
@@ -786,10 +786,10 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
       nlinarith [Real.exp_pos K, sq_nonneg Cχ]
   · unfold diskSeqNormSq
     refine t3a_lintegral_le_of_forall_pseudoBall hΓc hΓD hε₀ hε₀1 hD
-      (fun z ↦ ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2))
+      (fun z ↦ ‖dbar (t3aGlue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2))
       (fun w ↦ ‖c w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖w‖ ^ 2)) hA ?_ ?_
     · intro z hz hfar
-      by_cases h0 : dbar (t3a_glue Γ χc G c) z = 0
+      by_cases h0 : dbar (t3aGlue Γ χc G c) z = 0
       · simp [h0]
       · exfalso
         obtain ⟨w, hw, -, hzw⟩ := t3a_dbar_glue_ne_zero hΓD hε₀ hsep hχ1 hχ0 hGd hz h0
@@ -797,13 +797,13 @@ theorem t3a_exists_smooth_interpolant {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : G
     · intro w hw z hz hzw
       have hz2 := one_sub_normSq_pos hz
       have hb := t3a_dbar_glue_bound hΓD hsep hχs hχ0 hCχ hGd hGb hw hz hzw (c := c) (φ := φ)
-      have e : ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) =
-          (‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2) /
+      have e : ‖dbar (t3aGlue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) =
+          (‖dbar (t3aGlue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2) /
             (1 - ‖z‖ ^ 2) := by
         field_simp
       rw [e]
       refine hkey w hw z hz hzw _ (by positivity) ?_
-      have hb' : ‖dbar (t3a_glue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2 ≤
+      have hb' : ‖dbar (t3aGlue Γ χc G c) z‖ ^ 2 * Real.exp (-φ z) * (1 - ‖z‖ ^ 2) ^ 2 ≤
           Cχ ^ 2 * Real.exp K * (‖c w‖ ^ 2 * Real.exp (-φ w)) := by
         rw [le_div_iff₀ (by positivity)] at hb
         exact hb
