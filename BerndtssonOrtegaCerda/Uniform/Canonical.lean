@@ -127,7 +127,7 @@ theorem c4_memLp {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) {F : �
     (hfin : (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞) :
     MemLp F 2 (c4_wmeas Ω ψ) := by
   have hF' : AEStronglyMeasurable F (c4_wmeas Ω ψ) := hF.mono_ac c4_wmeas_ac
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hF',
+  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hF',
     ENNReal.toReal_ofNat, c4_lintegral_sq_wmeas hψ]
   exact hfin
 
@@ -135,7 +135,7 @@ theorem c4_lintegral_Lp_lt_top {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurab
     (F : Lp ℂ 2 (c4_wmeas Ω ψ)) :
     (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
   rw [← c4_lintegral_sq_wmeas hψ]
-  have := (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (μ := c4_wmeas Ω ψ) two_ne_zero
+  have := (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (μ := c4_wmeas Ω ψ) two_ne_zero
     ENNReal.ofNat_ne_top (Lp.aestronglyMeasurable F)).1 (Lp.eLpNorm_lt_top F)
   rwa [ENNReal.toReal_ofNat] at this
 
@@ -164,7 +164,7 @@ theorem c4_locallyIntegrableOn {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → �
   have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
   have hfk : AEStronglyMeasurable F (volume.restrict k) := hF.mono_set hkΩ
   have h2 : MemLp F 2 (volume.restrict k) := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
+    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖F z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal c⁻¹ * ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
           refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_

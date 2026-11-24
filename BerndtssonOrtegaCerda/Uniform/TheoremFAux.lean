@@ -74,8 +74,9 @@ theorem tf_locallyIntegrable {ψ₀ : ℂ → ℝ} (hψ₀ : Continuous ψ₀) (
     (hF : AEStronglyMeasurable F volume)
     (hfin : ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-logPoleWeight ψ₀ S z)) < ∞) :
     LocallyIntegrableOn F univ := by
+  have hv : Continuous fun z : ℂ ↦ Real.exp (-(ψ₀ z + ∑ s ∈ S, ‖z - s‖ ^ 2)) := by fun_prop
   refine locallyIntegrableOn_of_lintegral_lt_top isOpen_univ
-    (v := fun z ↦ Real.exp (-(ψ₀ z + ∑ s ∈ S, ‖z - s‖ ^ 2))) (by fun_prop)
+    (v := fun z ↦ Real.exp (-(ψ₀ z + ∑ s ∈ S, ‖z - s‖ ^ 2))) hv.continuousOn
     (fun z _ ↦ Real.exp_pos _) (by rwa [Measure.restrict_univ]) ?_
   rw [Measure.restrict_univ]
   refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hfin
@@ -289,7 +290,8 @@ theorem tf_lintegral_exp_eta (hb : 0 < b) (z₀ : ℂ) :
       fun z ↦ (fun t : ℝ ↦ ((1 + b * t) ^ 2)⁻¹) (‖z - z₀‖ ^ 2) := by
     ext z; exact tf_exp_eta hb z₀ z
   have hint : Integrable (fun z ↦ Real.exp (tf_eta b z₀ z)) := by
-    rw [e]; exact integrable_comp_normSq_sub z₀ hI
+    have h := integrable_comp_normSq_sub z₀ hI
+    rw [e]; exact h
   rw [← ofReal_integral_eq_lintegral_ofReal hint
     (Filter.Eventually.of_forall fun z ↦ (Real.exp_pos _).le), e,
     integral_comp_normSq_sub z₀ hI, tf_etaInt]
@@ -508,10 +510,11 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
   -- `V - v` is weakly holomorphic on `ℂ ∖ S`, and extends across `S`
   have hem' : Measurable (fun z ↦ Real.exp (-ψ' z)) := Real.measurable_exp.comp hψ'm.neg
   have hWfin : ∫⁻ z, ENNReal.ofReal (‖(V - v) z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
-    refine lt_of_le_of_lt ((lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_).trans
-      (tf_lintegral_add_le (F := fun z ↦ ‖V z‖ ^ 2 * Real.exp (-ψ' z))
-        ((hVm.norm.aemeasurable.pow_const 2).mul hem'.aemeasurable)
-        (G := fun z ↦ ‖v z‖ ^ 2 * Real.exp (-ψ' z)) zero_le_two zero_le_two))
+    have hFm : AEMeasurable (fun z ↦ ‖V z‖ ^ 2 * Real.exp (-ψ' z)) volume :=
+      (hVm.norm.aemeasurable.pow_const 2).mul hem'.aemeasurable
+    have hsum := tf_lintegral_add_le (G := fun z ↦ ‖v z‖ ^ 2 * Real.exp (-ψ' z)) hFm
+      zero_le_two zero_le_two
+    refine lt_of_le_of_lt ((lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_).trans hsum)
       (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hVfin,
         ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvfin⟩)
     have := mul_le_mul_of_nonneg_right (tf_norm_sub_sq_le (V z) (v z)) (Real.exp_pos (-ψ' z)).le

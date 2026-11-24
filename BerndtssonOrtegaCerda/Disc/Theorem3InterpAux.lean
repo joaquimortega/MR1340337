@@ -666,7 +666,7 @@ theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countabl
         refine setLIntegral_mono' measurableSet_ball fun z hz ↦ ?_
         by_cases hzw : ∃ w ∈ Γ, pseudoHyp w z < r
         · obtain ⟨w, hw, hzw⟩ := hzw
-          refine le_trans ?_ (le_tsum (⟨w, hw⟩ : Γ))
+          refine le_trans ?_ (le_tsum _ (⟨w, hw⟩ : Γ))
           rw [indicator_of_mem (show z ∈ P w from ⟨hz, hzw⟩)]
           exact ENNReal.ofReal_le_ofReal (h1 w hw z hz hzw)
         · push Not at hzw

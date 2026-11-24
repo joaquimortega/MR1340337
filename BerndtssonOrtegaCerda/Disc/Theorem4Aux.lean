@@ -44,7 +44,7 @@ theorem t4_diskSeqNormSq_le {φ φ' : ℂ → ℝ} {K : ℝ} (hK : ∀ z ∈ �
     diskSeqNormSq φ Γ c ≤ ENNReal.ofReal (Real.exp K) * diskSeqNormSq φ' Γ c := by
   unfold diskSeqNormSq
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun z ↦ ?_
+  refine tsum_le_tsum fun z ↦ ?_
   by_cases hz : (z : ℂ) ∈ 𝔻
   · have h1 := one_sub_normSq_pos hz
     have e : ∀ ψ : ℂ → ℝ, ‖c z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖(z : ℂ)‖ ^ 2) =
