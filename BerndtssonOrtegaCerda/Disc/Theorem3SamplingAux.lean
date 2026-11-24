@@ -37,8 +37,8 @@ theorem t3b_tsupport_dbar_subset (f : ℂ → ℂ) : tsupport (dbar f) ⊆ tsupp
   refine (closure_mono ?_).trans (tsupport_fderiv_subset ℝ (f := f))
   intro z hz
   rw [Function.mem_support] at hz ⊢
-  contrapose! hz
-  simp [dbar, hz]
+  contrapose hz
+  simp_all [dbar]
 
 theorem t3b_tsupport_cplx_subset (g : ℂ → ℝ) : tsupport (cplx g) ⊆ tsupport g := by
   refine closure_mono ?_
@@ -281,11 +281,12 @@ theorem lap_t3bCut {s : ℝ} (hs : 0 < s) (z : ℂ) :
   have hFd2 : ∀ t, HasDerivAt (fun t ↦ -deriv t3bB ((1 - t) / s))
       (deriv (deriv t3bB) ((1 - t) / s) / s) t := by
     intro t
-    have h2 := ((contDiff_deriv_t3bB.differentiable (by simp)) ((1 - t) / s)).hasDerivAt.comp t
-      (hL t)
+    have hd : Differentiable ℝ (deriv t3bB) := contDiff_deriv_t3bB.differentiable (by simp)
+    have h2 : HasDerivAt (fun t : ℝ ↦ deriv t3bB ((1 - t) / s))
+        (deriv (deriv t3bB) ((1 - t) / s) * (-1 / s)) t :=
+      HasDerivAt.comp (h := fun t : ℝ ↦ (1 - t) / s) t (hd ((1 - t) / s)).hasDerivAt (hL t)
     convert h2.neg using 1
-    · ext y; simp
-    · field_simp
+    field_simp
   have hFC : ContDiffAt ℝ 2 F (‖z‖ ^ 2) :=
     (contDiff_const.mul ((contDiff_t3bB.of_le (by simp)).comp
       ((contDiff_const.sub contDiff_id).div_const s))).contDiffAt
@@ -540,7 +541,7 @@ theorem t3b_tsum_eq_sum {Γ : Set ℂ} {T : Finset ℂ} (hT : ↑T ⊆ Γ) {g : 
 theorem t3b_tsum_eq_sum_pseudoBall {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1)
     {z : ℂ} (hz : z ∈ 𝔻) {g : ℂ → ℝ} (hg : ∀ w ∈ Γ, R ≤ pseudoHyp z w → g w = 0) :
     ∑' w : Γ, g w = ∑ w ∈ (hΓ.finite_pseudoBall hR z hz).toFinset, g w :=
-  t3b_tsum_eq_sum (fun _ hw ↦ ((Set.Finite.mem_toFinset _).1 hw).1) fun w hwΓ hwT ↦
+  t3b_tsum_eq_sum (fun _ hw ↦ by simp at hw; exact hw.1) fun w hwΓ hwT ↦
     hg w hwΓ (not_lt.1 fun h ↦ hwT ((Set.Finite.mem_toFinset _).2 ⟨hwΓ, h⟩))
 
 theorem t3b_summable {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R : ℝ} (hR : R < 1) {z : ℂ}
@@ -591,7 +592,7 @@ theorem t3b_eventually_tsum_eq_sum {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {R 
     rw [ContinuousAt, mobius_self, norm_zero] at h
     exact h
   filter_upwards [hc.eventually (gt_mem_nhds hη), isOpen_ball.mem_nhds hz₀] with z hz hzD
-  refine ⟨hzD, t3b_tsum_eq_sum (fun w hw ↦ ((Set.Finite.mem_toFinset _).1 hw).1)
+  refine ⟨hzD, t3b_tsum_eq_sum (fun w hw ↦ by simp at hw; exact hw.1)
     fun w hwΓ hwT ↦ hF w hwΓ z hzD ?_⟩
   have h1 := hfar w hwΓ hwT
   have h2 := pseudoHyp_triangle hz₀ hzD (hΓ.1 hwΓ)
@@ -1076,7 +1077,7 @@ theorem t3b_stepB {φ ψ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ
     rw [lintegral_tsum (f := fun (w : Γ) z ↦ ENNReal.ofReal (F z * t3bBeta ε (mobius w z)))
       fun w ↦ ((hcw w).aemeasurable hDm).ennreal_ofReal]
     rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun w ↦ ?_
+    refine tsum_le_tsum fun w ↦ ?_
     set Δ := {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < ε} with hΔ
     calc ∫⁻ z in 𝔻, ENNReal.ofReal (F z * t3bBeta ε (mobius w z))
         ≤ ∫⁻ z in 𝔻, Δ.indicator (fun z ↦ ENNReal.ofReal c * ENNReal.ofReal (Fφ z)) z := by
@@ -1334,13 +1335,13 @@ theorem t3b_sum_local_estimate {φ : ℂ → ℝ} {Γ : Set ℂ} (hΓ : IsDiskSe
           ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w) * (1 - ‖(w : ℂ)‖ ^ 2)) +
           ENNReal.ofReal (C₂ * ε ^ 4) * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
             ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2))) := by
-        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        refine tsum_le_tsum fun w ↦ ?_
         rw [← ENNReal.ofReal_mul (by positivity)]
         exact hloc h hh w (hΓ.1 w.2) ε hε
     _ = ENNReal.ofReal (C₂ * ε ^ 2) * diskSeqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
           ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
             ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
         rfl
     _ ≤ ENNReal.ofReal (C₂ * ε ^ 2) * diskSeqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
           ((N₁ : ℝ≥0∞) * bergmanNormSq φ h) := by
@@ -1367,7 +1368,7 @@ theorem t3b_upper {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodDiskWeight φ) (h
   calc diskSeqNormSq φ Γ h
       ≤ ∑' w : Γ, ENNReal.ofReal C * ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
           ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) :=
-        ENNReal.tsum_le_tsum fun w ↦ hloc h hh.1 w (hΓ.1 w.2)
+        tsum_le_tsum fun w ↦ hloc h hh.1 w (hΓ.1 w.2)
     _ = ENNReal.ofReal C * ∑' w : Γ, ∫⁻ z in {z ∈ 𝔻 | pseudoHyp w z < 1 / 2},
           ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z) / (1 - ‖z‖ ^ 2)) :=
         ENNReal.tsum_mul_left

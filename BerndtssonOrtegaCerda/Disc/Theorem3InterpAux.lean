@@ -666,7 +666,7 @@ theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countabl
         refine setLIntegral_mono' measurableSet_ball fun z hz ↦ ?_
         by_cases hzw : ∃ w ∈ Γ, pseudoHyp w z < r
         · obtain ⟨w, hw, hzw⟩ := hzw
-          refine le_trans ?_ (ENNReal.le_tsum (⟨w, hw⟩ : Γ))
+          refine le_trans ?_ (le_tsum (⟨w, hw⟩ : Γ))
           rw [indicator_of_mem (show z ∈ P w from ⟨hz, hzw⟩)]
           exact ENNReal.ofReal_le_ofReal (h1 w hw z hz hzw)
         · push Not at hzw
@@ -681,7 +681,7 @@ theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countabl
         rw [lintegral_indicator_const (measurableSet_pseudoBall w r)]
     _ ≤ ∑' w : Γ, ENNReal.ofReal (D * (Real.pi * (r / (1 - r)) ^ 2)) *
           ENNReal.ofReal (A w) := by
-        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        refine tsum_le_tsum fun w ↦ ?_
         have hwD := hΓD w.2
         have hw2 := one_sub_normSq_pos hwD
         have hAw := hA w w.2
