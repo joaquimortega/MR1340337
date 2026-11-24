@@ -109,29 +109,29 @@ theorem ohsawa_ptR_of_mem {δ : ℝ} (hδ : 0 < δ) {ψ : ℂ → ℝ} {γ : ℂ
       (1 + 2 / δ) * (‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
         (1 + δ / 2) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)) := by
   have ht := one_sub_normSq_pos hz
-    rw [ohsawa_dbar_mul_one_sub_normSq hγ, Real.exp_add,
-      Real.exp_neg, Real.exp_log ht]
-    have h1 := ohsawa_norm_sub_sq_le hδ (((1 - ‖z‖ ^ 2 : ℝ) : ℂ) * dbar γ z) (γ z * z)
-    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht] at h1
-    have hw : 0 ≤ Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹ :=
-      mul_nonneg (Real.exp_pos _).le (inv_nonneg.2 ht.le)
-    have h2 : (‖γ z‖ * ‖z‖) ^ 2 ≤ ‖γ z‖ ^ 2 := by
-      rw [mul_pow]
-      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
-      nlinarith [sq_nonneg ‖γ z‖]
-    calc ‖((1 - ‖z‖ ^ 2 : ℝ) : ℂ) * dbar γ z - γ z * z‖ ^ 2 *
-          (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹)
-        ≤ ((1 + 2 / δ) * ((1 - ‖z‖ ^ 2) * ‖dbar γ z‖) ^ 2 +
-            (1 + δ / 2) * (‖γ z‖ * ‖z‖) ^ 2) * (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹) :=
-          mul_le_mul_of_nonneg_right h1 hw
-      _ ≤ ((1 + 2 / δ) * ((1 - ‖z‖ ^ 2) * ‖dbar γ z‖) ^ 2 +
-            (1 + δ / 2) * ‖γ z‖ ^ 2) * (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹) := by
-          refine mul_le_mul_of_nonneg_right ?_ hw
-          have : 0 ≤ 1 + δ / 2 := by positivity
-          nlinarith
-      _ = (1 + 2 / δ) * (‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
-            (1 + δ / 2) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)) := by
-          field_simp
+  rw [ohsawa_dbar_mul_one_sub_normSq hγ, Real.exp_add,
+    Real.exp_neg, Real.exp_log ht]
+  have h1 := ohsawa_norm_sub_sq_le hδ (((1 - ‖z‖ ^ 2 : ℝ) : ℂ) * dbar γ z) (γ z * z)
+  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht] at h1
+  have hw : 0 ≤ Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹ :=
+    mul_nonneg (Real.exp_pos _).le (inv_nonneg.2 ht.le)
+  have h2 : (‖γ z‖ * ‖z‖) ^ 2 ≤ ‖γ z‖ ^ 2 := by
+    rw [mul_pow]
+    have : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+    nlinarith [sq_nonneg ‖γ z‖]
+  calc ‖((1 - ‖z‖ ^ 2 : ℝ) : ℂ) * dbar γ z - γ z * z‖ ^ 2 *
+        (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹)
+      ≤ ((1 + 2 / δ) * ((1 - ‖z‖ ^ 2) * ‖dbar γ z‖) ^ 2 +
+          (1 + δ / 2) * (‖γ z‖ * ‖z‖) ^ 2) * (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹) :=
+        mul_le_mul_of_nonneg_right h1 hw
+    _ ≤ ((1 + 2 / δ) * ((1 - ‖z‖ ^ 2) * ‖dbar γ z‖) ^ 2 +
+          (1 + δ / 2) * ‖γ z‖ ^ 2) * (Real.exp (ψ z) * (1 - ‖z‖ ^ 2)⁻¹) := by
+        refine mul_le_mul_of_nonneg_right ?_ hw
+        have : 0 ≤ 1 + δ / 2 := by positivity
+        nlinarith
+    _ = (1 + 2 / δ) * (‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
+          (1 + δ / 2) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)) := by
+        field_simp
 
 theorem ohsawa_apriori {Ω : Set ℂ} (hΩ : IsOpen Ω) (hΩD : Ω ⊆ 𝔻) {δ : ℝ} (hδ : 0 < δ)
     {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω) (hδψ : ∀ z ∈ Ω, δ ≤ invLap ψ z)
