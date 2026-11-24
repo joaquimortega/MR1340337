@@ -187,6 +187,9 @@ theorem ohsawa_apriori {Ω : Set ℂ} (hΩ : IsOpen Ω) (hΩD : Ω ⊆ 𝔻) {δ
   have hmain : (δ + 1) * ∫ z, ‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2) ≤
       (1 + 2 / δ) * (∫ z, ‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
         (1 + δ / 2) * ∫ z, ‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2) := by
+    have hbd : Integrable fun z ↦ (1 + 2 / δ) * (‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
+        (1 + δ / 2) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)) :=
+      (hb.const_mul _).add (ha.const_mul _)
     calc (δ + 1) * ∫ z, ‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)
         = ∫ z, (δ + 1) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2)) :=
           (integral_const_mul _ _).symm
@@ -195,7 +198,7 @@ theorem ohsawa_apriori {Ω : Set ℂ} (hΩ : IsOpen Ω) (hΩD : Ω ⊆ 𝔻) {δ
       _ ≤ ∫ z, ((1 + 2 / δ) * (‖dbar γ z‖ ^ 2 * (1 - ‖z‖ ^ 2) * Real.exp (ψ z)) +
             (1 + δ / 2) * (‖γ z‖ ^ 2 * Real.exp (ψ z) / (1 - ‖z‖ ^ 2))) :=
           integral_mono_of_nonneg (Filter.Eventually.of_forall fun z ↦ by positivity)
-            ((hb.const_mul _).add (ha.const_mul _)) (Filter.Eventually.of_forall hptR)
+            hbd (Filter.Eventually.of_forall hptR)
       _ = _ := by
           rw [integral_add (hb.const_mul _) (ha.const_mul _), integral_const_mul,
             integral_const_mul]
