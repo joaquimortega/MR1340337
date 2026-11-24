@@ -403,6 +403,119 @@ theorem tf_lintegral_add_le {F G : ℂ → ℝ} (hF : AEMeasurable F volume) {a 
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
 
+/-- The twist factor `e^η` changes the weight additively. -/
+theorem tf_twist_norm_sq (c : ℂ) (a p p' : ℝ) (h : p' = p + a) :
+    ‖c * Complex.exp (a : ℂ)‖ ^ 2 * Real.exp (-p') = ‖c‖ ^ 2 * Real.exp (a - p) := by
+  have hn : ‖Complex.exp (a : ℂ)‖ = Real.exp a := by simp [Complex.norm_exp]
+  rw [norm_mul, hn, h, mul_pow, mul_assoc, sq (Real.exp a), ← Real.exp_add, ← Real.exp_add]
+  congr 2; ring
+
+/-- The twist factor `e^η` against the weights. -/
+theorem tf_twist_mul_exp (a p p' : ℝ) (h : p' = p + a) :
+    Complex.exp (a : ℂ) * ((Real.exp (-p') : ℝ) : ℂ) = ((Real.exp (-p) : ℝ) : ℂ) := by
+  rw [← Complex.ofReal_exp, ← Complex.ofReal_mul, ← Real.exp_add, h]
+  congr 2; ring
+
+/-- A weak solution on `ℂ` has a.e. strongly measurable right-hand side. -/
+theorem tf_aesm_of_sol {u f : ℂ → ℂ} (h : IsWeakDbarSol univ u f) :
+    AEStronglyMeasurable f volume := by
+  have := h.2.1.aestronglyMeasurable
+  rwa [Measure.restrict_univ] at this
+
+/-- Monotonicity of the weighted `L²` norm in the weight. -/
+theorem tf_lintegral_mono_weight {F : ℂ → ℂ} {p q : ℂ → ℝ} (hpq : ∀ z, p z ≤ q z) :
+    ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (p z)) ≤
+      ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (q z)) :=
+  lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hpq z)) (by positivity))
+
+/-- Hörmander's estimate on `ℂ ∖ S` for the weight `logPoleWeight ψ₁ S`. -/
+theorem tf_hormander_off {δ : ℝ} (hδ : 0 < δ) {ψ₁ : ℂ → ℝ} (hψ₁ : ContDiff ℝ 2 ψ₁)
+    {S : Finset ℂ} {g : ℂ → ℂ}
+    (hlap : ∀ z ∈ (↑S : Set ℂ)ᶜ, δ / 2 ≤ lap (logPoleWeight ψ₁ S) z)
+    (hgm : AEStronglyMeasurable g volume) {R : ℝ≥0∞}
+    (hIb : ∫⁻ z, ENNReal.ofReal
+      (‖g z‖ ^ 2 * Real.exp (-logPoleWeight ψ₁ S z) / (δ / 2)) ≤ R) (hR : R < ∞) :
+    ∃ V : ℂ → ℂ, AEStronglyMeasurable V volume ∧ IsWeakDbarSol (↑S : Set ℂ)ᶜ V g ∧
+      ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-logPoleWeight ψ₁ S z)) ≤ R := by
+  have hΩ : IsOpen (↑S : Set ℂ)ᶜ := S.finite_toSet.isClosed.isOpen_compl
+  have hnull : volume (↑S : Set ℂ) = 0 := S.finite_toSet.measure_zero _
+  have hrestr : volume.restrict (↑S : Set ℂ)ᶜ = volume :=
+    Measure.restrict_eq_self_of_ae_mem (compl_mem_ae_iff.2 hnull)
+  obtain ⟨V, hV, hVsol⟩ := hormander (Λ := fun _ ↦ δ / 2) hΩ
+    (tf_contDiffOn_logPoleWeight hψ₁ S) continuousOn_const (fun _ _ ↦ by positivity) hlap
+    (hgm.mono_measure Measure.restrict_le_self) (by rw [hrestr]; exact hIb.trans_lt hR)
+  rw [hrestr] at hV
+  refine ⟨V, ?_, hVsol, hV.trans hIb⟩
+  have := hVsol.1.aestronglyMeasurable
+  rwa [hrestr] at this
+
+/-- The pointwise bound for the right-hand side `f + u ∂̄η` of the twisted problem. -/
+theorem tf_twist_pt_bound {δ x : ℝ} (hδ : 0 < δ) (f u D : ℂ) (hD : ‖D‖ ^ 2 ≤ δ / 8) :
+    ‖f + u * D‖ ^ 2 * Real.exp x / (δ / 2) ≤
+      4 / δ * (‖f‖ ^ 2 * Real.exp x) + 1 / 2 * (‖u‖ ^ 2 * Real.exp x) := by
+  have h1 := tf_norm_add_sq_le f (u * D)
+  have h2 : ‖u * D‖ ^ 2 ≤ ‖u‖ ^ 2 * (δ / 8) := by
+    rw [norm_mul, mul_pow]; exact mul_le_mul_of_nonneg_left hD (sq_nonneg _)
+  calc ‖f + u * D‖ ^ 2 * Real.exp x / (δ / 2)
+      ≤ (2 * ‖f‖ ^ 2 + 2 * (‖u‖ ^ 2 * (δ / 8))) * Real.exp x / (δ / 2) := by
+        gcongr; linarith
+    _ = 4 / δ * (‖f‖ ^ 2 * Real.exp x) + 1 / 2 * (‖u‖ ^ 2 * Real.exp x) := by
+        field_simp; ring
+
+/-- Extension across the poles: if `V` solves `∂̄V = g` off `S`, `v` solves it everywhere, both
+have finite weighted `L²` norm, then `V - v` is a.e. an entire function of finite weighted norm. -/
+theorem tf_exists_entire {ψ₁ : ℂ → ℝ} (hψ₁ : Continuous ψ₁) {S : Finset ℂ} {V v g : ℂ → ℂ}
+    (hVm : AEStronglyMeasurable V volume)
+    (hVfin : ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-logPoleWeight ψ₁ S z)) < ∞)
+    (hvfin : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-logPoleWeight ψ₁ S z)) < ∞)
+    (hVsol : IsWeakDbarSol (↑S : Set ℂ)ᶜ V g) (hvsol : IsWeakDbarSol univ v g) :
+    ∃ H : ℂ → ℂ, DifferentiableOn ℂ H univ ∧ (∀ᵐ z, (V - v) z = H z) ∧
+      ∫⁻ z, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-logPoleWeight ψ₁ S z)) < ∞ := by
+  set ψ' := logPoleWeight ψ₁ S
+  have hψ'm : Measurable ψ' := tf_measurable_logPoleWeight hψ₁ S
+  have hΩ : IsOpen (↑S : Set ℂ)ᶜ := S.finite_toSet.isClosed.isOpen_compl
+  have hem' : Measurable (fun z ↦ Real.exp (-ψ' z)) := Real.measurable_exp.comp hψ'm.neg
+  have hWfin : ∫⁻ z, ENNReal.ofReal (‖(V - v) z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
+    have hFm : AEMeasurable (fun z ↦ ‖V z‖ ^ 2 * Real.exp (-ψ' z)) volume :=
+      (hVm.norm.aemeasurable.pow_const 2).mul hem'.aemeasurable
+    have hsum := tf_lintegral_add_le (G := fun z ↦ ‖v z‖ ^ 2 * Real.exp (-ψ' z)) hFm
+      zero_le_two zero_le_two
+    refine lt_of_le_of_lt ((lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_).trans hsum)
+      (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hVfin,
+        ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvfin⟩)
+    have := mul_le_mul_of_nonneg_right (tf_norm_sub_sq_le (V z) (v z)) (Real.exp_pos (-ψ' z)).le
+    simp only [Pi.sub_apply]
+    linarith
+  have hWsol : IsWeakDbarSol (↑S : Set ℂ)ᶜ (V - v) 0 :=
+    (hVsol.sub (hvsol.mono (subset_univ _))).congr hΩ (fun z _ ↦ by simp)
+  have hWuniv : IsWeakDbarSol univ (V - v) 0 := by
+    refine IsWeakDbarSol.of_diff_finset isOpen_univ (S := S)
+      (by rw [← compl_eq_univ_sdiff]; exact hWsol)
+      ((tf_locallyIntegrable hψ₁ S hVm hVfin).sub hvsol.1)
+      (locallyIntegrable_zero.locallyIntegrableOn _)
+      fun s hs _ ↦ ⟨1, one_pos, fun z _ ↦ rfl, tf_lintegral_div_normSq_lt_top hψ₁ hs hWfin⟩
+  obtain ⟨H, hH, hHae⟩ := hWuniv.exists_holomorphic isOpen_univ
+  rw [Measure.restrict_univ] at hHae
+  refine ⟨H, hH, hHae, lt_of_eq_of_lt (lintegral_congr_ae ?_) hWfin⟩
+  filter_upwards [hHae] with z hz
+  rw [hz]
+
+/-- Absorbing the term `½ ∫ |u|² e^{η-ψ}` in the twisted estimate. -/
+theorem tf_absorb {A Fv : ℝ≥0∞} {δ : ℝ} (hδ : 0 < δ) (hA : A ≠ ∞) (hF : Fv ≠ ∞)
+    (h : A ≤ ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A) :
+    A ≤ ENNReal.ofReal (8 / δ) * Fv := by
+  have hA' : A = ENNReal.ofReal A.toReal := (ENNReal.ofReal_toReal hA).symm
+  have hF' : Fv = ENNReal.ofReal Fv.toReal := (ENNReal.ofReal_toReal hF).symm
+  rw [hA', hF'] at h ⊢
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by norm_num),
+    ← ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have : 8 / δ * Fv.toReal = 2 * (4 / δ * Fv.toReal) := by ring
+  linarith
+
 /-- **Step 1** (the twisted `L²` estimate): if `u` is the canonical solution of `∂̄u = f` for the
 weight `ψ = logPoleWeight ψ₀ S` with `Δψ₀ ≥ δ`, and `η ≤ 0` is a smooth twist with `Δη ≥ -δ/2`
 and `|∂̄η|² ≤ δ/8`, then `∫ |u|² e^{η-ψ} ≤ (8/δ) ∫ |f|² e^{η-ψ}`. -/
@@ -432,28 +545,18 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
   have hψ'eq : ∀ z, ψ' z = ψ z + η z := fun z ↦ by
     simp only [hψ'def, hψdef, logPoleWeight]; ring
   have hψ'm : Measurable ψ' := tf_measurable_logPoleWeight hψ₀'c S
-  have hfm : AEStronglyMeasurable f volume := by
-    have := hsol.2.1.aestronglyMeasurable; rwa [Measure.restrict_univ] at this
+  have hfm : AEStronglyMeasurable f volume := tf_aesm_of_sol hsol
   have hem : Measurable (fun z ↦ Real.exp (η z - ψ z)) :=
     Real.measurable_exp.comp (hηc.measurable.sub hψm)
   -- the twist factor `E = e^η`
-  set E : ℂ → ℂ := fun z ↦ Complex.exp (cplx η z) with hEdef
+  set E : ℂ → ℂ := fun z ↦ Complex.exp (cplx η z)
   have hE : ContDiff ℝ (⊤ : ℕ∞) E := (contDiff_cplx hη).cexp
-  have hEnorm : ∀ z, ‖E z‖ = Real.exp (η z) := fun z ↦ by
-    simp [hEdef, cplx, Complex.norm_exp]
   have hdE : ∀ z, dbar E z = E z * dbar (cplx η) z := fun z ↦
     dbar_cexp ((contDiff_cplx hη).differentiable (by simp) z)
   have hw1 : ∀ z (c : ℂ), ‖c * E z‖ ^ 2 * Real.exp (-ψ' z) =
-      ‖c‖ ^ 2 * Real.exp (η z - ψ z) := by
-    intro z c
-    rw [norm_mul, hEnorm, hψ'eq, mul_pow, mul_assoc, sq (Real.exp (η z)), ← Real.exp_add,
-      ← Real.exp_add]
-    congr 2; ring
-  have hEw : ∀ z, E z * ((Real.exp (-ψ' z) : ℝ) : ℂ) = ((Real.exp (-ψ z) : ℝ) : ℂ) := by
-    intro z
-    change Complex.exp ((η z : ℝ) : ℂ) * _ = _
-    rw [← Complex.ofReal_exp, ← Complex.ofReal_mul, ← Real.exp_add, hψ'eq]
-    congr 2; ring
+      ‖c‖ ^ 2 * Real.exp (η z - ψ z) := fun z c ↦ tf_twist_norm_sq c (η z) (ψ z) (ψ' z) (hψ'eq z)
+  have hEw : ∀ z, E z * ((Real.exp (-ψ' z) : ℝ) : ℂ) = ((Real.exp (-ψ z) : ℝ) : ℂ) := fun z ↦
+    tf_twist_mul_exp (η z) (ψ z) (ψ' z) (hψ'eq z)
   -- the twisted function `v = u e^η` and its equation `∂̄v = g`
   set v : ℂ → ℂ := fun z ↦ u z * E z with hvdef
   set g : ℂ → ℂ := fun z ↦ f z * E z + u z * dbar E z with hgdef
@@ -461,40 +564,22 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
   have hg_eq : ∀ z, g z = (f z + u z * dbar (cplx η) z) * E z := fun z ↦ by
     simp only [hgdef, hdE]; ring
   have hvm : AEStronglyMeasurable v volume := hum.mul hE.continuous.aestronglyMeasurable
-  have hgm : AEStronglyMeasurable g volume := by
-    have := hvsol.2.1.aestronglyMeasurable; rwa [Measure.restrict_univ] at this
+  have hgm : AEStronglyMeasurable g volume := tf_aesm_of_sol hvsol
   have hvA : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-ψ' z)) = A :=
     lintegral_congr fun z ↦ by rw [hvdef]; dsimp only; rw [hw1]
-  have hAfin : A < ∞ := by
-    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hufin
-    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
-    linarith [hη0 z]
+  have hAfin : A < ∞ :=
+    (tf_lintegral_mono_weight (F := u) fun z ↦ by linarith [hη0 z]).trans_lt hufin
   have hvfin : ∫⁻ z, ENNReal.ofReal (‖v z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := hvA ▸ hAfin
   -- Hörmander on `ℂ ∖ S`
-  have hSc : IsClosed (↑S : Set ℂ) := S.finite_toSet.isClosed
-  have hΩ : IsOpen (↑S : Set ℂ)ᶜ := hSc.isOpen_compl
-  have hnull : volume (↑S : Set ℂ) = 0 := S.finite_toSet.measure_zero _
-  have hrestr : volume.restrict (↑S : Set ℂ)ᶜ = volume :=
-    Measure.restrict_eq_self_of_ae_mem (compl_mem_ae_iff.2 hnull)
-  have hψ'C : ContDiffOn ℝ 2 ψ' (↑S : Set ℂ)ᶜ := tf_contDiffOn_logPoleWeight hψ₀'2 S
   have hlap' : ∀ z ∈ (↑S : Set ℂ)ᶜ, δ / 2 ≤ lap ψ' z := by
     intro z hz
     rw [hψ'def, tf_lap_logPoleWeight hψ₀'2 hz, lap_add hψ₀.contDiffAt hη2.contDiffAt]
     linarith [hlap z, hηlap z]
   have hgb : ∀ z, ‖g z‖ ^ 2 * Real.exp (-ψ' z) / (δ / 2) ≤
       4 / δ * (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) +
-        1 / 2 * (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
-    intro z
+        1 / 2 * (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := fun z ↦ by
     rw [hg_eq, hw1]
-    have h1 := tf_norm_add_sq_le (f z) (u z * dbar (cplx η) z)
-    have h2 : ‖u z * dbar (cplx η) z‖ ^ 2 ≤ ‖u z‖ ^ 2 * (δ / 8) := by
-      rw [norm_mul, mul_pow]; gcongr; exact hηd z
-    calc ‖f z + u z * dbar (cplx η) z‖ ^ 2 * Real.exp (η z - ψ z) / (δ / 2)
-        ≤ (2 * ‖f z‖ ^ 2 + 2 * (‖u z‖ ^ 2 * (δ / 8))) * Real.exp (η z - ψ z) / (δ / 2) := by
-          gcongr; linarith
-      _ = 4 / δ * (‖f z‖ ^ 2 * Real.exp (η z - ψ z)) +
-            1 / 2 * (‖u z‖ ^ 2 * Real.exp (η z - ψ z)) := by
-          field_simp; ring
+    exact tf_twist_pt_bound hδ (f z) (u z) _ (hηd z)
   have hIb : ∫⁻ z, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ' z) / (δ / 2)) ≤
       ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A :=
     (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal (hgb z)).trans
@@ -503,48 +588,16 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
   have hRfin : ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A < ∞ :=
     ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hFfin,
       ENNReal.mul_lt_top ENNReal.ofReal_lt_top hAfin⟩
-  obtain ⟨V, hV, hVsol⟩ := hormander (Λ := fun _ ↦ δ / 2) hΩ hψ'C continuousOn_const
-    (fun _ _ ↦ by positivity) hlap' (hgm.mono_measure Measure.restrict_le_self)
-    (by rw [hrestr]; exact hIb.trans_lt hRfin)
-  rw [hrestr] at hV
-  have hVb : ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-ψ' z)) ≤
-      ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A := hV.trans hIb
-  have hVfin : ∫⁻ z, ENNReal.ofReal (‖V z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := hVb.trans_lt hRfin
-  have hVm : AEStronglyMeasurable V volume := by
-    have := hVsol.1.aestronglyMeasurable; rwa [hrestr] at this
+  obtain ⟨V, hVm, hVsol, hVb⟩ := tf_hormander_off hδ hψ₀'2 hlap' hgm hIb hRfin
+  have hVfin := hVb.trans_lt hRfin
   -- `V - v` is weakly holomorphic on `ℂ ∖ S`, and extends across `S`
-  have hem' : Measurable (fun z ↦ Real.exp (-ψ' z)) := Real.measurable_exp.comp hψ'm.neg
-  have hWfin : ∫⁻ z, ENNReal.ofReal (‖(V - v) z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
-    have hFm : AEMeasurable (fun z ↦ ‖V z‖ ^ 2 * Real.exp (-ψ' z)) volume :=
-      (hVm.norm.aemeasurable.pow_const 2).mul hem'.aemeasurable
-    have hsum := tf_lintegral_add_le (G := fun z ↦ ‖v z‖ ^ 2 * Real.exp (-ψ' z)) hFm
-      zero_le_two zero_le_two
-    refine lt_of_le_of_lt ((lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_).trans hsum)
-      (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hVfin,
-        ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvfin⟩)
-    have := mul_le_mul_of_nonneg_right (tf_norm_sub_sq_le (V z) (v z)) (Real.exp_pos (-ψ' z)).le
-    simp only [Pi.sub_apply]
-    linarith
-  have hWsol : IsWeakDbarSol (↑S : Set ℂ)ᶜ (V - v) 0 :=
-    (hVsol.sub (hvsol.mono (subset_univ _))).congr hΩ (fun z _ ↦ by simp)
-  have hWuniv : IsWeakDbarSol univ (V - v) 0 := by
-    refine IsWeakDbarSol.of_diff_finset isOpen_univ (S := S)
-      (by rw [← compl_eq_univ_sdiff]; exact hWsol)
-      ((tf_locallyIntegrable hψ₀'c S hVm hVfin).sub hvsol.1)
-      (locallyIntegrable_zero.locallyIntegrableOn _)
-      fun s hs _ ↦ ⟨1, one_pos, fun z _ ↦ rfl, tf_lintegral_div_normSq_lt_top hψ₀'c hs hWfin⟩
-  obtain ⟨H, hH, hHae⟩ := hWuniv.exists_holomorphic isOpen_univ
-  rw [Measure.restrict_univ] at hHae
+  obtain ⟨H, hH, hHae, hHfin'⟩ := tf_exists_entire hψ₀'c hVm hVfin hvfin hVsol hvsol
   have hHm : AEStronglyMeasurable H volume :=
     (differentiableOn_univ.1 hH).continuous.aestronglyMeasurable
-  have hHfin' : ∫⁻ z, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-ψ' z)) < ∞ := by
-    refine lt_of_eq_of_lt (lintegral_congr_ae ?_) hWfin
-    filter_upwards [hHae] with z hz
-    rw [hz]
   have hHfinψ : (∫⁻ z in univ, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-ψ z))) < ∞ := by
     rw [Measure.restrict_univ]
-    refine lt_of_le_of_lt (lintegral_mono fun z ↦ ENNReal.ofReal_le_ofReal ?_) hHfin'
-    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+    refine (tf_lintegral_mono_weight (F := H) (p := fun z ↦ -ψ z) (q := fun z ↦ -ψ' z)
+      fun z ↦ ?_).trans_lt hHfin'
     rw [hψ'eq]; linarith [hη0 z]
   have horthH := horth H hH hHfinψ
   rw [Measure.restrict_univ] at horthH
@@ -560,17 +613,7 @@ theorem tf_twisted_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finse
     filter_upwards [hHae] with z hz
     rw [← hz, Pi.sub_apply, add_sub_cancel]
   rw [hvA, hVeq] at hmin
-  have hfinal : A ≤ ENNReal.ofReal (4 / δ) * Fv + ENNReal.ofReal (1 / 2) * A := hmin.trans hVb
-  have hA' : A = ENNReal.ofReal A.toReal := (ENNReal.ofReal_toReal hAfin.ne).symm
-  have hF' : Fv = ENNReal.ofReal Fv.toReal := (ENNReal.ofReal_toReal hFfin.ne).symm
-  rw [hA', hF'] at hfinal ⊢
-  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by norm_num),
-    ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfinal
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have : 8 / δ * Fv.toReal = 2 * (4 / δ * Fv.toReal) := by ring
-  linarith
+  exact tf_absorb hδ hAfin.ne hFfin.ne (hmin.trans hVb)
 
 end Step1
 
@@ -691,6 +734,87 @@ theorem tf_sq_le_exp_mul {x p S : ℝ} (hp : p ≤ S) :
 /-- The cut-off of Step 3: `= 1` on `B(z₀, 1/2)`, supported in `B̄(z₀, 3/4)`. -/
 def tf_bump (z₀ : ℂ) : ContDiffBump z₀ := ⟨1 / 2, 3 / 4, by norm_num, by norm_num⟩
 
+/-- Ball inclusions used in Step 3. -/
+theorem tf_ball_subsets {z₀ z : ℂ} (hz : z ∈ ball z₀ (1 / 4)) :
+    closedBall z₀ (3 / 4) ⊆ ball z 1 ∧ ball z (1 / 4) ⊆ ball z₀ (1 / 2) ∧
+      ball z (1 / 4) ⊆ ball z₀ 1 ∧ ball z₀ (1 / 2) ⊆ closedBall z₀ (3 / 4) := by
+  have hdz : dist z z₀ < 1 / 4 := hz
+  have hbz : ball z (1 / 4) ⊆ ball z₀ (1 / 2) := by
+    intro ζ hζ; rw [mem_ball] at hζ ⊢
+    calc dist ζ z₀ ≤ dist ζ z + dist z z₀ := dist_triangle _ _ _
+      _ < 1 / 2 := by linarith
+  refine ⟨?_, hbz, hbz.trans (ball_subset_ball (by norm_num)),
+    (ball_subset_ball (by norm_num)).trans ball_subset_closedBall⟩
+  intro ζ hζ
+  rw [mem_closedBall] at hζ
+  rw [mem_ball]
+  calc dist ζ z ≤ dist ζ z₀ + dist z₀ z := dist_triangle _ _ _
+    _ < 1 := by rw [dist_comm z₀ z]; linarith
+
+/-- The `L²` bound of `H` on `B(z, 1/4)` from `H = u - T` and the bounds on `u` and `T`. -/
+theorem tf_lintegral_H_le {ψ : ℂ → ℝ} {u T H : ℂ → ℂ} {z : ℂ} {Sz M K B : ℝ}
+    (hHae : ∀ᵐ ζ ∂(volume.restrict (ball z (1 / 4))), (u - T) ζ = H ζ)
+    (hψ4 : ∀ ζ ∈ ball z (1 / 4), ψ ζ ≤ Sz) (hT4 : ∀ ζ ∈ ball z (1 / 4), ‖T ζ‖ ≤ 3 * M)
+    (hK : ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) ≤
+      ENNReal.ofReal (K * B ^ 2)) :
+    ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2) ≤
+      ENNReal.ofReal (2 * Real.exp Sz) * ENNReal.ofReal (K * B ^ 2) +
+        ENNReal.ofReal (18 * M ^ 2) * ENNReal.ofReal (Real.pi * (1 / 4) ^ 2) := by
+  calc ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2)
+      ≤ ∫⁻ ζ in ball z (1 / 4), (ENNReal.ofReal (2 * Real.exp Sz) *
+          ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) + ENNReal.ofReal (18 * M ^ 2)) := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [hHae, ae_restrict_mem measurableSet_ball] with ζ hζ hζb
+        rw [← hζ, Pi.sub_apply, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        refine ENNReal.ofReal_le_ofReal ?_
+        have h1 := tf_norm_sub_sq_le (u ζ) (T ζ)
+        have h2 : ‖u ζ‖ ^ 2 ≤ Real.exp Sz * (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) :=
+          tf_sq_le_exp_mul (hψ4 ζ hζb)
+        have h4 : ‖T ζ‖ ^ 2 ≤ (3 * M) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) (hT4 ζ hζb) 2
+        nlinarith
+    _ = ENNReal.ofReal (2 * Real.exp Sz) *
+          (∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ))) +
+        ENNReal.ofReal (18 * M ^ 2) * volume (ball z (1 / 4)) := by
+        rw [lintegral_add_right _ measurable_const,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const]
+    _ ≤ _ := by
+        gcongr
+        exact (volume_ball_complex z (by norm_num)).le
+
+/-- Real arithmetic: the bound for `|H z|²` from the mean value inequality. -/
+theorem tf_Hz_aux {Hn K B Sz M : ℝ} (hM2 : M ^ 2 = B ^ 2 * Real.exp Sz)
+    (hreal : Real.pi * (1 / 4) ^ 2 * Hn ^ 2 ≤
+      2 * Real.exp Sz * (K * B ^ 2) + 18 * M ^ 2 * (Real.pi * (1 / 4) ^ 2)) :
+    Hn ^ 2 ≤ (32 * K / Real.pi + 18) * (B ^ 2 * Real.exp Sz) := by
+  have hpi := Real.pi_pos
+  rw [hM2] at hreal
+  have h1 : Hn ^ 2 ≤ (2 * Real.exp Sz * (K * B ^ 2) +
+      18 * (B ^ 2 * Real.exp Sz) * (Real.pi * (1 / 4) ^ 2)) / (Real.pi * (1 / 4) ^ 2) := by
+    rw [le_div_iff₀ (by positivity)]; linarith
+  refine h1.trans (le_of_eq ?_)
+  field_simp; ring
+
+/-- Real arithmetic: the final pointwise bound for `u = T + H`. -/
+theorem tf_pointwise_arith {K B Sz : ℝ} (hK0 : 0 ≤ K) (hB0 : 0 ≤ B) {uz Tz Hz : ℂ}
+    (hu : uz = Tz + Hz) (hHz : ‖Hz‖ ^ 2 ≤ (32 * K / Real.pi + 18) * (B ^ 2 * Real.exp Sz))
+    (hTz : ‖Tz‖ ^ 2 ≤ 9 * (B ^ 2 * Real.exp Sz)) :
+    ‖uz‖ * Real.exp (-Sz / 2) ≤ Real.sqrt (54 + 64 * K / Real.pi) * B := by
+  have huz : ‖uz‖ ^ 2 ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) := by
+    have := tf_norm_add_sq_le Tz Hz
+    rw [← hu] at this
+    have : 64 * K / Real.pi * (B ^ 2 * Real.exp Sz) =
+        2 * (32 * K / Real.pi * (B ^ 2 * Real.exp Sz)) := by ring
+    nlinarith
+  refine (tf_le_sqrt_of_sq_le (A := (54 + 64 * K / Real.pi) * B ^ 2) (norm_nonneg _) ?_).trans
+    (le_of_eq ?_)
+  · calc ‖uz‖ ^ 2 * Real.exp (-Sz)
+        ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) * Real.exp (-Sz) := by gcongr
+      _ = (54 + 64 * K / Real.pi) * B ^ 2 := by
+        rw [mul_assoc, mul_assoc, ← Real.exp_add]; simp
+  · rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hB0]
+
 /-- **Step 3** (pointwise bound near `z₀`), from the local `L²` bound: write `u = T + H` on
 `B(z₀, 1/2)` with `T = C[χ f]` (Cauchy transform) and `H` holomorphic, and use the mean value
 inequality for `H` on `B(z, 1/4)`. -/
@@ -733,21 +857,7 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
   set Sz := supBall ψ 1 z
   set M := B * Real.exp (Sz / 2) with hM
   have hM0 : 0 ≤ M := by positivity
-  have hdz : dist z z₀ < 1 / 4 := hz
-  -- geometry
-  have hcb : closedBall z₀ (3 / 4) ⊆ ball z 1 := by
-    intro ζ hζ
-    rw [mem_closedBall] at hζ
-    rw [mem_ball]
-    calc dist ζ z ≤ dist ζ z₀ + dist z₀ z := dist_triangle _ _ _
-      _ < 1 := by rw [dist_comm z₀ z]; linarith
-  have hbz : ball z (1 / 4) ⊆ ball z₀ (1 / 2) := by
-    intro ζ hζ; rw [mem_ball] at hζ ⊢
-    calc dist ζ z₀ ≤ dist ζ z + dist z z₀ := dist_triangle _ _ _
-      _ < 1 / 2 := by linarith
-  have hbz1 : ball z (1 / 4) ⊆ ball z₀ 1 := hbz.trans (ball_subset_ball (by norm_num))
-  have hbz3 : ball z₀ (1 / 2) ⊆ closedBall z₀ (3 / 4) :=
-    (ball_subset_ball (by norm_num)).trans ball_subset_closedBall
+  obtain ⟨hcb, hbz, hbz1, hbz3⟩ := tf_ball_subsets hz
   have hψle : ∀ ζ ∈ ball z 1, ψ ζ ≤ Sz := fun ζ hζ ↦ tf_le_supBall hψ₀c S hζ
   -- bounds for `f`, `χ f` and `T`
   have hfle : ∀ ζ ∈ ball z 1, ‖f ζ‖ ≤ M := by
@@ -773,32 +883,8 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
   have hHae2 : ∀ᵐ ζ ∂(volume.restrict (ball z (1 / 4))), (u - T) ζ = H ζ :=
     ae_restrict_of_ae_restrict_of_subset hbz hHae
   have hKB : 0 ≤ K * B ^ 2 := mul_nonneg hK0 (sq_nonneg B)
-  have hint : ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2) ≤
-      ENNReal.ofReal (2 * Real.exp Sz) * ENNReal.ofReal (K * B ^ 2) +
-        ENNReal.ofReal (18 * M ^ 2) * ENNReal.ofReal (Real.pi * (1 / 4) ^ 2) := by
-    calc ∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖H ζ‖ ^ 2)
-        ≤ ∫⁻ ζ in ball z (1 / 4), (ENNReal.ofReal (2 * Real.exp Sz) *
-            ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) + ENNReal.ofReal (18 * M ^ 2)) := by
-          refine lintegral_mono_ae ?_
-          filter_upwards [hHae2, ae_restrict_mem measurableSet_ball] with ζ hζ hζb
-          rw [← hζ, Pi.sub_apply, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_add (by positivity) (by positivity)]
-          refine ENNReal.ofReal_le_ofReal ?_
-          have h1 := tf_norm_sub_sq_le (u ζ) (T ζ)
-          have h2 : ‖u ζ‖ ^ 2 ≤ Real.exp Sz * (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ)) :=
-            tf_sq_le_exp_mul (hψle ζ (ball_subset_ball (by norm_num) hζb))
-          have h4 : ‖T ζ‖ ^ 2 ≤ (3 * M) ^ 2 :=
-            pow_le_pow_left₀ (norm_nonneg _) (hTle ζ (hbz3 (hbz hζb))) 2
-          nlinarith
-      _ = ENNReal.ofReal (2 * Real.exp Sz) *
-            (∫⁻ ζ in ball z (1 / 4), ENNReal.ofReal (‖u ζ‖ ^ 2 * Real.exp (-ψ ζ))) +
-          ENNReal.ofReal (18 * M ^ 2) * volume (ball z (1 / 4)) := by
-          rw [lintegral_add_right _ measurable_const,
-            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const]
-      _ ≤ _ := by
-          gcongr
-          · exact (lintegral_mono_set hbz1).trans hK
-          · exact (volume_ball_complex z (by norm_num)).le
+  have hint := tf_lintegral_H_le hHae2 (fun ζ hζ ↦ hψle ζ (ball_subset_ball (by norm_num) hζ))
+    (fun ζ hζ ↦ hTle ζ (hbz3 (hbz hζ))) ((lintegral_mono_set hbz1).trans hK)
   -- from `ℝ≥0∞` to `ℝ`
   have hreal : Real.pi * (1 / 4) ^ 2 * ‖H z‖ ^ 2 ≤
       2 * Real.exp Sz * (K * B ^ 2) + 18 * M ^ 2 * (Real.pi * (1 / 4) ^ 2) := by
@@ -810,31 +896,12 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
     exact this
   have hM2 : M ^ 2 = B ^ 2 * Real.exp Sz := by
     rw [hM, mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
-  have hpi := Real.pi_pos
-  have hHz : ‖H z‖ ^ 2 ≤ (32 * K / Real.pi + 18) * (B ^ 2 * Real.exp Sz) := by
-    rw [hM2] at hreal
-    have h1 : ‖H z‖ ^ 2 ≤ (2 * Real.exp Sz * (K * B ^ 2) +
-        18 * (B ^ 2 * Real.exp Sz) * (Real.pi * (1 / 4) ^ 2)) / (Real.pi * (1 / 4) ^ 2) := by
-      rw [le_div_iff₀ (by positivity)]; linarith
-    refine h1.trans (le_of_eq ?_)
-    field_simp; ring
+  have hHz := tf_Hz_aux hM2 hreal
   have hTz : ‖T z‖ ^ 2 ≤ 9 * (B ^ 2 * Real.exp Sz) := by
     have := pow_le_pow_left₀ (norm_nonneg _) (hTle z (hbz3 hz2)) 2
     rw [← hM2]; nlinarith
-  have huz : ‖u z‖ ^ 2 ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) := by
-    have e : u z = T z + H z := by rw [← hzH', Pi.sub_apply]; ring
-    have := tf_norm_add_sq_le (T z) (H z)
-    rw [← e] at this
-    have : 64 * K / Real.pi * (B ^ 2 * Real.exp Sz) =
-        2 * (32 * K / Real.pi * (B ^ 2 * Real.exp Sz)) := by ring
-    nlinarith
-  refine (tf_le_sqrt_of_sq_le (A := (54 + 64 * K / Real.pi) * B ^ 2) (norm_nonneg _) ?_).trans
-    (le_of_eq ?_)
-  · calc ‖u z‖ ^ 2 * Real.exp (-Sz)
-        ≤ (54 + 64 * K / Real.pi) * (B ^ 2 * Real.exp Sz) * Real.exp (-Sz) := by gcongr
-      _ = (54 + 64 * K / Real.pi) * B ^ 2 := by
-        rw [mul_assoc, mul_assoc, ← Real.exp_add]; simp
-  · rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hB0]
+  have e : u z = T z + H z := by rw [← hzH', Pi.sub_apply]; ring
+  exact tf_pointwise_arith hK0 hB0 e hHz hTz
 
 /-- A property holding a.e. on every ball `ball a r` holds a.e. (countably many centres). -/
 theorem tf_ae_of_forall_ball {p : ℂ → Prop} {r : ℝ} (hr : 0 < r)
