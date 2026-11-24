@@ -452,7 +452,7 @@ theorem lintegral_le_of_forall_ball {Γ : Set ℂ} (hΓc : Γ.Countable) {r D : 
         refine lintegral_mono fun z ↦ ?_
         by_cases hz : ∃ w ∈ Γ, z ∈ ball w r
         · obtain ⟨w, hw, hzw⟩ := hz
-          refine le_trans ?_ (ENNReal.le_tsum (⟨w, hw⟩ : Γ))
+          refine le_trans ?_ (le_tsum _ (⟨w, hw⟩ : Γ))
           rw [indicator_of_mem hzw]
           exact ENNReal.ofReal_le_ofReal (h1 w hw z hzw)
         · push Not at hz

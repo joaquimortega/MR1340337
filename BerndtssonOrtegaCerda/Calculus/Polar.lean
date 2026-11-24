@@ -35,11 +35,45 @@ namespace BOC
 theorem lintegral_Ioc_periodic {h : ℝ → ℝ≥0∞} {T : ℝ} (hT : 0 < T)
     (hh : Function.Periodic h T) (t s : ℝ) :
     ∫⁻ x in Ioc t (t + T), h x = ∫⁻ x in Ioc s (s + T), h x := by
-  have : VAddInvariantMeasure (AddSubgroup.zmultiples T) ℝ volume :=
-    ⟨fun c s _ => measure_preimage_add _ _ _⟩
-  exact IsAddFundamentalDomain.setLIntegral_eq (G := AddSubgroup.zmultiples T)
-    (isAddFundamentalDomain_Ioc hT t) (isAddFundamentalDomain_Ioc hT s) h
-    hh.map_vadd_zmultiples
+  have hshift : ∀ a : ℝ, ∫⁻ x in Ioc a (a + T), h x = ∫⁻ x in Ioc 0 T, h x := by
+    intro a
+    set k : ℤ := ⌊a / T⌋
+    have hk : (k : ℝ) * T ≤ a ∧ a < (k : ℝ) * T + T := by
+      have h1 := Int.floor_le (a / T)
+      have h2 := Int.lt_floor_add_one (a / T)
+      constructor <;> nlinarith [div_mul_cancel₀ a hT.ne']
+    have hsplit1 : Ioc a (a + T) = Ioc a ((k : ℝ) * T + T) ∪ Ioc ((k : ℝ) * T + T) (a + T) :=
+      (Ioc_union_Ioc_eq_Ioc hk.2.le (by linarith)).symm
+    have hsplit2 : Ioc ((k : ℝ) * T) ((k : ℝ) * T + T) =
+        Ioc ((k : ℝ) * T) a ∪ Ioc a ((k : ℝ) * T + T) :=
+      (Ioc_union_Ioc_eq_Ioc hk.1 hk.2.le).symm
+    have hdisj1 : Disjoint (Ioc a ((k : ℝ) * T + T)) (Ioc ((k : ℝ) * T + T) (a + T)) :=
+      Ioc_disjoint_Ioc_of_le le_rfl
+    have hdisj2 : Disjoint (Ioc ((k : ℝ) * T) a) (Ioc a ((k : ℝ) * T + T)) :=
+      Ioc_disjoint_Ioc_of_le le_rfl
+    have hper_part : ∫⁻ x in Ioc ((k : ℝ) * T + T) (a + T), h x =
+        ∫⁻ x in Ioc ((k : ℝ) * T) a, h x := by
+      rw [← lintegral_indicator measurableSet_Ioc, ← lintegral_indicator measurableSet_Ioc,
+        ← lintegral_add_right_eq_self _ T]
+      congr 1; ext x
+      have : x + T ∈ Ioc ((k : ℝ) * T + T) (a + T) ↔ x ∈ Ioc ((k : ℝ) * T) a := by
+        simp only [mem_Ioc]; constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
+      by_cases hx : x ∈ Ioc ((k : ℝ) * T) a
+      · rw [indicator_of_mem (this.2 hx), indicator_of_mem hx, hh x]
+      · rw [indicator_of_notMem (mt this.1 hx), indicator_of_notMem hx]
+    have hper_full : ∫⁻ x in Ioc ((k : ℝ) * T) ((k : ℝ) * T + T), h x =
+        ∫⁻ x in Ioc 0 T, h x := by
+      rw [← lintegral_indicator measurableSet_Ioc, ← lintegral_indicator measurableSet_Ioc,
+        ← lintegral_add_right_eq_self _ ((k : ℝ) * T)]
+      congr 1; ext x
+      have : x + (k : ℝ) * T ∈ Ioc ((k : ℝ) * T) ((k : ℝ) * T + T) ↔ x ∈ Ioc 0 T := by
+        simp only [mem_Ioc]; constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
+      by_cases hx : x ∈ Ioc 0 T
+      · rw [indicator_of_mem (this.2 hx), indicator_of_mem hx, hh.int_mul k x]
+      · rw [indicator_of_notMem (mt this.1 hx), indicator_of_notMem hx]
+    rw [hsplit1, lintegral_union measurableSet_Ioc hdisj1, hper_part, add_comm,
+      ← lintegral_union measurableSet_Ioc hdisj2, ← hsplit2, hper_full]
+  rw [hshift t, hshift s]
 
 theorem polarCoord_symm_add_eq_circleMap (c : ℂ) (p : ℝ × ℝ) :
     Complex.polarCoord.symm p + c = circleMap c p.1 p.2 := by
@@ -235,7 +269,7 @@ theorem map_normSq_sub_volume (a : ℂ) :
       ENNReal.ofReal Real.pi • volume.restrict (Ioi (0 : ℝ)) := by
   have hφ : Measurable (fun z : ℂ ↦ ‖z - a‖ ^ 2) := by fun_prop
   ext s hs
-  rw [Measure.map_apply hφ hs, Measure.smul_apply, Measure.restrict_apply hs, smul_eq_mul]
+  rw [Measure.map_apply hφ hs, smul_apply, Measure.restrict_apply hs, smul_eq_mul]
   have := lintegral_comp_normSq_sub a (measurable_one.indicator hs)
   rw [lintegral_indicator_one hs, Measure.restrict_apply' measurableSet_Ioi] at this
   rw [← this, ← lintegral_indicator_one (hφ hs)]

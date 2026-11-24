@@ -78,6 +78,99 @@ theorem bk_pointwise {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : 
   simp only [map_add, map_mul, Complex.conj_ofReal]
   ring
 
+private theorem bk_A1_reg {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
+    {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :
+    let A₁ : ℂ → ℂ := fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w)
+    ContDiff ℝ 1 A₁ ∧ HasCompactSupport A₁ ∧ tsupport A₁ ⊆ tsupport γ := by
+  intro A₁
+  have hγ1 : ContDiff ℝ 1 γ := hγ.of_le (by norm_num)
+  have hEΩ : ContDiffOn ℝ 1 (fun w ↦ Complex.exp (cplx ψ w)) Ω :=
+    ((contDiffOn_cplx hψ).of_le (by norm_num)).cexp
+  have hts₁' : tsupport A₁ ⊆ tsupport γ :=
+    tsupport_mul_subset_left.trans tsupport_mul_subset_left
+  refine ⟨contDiff_of_contDiffOn_of_tsupport_subset hΩ
+    ((hγ1.contDiffOn.mul (contDiffOn_conj (contDiff_dbar hγ).contDiffOn)).mul hEΩ)
+    (hts₁'.trans hs), hc.mono' ((subset_tsupport A₁).trans hts₁'), hts₁'⟩
+
+private theorem bk_A2_reg {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
+    {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :
+    let A₂ : ℂ → ℂ := fun w ↦ γ w * conj (dz γ w + γ w * dz (cplx ψ) w) *
+      Complex.exp (cplx ψ w)
+    ContDiff ℝ 1 A₂ ∧ HasCompactSupport A₂ ∧ tsupport A₂ ⊆ tsupport γ := by
+  intro A₂
+  have hγ1 : ContDiff ℝ 1 γ := hγ.of_le (by norm_num)
+  have hEΩ : ContDiffOn ℝ 1 (fun w ↦ Complex.exp (cplx ψ w)) Ω :=
+    ((contDiffOn_cplx hψ).of_le (by norm_num)).cexp
+  have hdzψ : ContDiffOn ℝ 1 (dz (cplx ψ)) Ω := contDiffOn_dz_of_isOpen hΩ (contDiffOn_cplx hψ)
+  have hts₂' : tsupport A₂ ⊆ tsupport γ :=
+    tsupport_mul_subset_left.trans tsupport_mul_subset_left
+  refine ⟨contDiff_of_contDiffOn_of_tsupport_subset hΩ
+    ((hγ1.contDiffOn.mul (contDiffOn_conj
+      ((contDiff_dz hγ).contDiffOn.add (hγ1.contDiffOn.mul hdzψ)))).mul hEΩ)
+    (hts₂'.trans hs), hc.mono' ((subset_tsupport A₂).trans hts₂'), hts₂'⟩
+
+private theorem bk_hpt {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
+    {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ) (hs : tsupport γ ⊆ Ω) (z : ℂ) :
+    ((‖dbar γ z‖ ^ 2 * Real.exp (ψ z) : ℝ) : ℂ) =
+      (((lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) : ℝ) : ℂ) +
+        ((‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z) : ℝ) : ℂ)) +
+      (dbar (fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w)) z -
+        dz (fun w ↦ γ w * conj (dz γ w + γ w * dz (cplx ψ) w) * Complex.exp (cplx ψ w)) z) := by
+  by_cases hz : z ∈ Ω
+  · rw [bk_pointwise hΩ hψ hγ hz]
+    push_cast
+    ring
+  · have hzγ : z ∉ tsupport γ := fun h ↦ hz (hs h)
+    have h1 : z ∉ tsupport (fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w)) :=
+      fun h ↦ hzγ ((tsupport_mul_subset_left.trans tsupport_mul_subset_left) h)
+    have h2 : z ∉ tsupport (fun w ↦
+        γ w * conj (dz γ w + γ w * dz (cplx ψ) w) * Complex.exp (cplx ψ w)) :=
+      fun h ↦ hzγ ((tsupport_mul_subset_left.trans tsupport_mul_subset_left) h)
+    have hg0 : γ z = 0 := image_eq_zero_of_notMem_tsupport hzγ
+    have hdb0 : dbar γ z = 0 := dbar_eq_zero_of_notMem_tsupport hzγ
+    have hdz0 : dz γ z = 0 := dz_eq_zero_of_notMem_tsupport hzγ
+    have hd10 : dbar (fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w)) z = 0 :=
+      dbar_eq_zero_of_notMem_tsupport h1
+    have hd20 : dz (fun w ↦
+        γ w * conj (dz γ w + γ w * dz (cplx ψ) w) * Complex.exp (cplx ψ w)) z = 0 :=
+      dz_eq_zero_of_notMem_tsupport h2
+    simp only [hg0, hdb0, hdz0, hd10, hd20, norm_zero, zero_mul, mul_zero,
+      zero_pow two_ne_zero, add_zero, sub_zero, Complex.ofReal_zero]
+
+private theorem bk_integrable_terms {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ}
+    (hψ : ContDiffOn ℝ 2 ψ Ω) {γ : ℂ → ℂ} (hγ : ContDiff ℝ 2 γ)
+    (hc : HasCompactSupport γ) (hs : tsupport γ ⊆ Ω) :
+    Integrable (fun z ↦ lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) ∧
+    Integrable (fun z ↦ ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z)) := by
+  have hdzψ : ContDiffOn ℝ 1 (dz (cplx ψ)) Ω := contDiffOn_dz_of_isOpen hΩ (contDiffOn_cplx hψ)
+  have hEc : ContinuousOn (fun z ↦ Real.exp (ψ z)) Ω := hψ.continuousOn.rexp
+  refine ⟨integrable_of_continuousOn_of_eq_zero hΩ hc hs
+    (((continuousOn_lap hΩ hψ).mul (hγ.continuous.norm.pow 2).continuousOn).mul hEc)
+    (fun z hz ↦ by simp [image_eq_zero_of_notMem_tsupport hz]),
+    integrable_of_continuousOn_of_eq_zero hΩ hc hs
+      ((((contDiff_dz hγ).continuous.continuousOn.add
+        (hγ.continuous.continuousOn.mul hdzψ.continuousOn)).norm.pow 2).mul hEc)
+      (fun z hz ↦ by simp [image_eq_zero_of_notMem_tsupport hz, dz_eq_zero_of_notMem_tsupport hz])⟩
+
+private theorem integral_eq_add_of_zero_div {T T₁ T₂ : ℂ → ℝ} {D₁ D₂ : ℂ → ℂ}
+    (hi₁ : Integrable T₁) (hi₂ : Integrable T₂) (hd₁ : Integrable D₁) (hd₂ : Integrable D₂)
+    (hpt : ∀ z, (T z : ℂ) = ((T₁ z : ℂ) + (T₂ z : ℂ)) + (D₁ z - D₂ z))
+    (hz₁ : ∫ z, D₁ z = 0) (hz₂ : ∫ z, D₂ z = 0) :
+    ∫ z, T z = (∫ z, T₁ z) + ∫ z, T₂ z := by
+  have h1 : Integrable (fun z ↦ (T₁ z : ℂ)) := Complex.ofRealCLM.integrable_comp hi₁
+  have h2 : Integrable (fun z ↦ (T₂ z : ℂ)) := Complex.ofRealCLM.integrable_comp hi₂
+  have h12 : Integrable (fun z ↦ (T₁ z : ℂ) + (T₂ z : ℂ)) := h1.add h2
+  have hd12 : Integrable (fun z ↦ D₁ z - D₂ z) := hd₁.sub hd₂
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_add, ← integral_complex_ofReal, ← integral_complex_ofReal,
+    ← integral_complex_ofReal]
+  calc ∫ z, (T z : ℂ)
+      = ∫ z, ((T₁ z : ℂ) + (T₂ z : ℂ)) + (D₁ z - D₂ z) := integral_congr_ae (.of_forall hpt)
+    _ = (∫ z, (T₁ z : ℂ) + (T₂ z : ℂ)) + ∫ z, D₁ z - D₂ z := integral_add h12 hd12
+    _ = ((∫ z, (T₁ z : ℂ)) + ∫ z, (T₂ z : ℂ)) + ((∫ z, D₁ z) - ∫ z, D₂ z) := by
+          rw [integral_add h1 h2, integral_sub hd₁ hd₂]
+    _ = (∫ z, (T₁ z : ℂ)) + ∫ z, (T₂ z : ℂ) := by rw [hz₁, hz₂, sub_zero, add_zero]
+
 /-- The Bochner–Kodaira identity (BK), with the intended parenthesisation
 `∫ |∂̄γ|² e^ψ = (∫ Δψ |γ|² e^ψ) + ∫ |∂γ + γ ∂ψ|² e^ψ`. -/
 theorem apriori_identity' {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (hψ : ContDiffOn ℝ 2 ψ Ω)
@@ -85,67 +178,18 @@ theorem apriori_identity' {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} (h
     ∫ z, ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) =
       (∫ z, lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z)) +
         ∫ z, ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z) := by
-  set A₁ : ℂ → ℂ := fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w) with hA₁def
-  set A₂ : ℂ → ℂ := fun w ↦ γ w * conj (dz γ w + γ w * dz (cplx ψ) w) *
-    Complex.exp (cplx ψ w) with hA₂def
-  have hγ1 : ContDiff ℝ 1 γ := hγ.of_le (by norm_num)
-  have hEΩ : ContDiffOn ℝ 1 (fun w ↦ Complex.exp (cplx ψ w)) Ω :=
-    ((contDiffOn_cplx hψ).of_le (by norm_num)).cexp
-  have hdzψ : ContDiffOn ℝ 1 (dz (cplx ψ)) Ω := contDiffOn_dz_of_isOpen hΩ (contDiffOn_cplx hψ)
-  have hts₁' : tsupport A₁ ⊆ tsupport γ :=
-    tsupport_mul_subset_left.trans tsupport_mul_subset_left
-  have hts₂' : tsupport A₂ ⊆ tsupport γ :=
-    tsupport_mul_subset_left.trans tsupport_mul_subset_left
-  have hA₁ : ContDiff ℝ 1 A₁ := contDiff_of_contDiffOn_of_tsupport_subset hΩ
-    ((hγ1.contDiffOn.mul (contDiffOn_conj (contDiff_dbar hγ).contDiffOn)).mul hEΩ)
-    (hts₁'.trans hs)
-  have hA₂ : ContDiff ℝ 1 A₂ := contDiff_of_contDiffOn_of_tsupport_subset hΩ
-    ((hγ1.contDiffOn.mul (contDiffOn_conj
-      ((contDiff_dz hγ).contDiffOn.add (hγ1.contDiffOn.mul hdzψ)))).mul hEΩ)
-    (hts₂'.trans hs)
-  have hc₁ : HasCompactSupport A₁ := hc.mono' ((subset_tsupport A₁).trans hts₁')
-  have hc₂ : HasCompactSupport A₂ := hc.mono' ((subset_tsupport A₂).trans hts₂')
-  set T : ℂ → ℝ := fun z ↦ ‖dbar γ z‖ ^ 2 * Real.exp (ψ z) with hT
-  set T₁ : ℂ → ℝ := fun z ↦ lap ψ z * ‖γ z‖ ^ 2 * Real.exp (ψ z) with hT₁
-  set T₂ : ℂ → ℝ := fun z ↦ ‖dz γ z + γ z * dz (cplx ψ) z‖ ^ 2 * Real.exp (ψ z) with hT₂
-  have hpt : ∀ z, (T z : ℂ) = ((T₁ z : ℂ) + (T₂ z : ℂ)) + (dbar A₁ z - dz A₂ z) := by
-    intro z
-    by_cases hz : z ∈ Ω
-    · rw [bk_pointwise hΩ hψ hγ hz]
-      simp only [T, T₁, T₂]
-      push_cast
-      ring
-    · have hzγ : z ∉ tsupport γ := fun h ↦ hz (hs h)
-      have h1 : z ∉ tsupport A₁ := fun h ↦ hzγ (hts₁' h)
-      have h2 : z ∉ tsupport A₂ := fun h ↦ hzγ (hts₂' h)
-      simp [T, T₁, T₂, image_eq_zero_of_notMem_tsupport hzγ, dbar_eq_zero_of_notMem_tsupport hzγ,
-        dz_eq_zero_of_notMem_tsupport hzγ, dbar_eq_zero_of_notMem_tsupport h1,
-        dz_eq_zero_of_notMem_tsupport h2]
-  have hEc : ContinuousOn (fun z ↦ Real.exp (ψ z)) Ω := hψ.continuousOn.rexp
-  have hi₁ : Integrable T₁ := by
-    refine integrable_of_continuousOn_of_eq_zero hΩ hc hs ?_ fun z hz ↦ ?_
-    · exact ((continuousOn_lap hΩ hψ).mul (hγ.continuous.norm.pow 2).continuousOn).mul hEc
-    · simp [T₁, image_eq_zero_of_notMem_tsupport hz]
-  have hi₂ : Integrable T₂ := by
-    refine integrable_of_continuousOn_of_eq_zero hΩ hc hs ?_ fun z hz ↦ ?_
-    · exact (((contDiff_dz hγ).continuous.continuousOn.add
-        (hγ.continuous.continuousOn.mul hdzψ.continuousOn)).norm.pow 2).mul hEc
-    · simp [T₂, image_eq_zero_of_notMem_tsupport hz, dz_eq_zero_of_notMem_tsupport hz]
-  have hd₁ : Integrable (dbar A₁) :=
+  obtain ⟨hA₁, hc₁, -⟩ := bk_A1_reg hΩ hψ hγ hc hs
+  obtain ⟨hA₂, hc₂, -⟩ := bk_A2_reg hΩ hψ hγ hc hs
+  obtain ⟨hi₁, hi₂⟩ := bk_integrable_terms hΩ hψ hγ hc hs
+  have hd₁ : Integrable (dbar fun w ↦ γ w * conj (dbar γ w) * Complex.exp (cplx ψ w)) :=
     (continuousOn_univ.1 (continuousOn_dbar isOpen_univ hA₁.contDiffOn)
       ).integrable_of_hasCompactSupport (hasCompactSupport_dbar hc₁)
-  have hd₂ : Integrable (dz A₂) :=
+  have hd₂ : Integrable (dz fun w ↦
+      γ w * conj (dz γ w + γ w * dz (cplx ψ) w) * Complex.exp (cplx ψ w)) :=
     (continuousOn_univ.1 (continuousOn_dz isOpen_univ hA₂.contDiffOn)
       ).integrable_of_hasCompactSupport (hasCompactSupport_dz hc₂)
-  rw [← Complex.ofReal_inj, Complex.ofReal_add, ← integral_complex_ofReal,
-    ← integral_complex_ofReal, ← integral_complex_ofReal]
-  have hfun : (fun z ↦ (T z : ℂ)) = fun z ↦ ((T₁ z : ℂ) + (T₂ z : ℂ)) + (dbar A₁ z - dz A₂ z) :=
-    funext hpt
-  have hi₁₂ : Integrable fun z ↦ (T₁ z : ℂ) + (T₂ z : ℂ) := hi₁.ofReal.add hi₂.ofReal
-  have hd₁₂ : Integrable fun z ↦ dbar A₁ z - dz A₂ z := hd₁.sub hd₂
-  rw [hfun, integral_add hi₁₂ hd₁₂,
-    integral_add hi₁.ofReal hi₂.ofReal, integral_sub hd₁ hd₂, integral_dbar_eq_zero hA₁ hc₁,
-    integral_dz_eq_zero hA₂ hc₂, sub_zero, add_zero]
+  exact integral_eq_add_of_zero_div hi₁ hi₂ hd₁ hd₂ (bk_hpt hΩ hψ hγ hs)
+    (integral_dbar_eq_zero hA₁ hc₁) (integral_dz_eq_zero hA₂ hc₂)
 
 /-- The Bochner–Kodaira identity (BK) of `blueprint/M09_Hormander.md`.  (The scaffold version of
 this statement omitted the parentheses around the first summand, so that it parsed as

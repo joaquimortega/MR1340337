@@ -122,7 +122,7 @@ theorem seqNormSq_le_of_abs_sub_le {φ φ' : ℂ → ℝ} {K : ℝ} (hK : ∀ z,
     seqNormSq φ Γ c ≤ ENNReal.ofReal (Real.exp K) * seqNormSq φ' Γ c := by
   unfold seqNormSq
   rw [← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun z ↦ ofReal_mul_exp_le (by positivity) (hK z)
+  exact tsum_le_tsum fun z ↦ ofReal_mul_exp_le (by positivity) (hK z)
 
 theorem memFock_of_abs_sub_le {φ φ' : ℂ → ℝ} {K : ℝ} (hK : ∀ z, |φ z - φ' z| ≤ K)
     {f : ℂ → ℂ} (hf : MemFock φ' f) : MemFock φ f :=

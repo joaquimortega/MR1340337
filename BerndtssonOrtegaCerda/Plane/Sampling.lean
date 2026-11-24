@@ -357,7 +357,7 @@ theorem upper_sampling {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : GoodWeight φ) (
   calc seqNormSq φ Γ h
       ≤ ∑' w : Γ, ENNReal.ofReal c *
           ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = ENNReal.ofReal c * ∑' w : Γ,
           ∫⁻ z in Metric.ball (w : ℂ) s, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) :=
         ENNReal.tsum_mul_left
@@ -404,7 +404,7 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
     (z - w))) (fun w ↦ ((hU.mul (hβc.comp (continuous_id.sub continuous_const))
     ).measurable.ennreal_ofReal).aemeasurable)]
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun w ↦ ?_
+  refine tsum_le_tsum fun w ↦ ?_
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator measurableSet_ball]
   refine lintegral_mono fun z ↦ ?_
   by_cases hz : z ∈ Metric.ball (w : ℂ) ε
@@ -580,13 +580,13 @@ theorem sum_local_estimate {φ : ℂ → ℝ} {Γ : Set ℂ} {C₂ : ℝ} {N₁ 
       ≤ ∑' w : Γ, (ENNReal.ofReal (C₂ * ε ^ 2) *
           ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-φ w)) + ENNReal.ofReal (C₂ * ε ^ 4) *
           ∫⁻ z in Metric.ball (w : ℂ) 1, ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z))) := by
-        refine ENNReal.tsum_le_tsum fun w ↦ ?_
+        refine tsum_le_tsum fun w ↦ ?_
         rw [← ENNReal.ofReal_mul (by positivity)]
         exact hloc h hh w ε hε
     _ = ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
           ∑' w : Γ, ∫⁻ z in Metric.ball (w : ℂ) 1,
             ENNReal.ofReal (‖h z‖ ^ 2 * Real.exp (-φ z)) := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
         rfl
     _ ≤ ENNReal.ofReal (C₂ * ε ^ 2) * seqNormSq φ Γ h + ENNReal.ofReal (C₂ * ε ^ 4) *
           ((N₁ : ℝ≥0∞) * fockNormSq φ h) := by

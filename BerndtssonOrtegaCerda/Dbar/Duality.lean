@@ -124,7 +124,7 @@ theorem locallyIntegrableOn_of_lintegral_lt_top {Ω : Set ℂ} (hΩ : IsOpen Ω)
   have hfk : AEStronglyMeasurable f (volume.restrict k) := hf.mono_set hkΩ
   have h2 : MemLp f 2 (volume.restrict k) := by
     rw [memLp_iff,
-      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖f z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal (v z₀)⁻¹ * ENNReal.ofReal (‖f z‖ ^ 2 * v z) := by
           refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_
@@ -206,8 +206,8 @@ theorem enorm_dbarOp {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : Co
     ‖dbarOp hΩ hw hw0 γ‖ₑ =
       (∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / w z)) ^ (1 / 2 : ℝ) := by
   have hm := memLp_wfac_dbar hΩ hw hw0 γ.2
-  rw [Lp.enorm_def, dbarOp_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp hm),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm.aestronglyMeasurable,
+  rw [Lp.eNorm_def, dbarOp_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp hm),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm.aestronglyMeasurable,
     ENNReal.toReal_ofNat]
   congr 1
   refine setLIntegral_congr_fun hΩ.measurableSet fun z hz ↦ ?_
@@ -310,17 +310,17 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
             image_eq_zero_of_notMem_tsupport fun h ↦ hz (hs h), mul_zero]
       rw [this, aestronglyMeasurable_indicator_iff hΩ.measurableSet]
       exact hg.mul hγd.continuous.aestronglyMeasurable
-    · rw [hasFiniteIntegral_iff_enorm]
-      exact (hHolder γ).trans_lt (ENNReal.mul_lt_top hXlt enorm_lt_top)
+    · rw [hasFiniteIntegral_iff_eNorm]
+      exact (hHolder γ).trans_lt (ENNReal.mul_lt_top hXlt eNorm_lt_top)
   set ℓ := ellOp g hint
   set C := (X ^ (1 / 2 : ℝ)).toReal
   have hbound : ∀ γ, ‖ℓ γ‖ ≤ C * ‖A γ‖ := by
     intro γ
-    rw [← toReal_enorm (ℓ γ), ← toReal_enorm (A γ), ← ENNReal.toReal_mul]
-    refine ENNReal.toReal_mono (ENNReal.mul_ne_top hXlt.ne enorm_ne_top) ?_
+    rw [← toReal_eNorm (ℓ γ), ← toReal_eNorm (A γ), ← ENNReal.toReal_mul]
+    refine ENNReal.toReal_mono (ENNReal.mul_ne_top hXlt.ne eNorm_ne_top) ?_
     show ‖-∫ z, g z * (γ : ℂ → ℂ) z‖ₑ ≤ _
-    rw [enorm_neg]
-    exact (enorm_integral_le_lintegral_enorm _).trans (hHolder γ)
+    rw [eNorm_neg]
+    exact (eNorm_integral_le_lintegral_eNorm _).trans (hHolder γ)
   obtain ⟨u, hu, hul⟩ := exists_inner_eq_of_bound A ℓ ENNReal.toReal_nonneg hbound
   set U : ℂ → ℂ := Ω.indicator (fun z ↦ wfac w z * conj (u z)) with hU
   have hUbound : ∫⁻ z in Ω, ENNReal.ofReal (‖U z‖ ^ 2 * w z) ≤ X := by
@@ -333,7 +333,7 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
       congr 1
       field_simp [(hw0 z hz).ne']
     have h2 : ∫⁻ z in Ω, ‖u z‖ₑ ^ (2 : ℝ) = ‖u‖ₑ ^ (2 : ℝ) := by
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' (by norm_num), Lp.enorm_def,
+      rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' (by norm_num), Lp.eNorm_def,
         eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top (Lp.aestronglyMeasurable u),
         ENNReal.toReal_ofNat]
     have h3 : ‖u‖ₑ ≤ X ^ (1 / 2 : ℝ) := by
