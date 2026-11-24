@@ -78,6 +78,46 @@ lake build
 
 Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832 with the lint fixes of commit `c8916e6`, see `OrtegaCerdaMultipliers/VENDORED.md`; same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
 
+## Quality pass (Tau Ceti filters)
+
+Mechanical filters, all passing on the final tree:
+
+- no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
+  anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 14 main results of
+  `comparator/config.json`: `propext`, `Classical.choice`, `Quot.sound`;
+- `lake build OrtegaCerdaMultipliers BerndtssonOrtegaCerda Challenge Solution` with the Mathlib
+  standard linter set on `BerndtssonOrtegaCerda` (`weak.linter.mathlibStandardSet`,
+  `unusedVariables.analyzeTactics`, `longFile = 1500`): **0 errors, 0 warnings, 0 infos** (only the
+  `sorry` warnings of `Challenge.lean`); every file has the copyright header and a module
+  docstring; longest file 1483 lines;
+- Mathlib environment linters (`#lint in BerndtssonOrtegaCerda`, 15 linters incl. `docBlame`,
+  `unusedArguments`, `defsWithUnderscore`): **0 errors in 1006 declarations**;
+- no declaration is longer than 100 lines (989 declarations; 52 of 51-100 lines remain).
+
+Not applied (or only partly):
+
+- Tau Ceti requires every file to be a `module`; here only `Defs.lean` is (it must be, for the
+  comparator challenge); the proof files use plain `import`.
+- No hypothesis of a main theorem was dropped (the frozen statements are kept for fidelity).
+- `scripts/make_challenge.py` now accepts the copyright header in front of the `module` line of
+  `Defs.lean` (`Challenge.lean` is `Defs.lean` verbatim).
+
+```
+Quality pass:
+- Q1 Mathlib duplicates: checked — no restatement of a Mathlib lemma among the project lemmas with
+  proofs of at most 4 lines (the few `simp`-closable ones are kept as named API).
+- Q2 project duplicates: changed — `t6_finite_step` and `t6u_finite_step` shared ~120 identical
+  lines; they now share the lemmas `t6_exists_eps`, `t6_exists_local_G`, `t6_glue_props`,
+  `t6_g_props`, `t6_norm_g_bound`, `t6_interp_at_nodes`, `t6_bound_of_ae`, `t6_exists_holo_diff`;
+  the tsum bounds and summability of the sampling kernels `t3bBeta`/`t3bKappa` (copied between
+  `theorem3b` and `t3b_stepB`) are now `t3b_tsum_beta_le`, `t3b_tsum_kappa_le`, `t3b_summable_*`.
+- Q3 hypotheses: checked — `unusedArguments` reports nothing; unused `have`/`set ... with`
+  bindings were removed throughout; hypotheses of the main theorems are frozen.
+- Q4 section variables: checked — no declaration picks up an unused `variable`.
+- Q5 proofs: changed — all 13 declarations over 100 lines (up to 228) were split into helper
+  lemmas; no declaration now exceeds 100 lines.
+```
+
 ## License
 
 Apache License 2.0 (see `LICENSE`), the same license as Mathlib.
