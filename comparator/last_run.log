@@ -1,25 +1,26 @@
 Resolving dependencies
 Building Challenge
-⚠ [9047/9048] Replayed Challenge
-warning: Challenge.lean:324:8: declaration uses `sorry`
-warning: Challenge.lean:334:8: declaration uses `sorry`
-warning: Challenge.lean:338:8: declaration uses `sorry`
-warning: Challenge.lean:342:8: declaration uses `sorry`
-warning: Challenge.lean:346:8: declaration uses `sorry`
-warning: Challenge.lean:350:8: declaration uses `sorry`
-warning: Challenge.lean:361:8: declaration uses `sorry`
-warning: Challenge.lean:365:8: declaration uses `sorry`
-warning: Challenge.lean:369:8: declaration uses `sorry`
-warning: Challenge.lean:373:8: declaration uses `sorry`
+⚠ [18250/18252] Replayed Challenge
+warning: Challenge.lean:329:8: declaration uses `sorry`
+warning: Challenge.lean:339:8: declaration uses `sorry`
+warning: Challenge.lean:343:8: declaration uses `sorry`
+warning: Challenge.lean:347:8: declaration uses `sorry`
+warning: Challenge.lean:351:8: declaration uses `sorry`
+warning: Challenge.lean:355:8: declaration uses `sorry`
+warning: Challenge.lean:366:8: declaration uses `sorry`
+warning: Challenge.lean:370:8: declaration uses `sorry`
+warning: Challenge.lean:374:8: declaration uses `sorry`
 warning: Challenge.lean:378:8: declaration uses `sorry`
 warning: Challenge.lean:383:8: declaration uses `sorry`
-warning: Challenge.lean:389:8: declaration uses `sorry`
+warning: Challenge.lean:388:8: declaration uses `sorry`
 warning: Challenge.lean:394:8: declaration uses `sorry`
-Build completed successfully (9048 jobs).
+warning: Challenge.lean:399:8: declaration uses `sorry`
+Build completed successfully (18252 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution
-Build completed successfully (9130 jobs).
+Build completed successfully (18416 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!
+exit=0

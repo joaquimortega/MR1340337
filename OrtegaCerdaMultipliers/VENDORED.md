@@ -17,3 +17,12 @@ To update it, copy `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` f
 Only `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean` imports it.
 
 **Note (2026-11-02).** From MR1949832 commit `503f1af` on, `OrtegaCerdaMultipliers` also imports a vendored subset of the library `OrtegaCerdaSeip` (github.com/joaquimortega/MR1682065), which proves `OC.TheoremOCS` and makes MR1949832's Theorem 3 unconditional. A refresh of this copy from such a commit must also copy `OrtegaCerdaSeip/` and `OrtegaCerdaSeip.lean` and declare that library in `lakefile.toml`. The copy here (`4aa833e`) predates that change and is sufficient for this project, which only uses `OC.theorem2_uniform`.
+
+## Compatibility update for Lean/Mathlib v4.36.0 (2026-11-25)
+
+The files were brought to Lean/Mathlib v4.36.0 with the port made upstream (MR1949832, commit
+`be11cad`, the last commit before that project's final quality pass): every file identical to
+`c8916e6` was replaced by its ported version, and the port diff was applied to `Theorem3.lean` by
+a 3-way merge. The changes are mechanical (deprecation renames, elaboration-order and timeout
+fixes; the two `set_option maxHeartbeats` were removed by restructuring the proofs); no
+statement changed.

@@ -43,3 +43,12 @@ import BerndtssonOrtegaCerda.Uniform.TheoremFProof
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Main
+
+/-!
+# Berndtsson – Ortega-Cerdà (1995): root module
+
+Imports every module of the formalization of B. Berndtsson, J. Ortega-Cerdà, *On interpolation
+and sampling in Hilbert spaces of analytic functions*, J. Reine Angew. Math. 464 (1995), 109–128.
+The main results and their Lean names are listed in `README.md`; their statements are collected
+in `comparator/statements.lean`.
+-/

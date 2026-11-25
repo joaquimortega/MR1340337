@@ -54,7 +54,7 @@ Proving Theorem G would need [Be2]'s estimates for the ∂̄-Neumann kernel. The
 
 **Main divergence:** weights are assumed `C²`. For Theorems 1–2 the paper allows any subharmonic weight with bounded Laplacian; Theorems 3–4 already assume `C²` in the paper.
 
-See `formalization.yaml` for the full list of divergences and techniques, and `NOTEBOOK.md` for the errata and clarifications found in the source.
+See `formalization.yaml` for the full list of divergences and techniques, and `NOTEBOOK.md` for the errata and clarifications found in the source. A corrected version of the paper, with these corrections incorporated, is in [`fixed/fixed.pdf`](fixed/fixed.pdf).
 
 ## Layout
 
@@ -62,10 +62,11 @@ See `formalization.yaml` for the full list of divergences and techniques, and `N
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module. Each has a detailed proof, the Lean statements and explicit dependencies. Start with `blueprint/README.md`. |
 | `BerndtssonOrtegaCerda/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 15,400 lines; 39 files). |
+| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 16,300 lines; 41 files). |
 | `BerndtssonOrtegaCerda/Main.lean` | Re-exports the main theorems. |
 | `Challenge.lean`, `Solution.lean`, `comparator/` | The self-contained statement file and the comparator setup (`comparator/README.md`). |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and observations from the implementation (I-xx). |
+| `fixed/fixed.pdf` | The corrected paper (its TeX source and the version with the changes marked are kept locally). |
 | `formalization.yaml` | Metadata in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format. |
 | `scripts/` | `make_challenge.py` (regenerates `Challenge.lean`) and `new_worktree.sh` (used during development). |
 
@@ -76,11 +77,14 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.35.0, Mathlib v4.35.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832 with the lint fixes of commit `c8916e6`, see `OrtegaCerdaMultipliers/VENDORED.md`; same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
+Toolchain: Lean v4.36.0, Mathlib v4.36.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832 with the lint fixes of commit `c8916e6` and the v4.36.0 port of commit `be11cad`, see `OrtegaCerdaMultipliers/VENDORED.md`; same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
 
 ## Quality pass (Tau Ceti filters)
 
-Mechanical filters, all passing on the final tree:
+Final pass (November 2026, after the port to Lean/Mathlib v4.36.0) on the project's own library
+`BerndtssonOrtegaCerda`; the vendored `OrtegaCerdaMultipliers/` was outside it (it is a
+port-only copy of the upstream library, which had its own pass). Mechanical filters, all passing
+on the final tree:
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
   anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 14 main results of

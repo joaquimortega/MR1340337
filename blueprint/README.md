@@ -1,6 +1,6 @@
 # Blueprint: Berndtsson – Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions* (Crelle 464, 1995)
 
-This directory is the plan of the Lean 4 / Mathlib formalization. Each module `Mxx_*.md` has three parts:
+This directory is the plan of the Lean 4 / Mathlib formalization (written for Lean/Mathlib v4.35.0; the project now builds with v4.36.0. The final quality pass split long proofs, merged duplicated auxiliary lemmas and renamed some auxiliary definitions to lowerCamelCase; the code is authoritative). Each module `Mxx_*.md` has three parts:
 
 * a detailed mathematical proof, more detailed than the paper;
 * the Lean statements, copied from the scaffold file `BerndtssonOrtegaCerda/...lean`;

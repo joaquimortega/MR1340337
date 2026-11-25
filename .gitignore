@@ -6,3 +6,5 @@
 1995ReineAngewMath.pdf
 10.1515_crll.1995.464.109.pdf
 *.pdf
+# ...except the corrected paper (its sources and marked versions stay local)
+!fixed/fixed.pdf
