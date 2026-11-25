@@ -250,7 +250,7 @@ theorem t4_setup {τ R : ℝ} (hτ0 : 0 ≤ τ) (hτ : τ < 1) (hR0 : 0 < R) (hR
     ∃ ρ₁ : ℝ, R < ρ₁ ∧ ρ₁ < 1 ∧ ∀ z ζ : ℂ, ‖z‖ < R → ζ ∈ 𝔻 → ‖mobius z ζ‖ ^ 2 ≤ τ →
       ‖ζ‖ ≤ ρ₁ := by
   refine ⟨1 - (1 - R ^ 2) * (1 - τ) / 8, ?_, ?_, fun z ζ hz hζ h ↦ ?_⟩
-  · have _ : (1 - R ^ 2) * (1 - τ) = (1 - R) * ((1 + R) * (1 - τ)) := by ring
+  · have : (1 - R ^ 2) * (1 - τ) = (1 - R) * ((1 + R) * (1 - τ)) := by ring
     have h1 : (1 + R) * (1 - τ) < 8 := by nlinarith
     have h2 : (1 - R) * ((1 + R) * (1 - τ)) < (1 - R) * 8 :=
       mul_lt_mul_of_pos_left h1 (by linarith)
@@ -577,7 +577,7 @@ theorem t4_green (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
       by_cases hζ𝔻 : ζ ∈ 𝔻
       · rw [indicator_of_mem hζ𝔻, hL0 ζ hζ𝔻 hρ]; ring
       · rw [indicator_of_notMem hζ𝔻, mul_zero]
-    · have _ : ‖ζ‖ ≤ ρ₁ := not_lt.1 hρ
+    · have : ‖ζ‖ ≤ ρ₁ := not_lt.1 hρ
       have hζ𝔻 : ζ ∈ 𝔻 := mem_disc_iff_norm_lt_one.2 (by linarith)
       have hev : g =ᶠ[𝓝 ζ] fun x ↦ t4Rad κ (mobius z x) := by
         filter_upwards [t4_eventually_eq_one hχ1 (show ‖ζ‖ < (1 + ρ₁) / 2 by linarith)]
