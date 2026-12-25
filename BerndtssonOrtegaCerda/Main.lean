@@ -8,6 +8,7 @@ import BerndtssonOrtegaCerda.Plane.Sampling
 import BerndtssonOrtegaCerda.Plane.Interpolation
 import BerndtssonOrtegaCerda.Plane.Averaged
 import BerndtssonOrtegaCerda.Disc.Ohsawa
+import BerndtssonOrtegaCerda.Disc.OhsawaGeneral
 import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4
 import BerndtssonOrtegaCerda.Uniform.Section4
@@ -37,6 +38,7 @@ unfinished goals), and depend only on `propext`, `Classical.choice` and `Quot.so
 * `BOC.theorem4a` — Thm 4(a): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theorem4b` — Thm 4(b): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
 * `BOC.theoremE` — Thm E (Ohsawa's L²-estimate in the disc) (`Disc/Ohsawa.lean`, M16);
+* `BOC.theoremE_general` — Thm E for every subharmonic weight (`Disc/OhsawaGeneral.lean`, M26);
 * `BOC.hormander` — Hörmander's L²-estimate for `∂̄` on open `Ω ⊆ ℂ` (`Dbar/Hormander.lean`, M09);
 * `BOC.theorem5_of_theoremF` — Thm 5: interpolation for `BF_φ`, assuming `BOC.TheoremF`
   (Thm F of [Be3]) (`Uniform/Theorem5.lean`, M20);

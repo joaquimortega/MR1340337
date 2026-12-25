@@ -135,16 +135,16 @@ theorem theorem1a_general (φ Λ : ℂ → ℝ) (hφ : BddLapWeight φ Λ) (Γ :
     (ht : IsThinAE Λ Γ) : IsInterpolating φ Γ := by
   obtain ⟨M, hM⟩ := hφ.bdd
   have hMa : ∀ᵐ z, |Λ z| ≤ M := hM.mono fun z hz ↦ by rw [abs_of_nonneg hz.1]; exact hz.2
-  obtain ⟨hφc, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hφ.hasWeakLap hMa
+  obtain ⟨-, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hφ.hasWeakLap hMa
   obtain ⟨r, hr, δ, hδ, ht⟩ := ht
   obtain ⟨s, ρ, hs, hρ, h⟩ := exists_thin_moll hΓ hr hδ M
   have hthin : IsThin (moll φ s) Γ := ⟨ρ, hρ, δ / 2, half_pos hδ, fun z ↦
     ⟨hΓ.finite_inter_ball z ρ, by
-      rw [lap_moll hφc hφ.hasWeakLap hs]
+      rw [lap_moll hφ.hasWeakLap hs]
       exact h Λ hφ.hasWeakLap.2.1 (hM.mono fun w hw ↦ hw.2) (ht.mono fun w hw ↦ hw.2) z⟩⟩
   exact isInterpolating_of_abs_sub_le (K := M * s ^ 2)
     (fun z ↦ by rw [abs_sub_comm]; exact hφs s hs z)
-    (theorem1a _ (goodWeight_moll hφc hφ.hasWeakLap hM hs) Γ hΓ hthin)
+    (theorem1a _ (goodWeight_moll hφ.hasWeakLap hM hs) Γ hΓ hthin)
 
 /-- **Theorem 1(b)** of the paper, for every subharmonic `φ` with bounded Laplacian: if `Γ` is
 uniformly separated and dense with respect to `Δφ`, it is sampling for `F²_φ`. -/
@@ -152,16 +152,16 @@ theorem theorem1b_general (φ Λ : ℂ → ℝ) (hφ : BddLapWeight φ Λ) (Γ :
     (hd : IsDenseAE Λ Γ) : IsSampling φ Γ := by
   obtain ⟨M, hM⟩ := hφ.bdd
   have hMa : ∀ᵐ z, |Λ z| ≤ M := hM.mono fun z hz ↦ by rw [abs_of_nonneg hz.1]; exact hz.2
-  obtain ⟨hφc, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hφ.hasWeakLap hMa
+  obtain ⟨-, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hφ.hasWeakLap hMa
   obtain ⟨r, hr, δ, hδ, hd⟩ := hd
   obtain ⟨s, ρ, hs, hρ, h⟩ := exists_dense_moll hΓ hr hδ M
   have hdense : IsDenseFor (moll φ s) Γ := ⟨ρ, hρ, δ / 2, half_pos hδ, fun z ↦ Or.inr (by
-    rw [lap_moll hφc hφ.hasWeakLap hs]
+    rw [lap_moll hφ.hasWeakLap hs]
     exact h Λ hφ.hasWeakLap.2.1 (hM.mono fun w hw ↦ hw.2)
       (hd.mono fun w hw ↦ hw.resolve_left (not_not.2 (hΓ.finite_inter_ball w r))) z)⟩
   exact isSampling_of_abs_sub_le (K := M * s ^ 2)
     (fun z ↦ by rw [abs_sub_comm]; exact hφs s hs z)
-    (theorem1b _ (goodWeight_moll hφc hφ.hasWeakLap hM hs) Γ hΓ hdense)
+    (theorem1b _ (goodWeight_moll hφ.hasWeakLap hM hs) Γ hΓ hdense)
 
 /-! ### Theorem 2 -/
 
@@ -234,13 +234,13 @@ theorem exists_goodWeight_average {φ Λ : ℂ → ℝ} (hφ : BddLapWeight φ �
   obtain ⟨Λ', M, he, hm, hM, hw⟩ := hφ.exists_representative
   have hMa : ∀ᵐ z, |Λ' z| ≤ M :=
     ae_of_all _ fun z ↦ by rw [abs_of_nonneg (hM z).1]; exact (hM z).2
-  obtain ⟨hφc, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hw hMa
+  obtain ⟨-, hφs⟩ := continuous_and_abs_moll_sub_le hφ.subharmonic hw hMa
   have hA := phiAvg_mem_Icc hm hM hr
   refine ⟨phiAvg Λ' r, M, locallyIntegrable_of_bdd (measurable_phiAvg hm r) hA,
     fun z ↦ (hA z).2, fun z ↦ ?_, fun s hs ↦ ?_⟩
   · rw [phiAvg_eq_setIntegral,
       setIntegral_congr_ae measurableSet_ball (he.mono fun w hw _ ↦ hw.symm)]
-  · have hg := goodWeight_moll hφc hw (ae_of_all _ hM) hs
+  · have hg := goodWeight_moll hw (ae_of_all _ hM) hs
     obtain ⟨M', hM'⟩ := abs_lap_le_of_goodWeight hg
     refine ⟨phiAvg (moll φ s) r, 128 * M' * r ^ 2 + M * s ^ 2, goodWeight_phiAvg hg hr,
       fun z ↦ ?_, fun z ↦ ?_⟩
@@ -249,7 +249,7 @@ theorem exists_goodWeight_average {φ Λ : ℂ → ℝ} (hφ : BddLapWeight φ �
       rw [abs_le] at h1 h2 ⊢
       constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
     · rw [lap_phiAvg hg.contDiff, moll_phiAvg hm hM hs, phiAvg_eq_setIntegral, avgLap]
-      simp only [lap_moll hφc hw hs]
+      simp only [lap_moll hw hs]
 
 /-- The thin condition of Theorems 2(a) and 5 gives a `C²` weight at bounded distance from `φ` for
 which `Γ` is thin. -/

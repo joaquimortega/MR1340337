@@ -1,6 +1,6 @@
 # Blueprint: Berndtsson – Ortega-Cerdà, *On interpolation and sampling in Hilbert spaces of analytic functions* (Crelle 464, 1995)
 
-This directory is the plan of the Lean 4 / Mathlib formalization (written for Lean/Mathlib v4.35.0; the project now builds with v4.36.0. The final quality pass split long proofs, merged duplicated auxiliary lemmas and renamed some auxiliary definitions to lowerCamelCase; the code is authoritative). Each module `Mxx_*.md` has three parts:
+This directory is the plan of the Lean 4 / Mathlib formalization (written for Lean/Mathlib v4.35.0; the project now builds with Lean v4.37.0-rc2. The final quality pass split long proofs, merged duplicated auxiliary lemmas and renamed some auxiliary definitions to lowerCamelCase; the code is authoritative). Each module `Mxx_*.md` has three parts:
 
 * a detailed mathematical proof, more detailed than the paper;
 * the Lean statements, copied from the scaffold file `BerndtssonOrtegaCerda/...lean`;
@@ -10,13 +10,13 @@ Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and u
 
 ## 0. Status (2026-12-25)
 
-**All modules M01–M25 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
+**All modules M01–M26 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
 
 The main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
 - Hörmander's estimate;
 - Theorems 1(a), 1(b), 2(a), 2(b);
 - Theorems 1, 2 and 5 for every subharmonic weight with bounded Laplacian (`theorem1a_general` … `theorem5_general`, M24);
-- Theorem E;
+- Theorem E, for `C²` weights (`theoremE`, M16) and for every subharmonic weight (`theoremE_general`, M26);
 - Theorems 3(a), 3(b), 4(a), 4(b);
 - Theorem 5 (`theorem5`), unconditional. M20 proves it from the hypothesis `TheoremF`, and M21 proves `TheoremF` (`theoremF_holds`).
 - Theorem 6 (`theorem6`), unconditional, via Theorem 2 of Ortega-Cerdà (2002) (M23). The paper's route, conditional on Theorem G of [Be2] stated for `C²` weights, is `theorem6_of_theoremG` (M20, M22). For every subharmonic weight with bounded invariant Laplacian: `theorem6_general` (M25).
@@ -42,6 +42,7 @@ The blueprint documents remain the mathematical plan. Where the formal proof too
 | Thm 5, 6 (§4) | uniform norms | `BOC.theorem5`, `BOC.theorem6` (unconditional; M21, M23), `BOC.theorem6_of_theoremG : TheoremG → …` | M20–M23 | done |
 | Thm 1, 2, 5 | every subharmonic `φ` with bounded `Δφ` | `BOC.theorem1a_general`, `BOC.theorem1b_general`, `BOC.theorem2a_general`, `BOC.theorem2b_general`, `BOC.theorem5_general` | M24 | done |
 | Thm 6 | every subharmonic `φ` with bounded `Δ̃φ` | `BOC.theorem6_general` | M25 | done |
+| Thm E | every subharmonic `ψ` with `Δ̃ψ ≥ δ` | `BOC.theoremE_general` | M26 | done |
 | Thm F [Be3] (one variable) | sup estimate for the canonical solution in `ℂ` | `BOC.theoremF_holds` | M21 | done |
 | Thm 6 via smooth Thm G | Blaschke division of the nodes | `t6_finite_step` | M22 | done |
 
@@ -52,7 +53,7 @@ Theorems F and G are external results: F is from [Be3] (Berndtsson, J. Geom. Ana
 ## 2. Global design decisions
 
 1. **C² weights first.** The paper's Thm 1/2/5 allow any subharmonic `φ` with bounded `Δφ`; that is a `C^{1,α}` class with `Δφ` defined only a.e. M12–M14, M20 and M21 assume `φ ∈ C²(ℂ)` (`BOC.GoodWeight`); M24 deduces the theorems for the class of the paper (`BOC.BddLapWeight`) by mollification. For the disc we assume `φ ∈ C²(𝔻)`, as the paper itself does for Thm 3/4. This makes the pointwise conditions "for all z" in the density definitions meaningful.
-   The paper does not say `C²` for Theorem 6 (NOTEBOOK N-31); M22–M23 assume it, and M25 deduces the theorem for the class of the paper (`BOC.BddDiskLapWeight`) by an invariant mollification.
+   The paper does not say `C²` for Theorem 6 (NOTEBOOK N-31); M22–M23 assume it, and M25 deduces the theorem for the class of the paper (`BOC.BddDiskLapWeight`) by an invariant mollification. Theorem E is for every subharmonic `ψ` in the paper; M16 assumes `ψ ∈ C²`, and M26 removes it (`BOC.HasInvLapGE`).
 2. **Paper's Laplacian.** `BOC.lap φ = ¼ Δ_std φ = ∂²φ/∂z∂z̄`. Sanity check (M01): `lap (α‖z‖²) = α`.
 3. **`ℝ≥0∞`-valued norms and sums.** These avoid junk values. Counts use `Set.ncard` together with an explicit finiteness clause.
 4. **Smooth radial kernels instead of `χ_r`, `ξ_r`.** The paper's auxiliary weight `ψ = φ + πv` with `v = (ν − ν∗χ_r)∗E` is only `C^{1,1}` off `Γ`, because `χ_r` is discontinuous. Hörmander's estimate needs second derivatives of the weight. We therefore replace `χ_r` by a smooth radial kernel `ρ`, and replace the paper's step-function smoothing of `ν` (p. 116) by smooth bumps. The single-radius density hypothesis transfers to `ρ` by a pointwise comparison `ρ ≤ (1+η)χ_r` (thin case) or `ρ ≥ (1−η)χ_r` (dense case); see M11. The same trick is used in the disc (M17).
@@ -94,6 +95,7 @@ M22 Thm 6 (smooth G)  ◄─ M06 M15 M16 M18 M19 M20                       │
 M23 Thm 6             ◄─ M06 M19 M22, OrtegaCerdaMultipliers           │
 M24 general weights   ◄─ M01 M02 M10 M12 M13 M14 M20 M21               │
 M25 Thm 6, general φ  ◄─ M17 M19 M23 M24                               │
+M26 Thm E, general ψ  ◄─ M16 M18 M24                                   │
 Main / Challenge / Solution ◄─────────────────────────────────────────┘
 ```
 
@@ -127,6 +129,7 @@ Main / Challenge / Solution ◄────────────────�
 | M23 | `M23_Theorem6Unconditional.md` | `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean` |
 | M24 | `M24_GeneralWeights.md` | `BerndtssonOrtegaCerda/Plane/{MollifyAux,Mollify,General,GeneralSanity}.lean`, `BerndtssonOrtegaCerda/Uniform/Theorem5General.lean` |
 | M25 | `M25_GeneralDiskWeights.md` | `BerndtssonOrtegaCerda/Disc/GeneralWeight.lean`, `BerndtssonOrtegaCerda/Uniform/Theorem6General.lean` |
+| M26 | `M26_GeneralOhsawa.md` | `BerndtssonOrtegaCerda/Disc/{OhsawaRegularization,OhsawaGeneral,OhsawaSanity}.lean` |
 | — | — | `BerndtssonOrtegaCerda/Main.lean` (re-exports main theorems) |
 | — | — | `Challenge.lean` (self-contained statements), `Solution.lean` |
 
@@ -143,33 +146,53 @@ The "Depends on" lines in the module docs record the *planned* dependencies. The
 
 | Lean module | Imports (project modules) | Lines |
 |---|---|---|
-| `Calculus.Polar` | Defs | 323 |
-| `Calculus.Wirtinger` | Defs | 675 |
-| `Complex.LocalApprox` | Defs, Calculus.Wirtinger, Complex.Pompeiu, Complex.Weyl | 201 |
-| `Complex.LocalEstimates` | Defs, Calculus.Polar | 141 |
-| `Complex.Pompeiu` | Defs, Calculus.Wirtinger, Calculus.Polar | 511 |
-| `Complex.Weyl` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Pompeiu | 376 |
-| `Dbar.Duality` | Defs, Calculus.Wirtinger | 370 |
-| `Dbar.Hormander` | Defs, Calculus.Wirtinger, Dbar.Duality | 237 |
-| `Defs` | — (Mathlib only) | 233 |
-| `Disc.Geometry` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated | 693 |
-| `Disc.Local` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry | 144 |
-| `Disc.Ohsawa` | Defs, Calculus.Wirtinger, Dbar.Duality, Dbar.Hormander, Disc.Geometry | 305 |
+| `Calculus.Polar` | Defs | 361 |
+| `Calculus.Wirtinger` | Defs | 682 |
+| `Complex.LocalApprox` | Defs, Calculus.Wirtinger, Complex.Pompeiu, Complex.Weyl | 215 |
+| `Complex.LocalEstimates` | Defs, Calculus.Polar | 151 |
+| `Complex.Pompeiu` | Defs, Calculus.Wirtinger, Calculus.Polar | 520 |
+| `Complex.Weyl` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Pompeiu | 381 |
+| `Dbar.Duality` | Defs, Calculus.Wirtinger | 375 |
+| `Dbar.Hormander` | Defs, Calculus.Wirtinger, Dbar.Duality | 286 |
+| `Defs` | — (Mathlib only) | 421 |
+| `Disc.GeneralWeight` | Disc.Theorem4Aux, Plane.GeneralSanity | 411 |
+| `Disc.Geometry` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated | 692 |
+| `Disc.Local` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry | 147 |
+| `Disc.Ohsawa` | Defs, Calculus.Wirtinger, Dbar.Duality, Dbar.Hormander, Disc.Geometry | 321 |
+| `Disc.OhsawaGeneral` | Disc.Ohsawa, Disc.OhsawaRegularization, Disc.Theorem3SamplingAux | 595 |
+| `Disc.OhsawaRegularization` | Disc.Geometry, Plane.Mollify | 187 |
+| `Disc.OhsawaSanity` | Calculus.Wirtinger, OrtegaCerdaMultipliers.Potential.Fundamental | 42 |
 | `Disc.Potential` | Defs, Calculus.Wirtinger, Calculus.Polar, Potential.Radial, Disc.Geometry | 599 |
-| `Disc.Theorem3` | Disc.Theorem3Interp, Disc.Theorem3Sampling | 10 |
-| `Disc.Theorem3Interp` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.Weyl, Complex.LocalApprox, Disc.Geometry, Disc.Ohsawa, Disc.Potential, Disc.Local, Disc.Theorem3InterpAux | 74 |
+| `Disc.Theorem3` | Disc.Theorem3Interp, Disc.Theorem3Sampling | 15 |
+| `Disc.Theorem3Interp` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.Weyl, Complex.LocalApprox, Disc.Geometry, Disc.Ohsawa, Disc.Potential, Disc.Local, Disc.Theorem3InterpAux | 79 |
 | `Disc.Theorem3InterpAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.Weyl, Complex.LocalApprox, Potential.Radial, Plane.InterpolationAux, Disc.Geometry, Disc.Ohsawa, Disc.Potential, Disc.Local | 1052 |
-| `Disc.Theorem3Sampling` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Local, Disc.Theorem3SamplingAux | 176 |
-| `Disc.Theorem3SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Disc.Geometry, Disc.Potential, Disc.Local, Plane.SamplingAux, Plane.Sampling | 1392 |
-| `Disc.Theorem4` | Defs, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Theorem3, Disc.Theorem4Aux | 95 |
-| `Disc.Theorem4Aux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Disc.Geometry, Disc.Potential, Disc.Local, Plane.Averaged, Disc.Theorem3SamplingAux | 1078 |
-| `Geometry.Separated` | Defs, Calculus.Polar | 177 |
-| `Main` | Dbar.Hormander, Plane.Sampling, Plane.Interpolation, Plane.Averaged, Disc.Ohsawa, Disc.Theorem3, Disc.Theorem4 | 28 |
-| `Plane.Averaged` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.LocalApprox, Plane.Sampling, Plane.Interpolation | 333 |
-| `Plane.Interpolation` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer, Plane.InterpolationAux | 164 |
-| `Plane.InterpolationAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer | 676 |
-| `Plane.Sampling` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Geometry.Separated, Complex.LocalApprox, Potential.Radial, Potential.DensityTransfer, Plane.SamplingAux | 699 |
-| `Plane.SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Potential.DensityTransfer, Geometry.Separated | 370 |
-| `Potential.DensityTransfer` | Defs, Geometry.Separated, Potential.Radial | 223 |
-| `Potential.Radial` | Defs, Calculus.Wirtinger, Calculus.Polar | 573 |
-| `Uniform.Section4` | Defs | 17 |
+| `Disc.Theorem3Sampling` | Defs, Calculus.Wirtinger, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Local, Disc.Theorem3SamplingAux | 173 |
+| `Disc.Theorem3SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Disc.Geometry, Disc.Potential, Disc.Local, Plane.SamplingAux, Plane.Sampling | 1484 |
+| `Disc.Theorem4` | Defs, Complex.LocalEstimates, Complex.LocalApprox, Disc.Geometry, Disc.Potential, Disc.Theorem3, Disc.Theorem4Aux | 100 |
+| `Disc.Theorem4Aux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Disc.Geometry, Disc.Potential, Disc.Local, Plane.Averaged, Disc.Theorem3SamplingAux | 1099 |
+| `Geometry.Separated` | Defs, Calculus.Polar | 182 |
+| `Main` | Dbar.Hormander, Plane.Sampling, Plane.Interpolation, Plane.Averaged, Disc.Ohsawa, Disc.OhsawaGeneral, Disc.Theorem3, Disc.Theorem4, Uniform.Section4, Uniform.Theorem5Unconditional, Uniform.Theorem5General, Uniform.Theorem6Unconditional, Uniform.Theorem6General | 61 |
+| `Plane.Averaged` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.LocalApprox, Plane.Sampling, Plane.Interpolation | 337 |
+| `Plane.General` | Plane.Mollify | 286 |
+| `Plane.GeneralSanity` | Plane.Mollify | 128 |
+| `Plane.Interpolation` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer, Plane.InterpolationAux | 166 |
+| `Plane.InterpolationAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Geometry.Separated, Complex.Weyl, Complex.LocalApprox, Dbar.Hormander, Potential.Radial, Potential.DensityTransfer | 681 |
+| `Plane.Mollify` | Defs, Plane.MollifyAux, Plane.Averaged | 342 |
+| `Plane.MollifyAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Potential.Radial | 222 |
+| `Plane.Sampling` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Geometry.Separated, Complex.LocalApprox, Potential.Radial, Potential.DensityTransfer, Plane.SamplingAux | 697 |
+| `Plane.SamplingAux` | Defs, Calculus.Wirtinger, Potential.Radial, Potential.DensityTransfer, Geometry.Separated | 375 |
+| `Potential.DensityTransfer` | Defs, Geometry.Separated, Potential.Radial | 228 |
+| `Potential.Radial` | Defs, Calculus.Wirtinger, Calculus.Polar | 581 |
+| `Uniform.Canonical` | Uniform.Defs4, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Weyl, Dbar.Duality | 619 |
+| `Uniform.Defs4` | Defs | 18 |
+| `Uniform.Section4` | Uniform.Defs4, Uniform.Canonical, Uniform.Theorem5, Uniform.Theorem6 | 22 |
+| `Uniform.Theorem5` | Uniform.Defs4, Uniform.Canonical, Plane.Interpolation, Plane.Averaged, Uniform.Theorem5Aux | 83 |
+| `Uniform.Theorem5Aux` | Uniform.Defs4, Uniform.Canonical, Plane.Interpolation, Plane.Averaged | 702 |
+| `Uniform.Theorem5General` | Plane.General, Uniform.Theorem5Unconditional | 24 |
+| `Uniform.Theorem5Unconditional` | Uniform.Theorem5, Uniform.TheoremFProof | 28 |
+| `Uniform.Theorem6` | Uniform.Defs4, Uniform.Canonical, Uniform.Theorem6Aux, Disc.Theorem3Interp, Disc.Theorem4 | 80 |
+| `Uniform.Theorem6Aux` | Uniform.Defs4, Uniform.Canonical, Disc.Theorem3Interp, Disc.Theorem4 | 1140 |
+| `Uniform.Theorem6General` | Disc.GeneralWeight, Uniform.Theorem6Unconditional | 201 |
+| `Uniform.Theorem6Unconditional` | Uniform.Theorem6, OrtegaCerdaMultipliers.Theorem2 | 258 |
+| `Uniform.TheoremFAux` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Pompeiu, Complex.Weyl, Dbar.Hormander, Uniform.Canonical, Plane.SamplingAux | 917 |
+| `Uniform.TheoremFProof` | Defs, Calculus.Wirtinger, Calculus.Polar, Complex.LocalEstimates, Complex.Pompeiu, Complex.Weyl, Dbar.Hormander, Uniform.Canonical, Uniform.TheoremFAux | 46 |

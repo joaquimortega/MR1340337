@@ -132,8 +132,8 @@ theorem c4_memLp {Ω : Set ℂ} {ψ : ℂ → ℝ} (hψ : Measurable ψ) {F : �
     (hfin : (∫⁻ z in Ω, ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z))) < ∞) :
     MemLp F 2 (c4Wmeas Ω ψ) := by
   have hF' : AEStronglyMeasurable F (c4Wmeas Ω ψ) := hF.mono_ac c4_wmeas_ac
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
-    ENNReal.ofNat_ne_top hF',
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hF',
     ENNReal.toReal_ofNat, c4_lintegral_sq_wmeas hψ]
   exact hfin
 
@@ -170,8 +170,8 @@ theorem c4_locallyIntegrableOn {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → �
   have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
   have hfk : AEStronglyMeasurable F (volume.restrict k) := hF.mono_set hkΩ
   have h2 : MemLp F 2 (volume.restrict k) := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
-      ENNReal.ofNat_ne_top hfk]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖F z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal c⁻¹ * ENNReal.ofReal (‖F z‖ ^ 2 * Real.exp (-ψ z)) := by
           refine setLIntegral_mono' hk.measurableSet fun z hz ↦ ?_
@@ -279,9 +279,9 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
   -- the vectors `G γ ∈ L²(e^{-ψ})` representing `F ↦ ∫ F ∂̄γ`
   obtain ⟨G, hG⟩ : ∃ G : testFunctions Ω → Lp ℂ 2 μ, ∀ γ (F : Lp ℂ 2 μ) (f : ℂ → ℂ),
       F =ᵐ[μ] f → inner ℂ (G γ) F = ∫ z, f z * dbar γ z := by
-    refine ⟨fun γ ↦ (c4_memLp_gfun hψ hloc γ.2).toLp _, fun γ F f hF ↦ ?_⟩
+    refine ⟨fun γ ↦ (c4_memLp_gfun hψ hloc γ.property).toLp _, fun γ F f hF ↦ ?_⟩
     rw [c4_inner_eq hψ _ F (MemLp.coeFn_toLp _) hF]
-    obtain ⟨-, -, hγs⟩ := γ.2
+    obtain ⟨-, -, hγs⟩ := γ.property
     calc (∫ z in Ω, f z * conj (c4Gfun ψ γ z) * ((Real.exp (-ψ z) : ℝ) : ℂ))
         = ∫ z in Ω, f z * dbar γ z := by
           refine setIntegral_congr_fun hΩ.measurableSet (fun z _ ↦ ?_)
@@ -350,7 +350,7 @@ theorem exists_canonicalSol {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ} 
     have hHA : hHL.toLp H ∈ A := by
       refine hmemA _ fun γ ↦ ?_
       rw [hG γ _ H (MemLp.coeFn_toLp hHL)]
-      obtain ⟨hγd, hγc, hγs⟩ := γ.2
+      obtain ⟨hγd, hγc, hγs⟩ := γ.property
       have h1 := isWeakDbarSol_of_contDiffOn hΩ ((hH.contDiffOn (n := 1) hΩ).restrict_scalars ℝ)
       have h2 := (h1.congr hΩ (g' := fun _ ↦ 0) (fun z hz ↦
         dbar_eq_zero_of_differentiableAt (hH.differentiableAt (hΩ.mem_nhds hz)))).2.2 γ hγd hγc hγs
@@ -455,7 +455,7 @@ theorem IsCanonicalSol.twist {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ}
   -- the norm identity `|e^{-P}|² e^{-(ψ - 2 Re P)} = e^{-ψ}`
   have hnorm : ∀ z, ‖E z‖ ^ 2 * Real.exp (-(ψ z - 2 * (P z).re)) = Real.exp (-ψ z) := by
     intro z
-    rw [hEdef, Complex.norm_exp, Complex.neg_re, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [hEdef, Complex.norm_exp, Complex.neg_re, ← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1; push_cast; ring
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- the weak equation
@@ -496,7 +496,7 @@ theorem IsCanonicalSol.twist {Ω : Set ℂ} (hΩ : IsOpen Ω) {ψ : ℂ → ℝ}
       calc (∫⁻ z in Ω, ENNReal.ofReal (‖H' z‖ ^ 2 * Real.exp (-ψ z)))
           = ∫⁻ z in Ω, ENNReal.ofReal (‖H z‖ ^ 2 * Real.exp (-(ψ z - 2 * (P z).re))) := by
             congr 1; ext z
-            rw [hH'def, norm_mul, Complex.norm_exp, mul_pow, mul_assoc, ← Real.exp_nat_mul,
+            rw [hH'def, norm_mul, Complex.norm_exp, mul_pow, mul_assoc, ← Real.exp_natCast_mul,
               ← Real.exp_add]
             congr 3; push_cast; ring
         _ < ∞ := hHfin

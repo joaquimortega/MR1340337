@@ -151,7 +151,7 @@ This should be `sup_{ρ(z,z_j) < ε}`.
 ### N-19 (G, confirmed) — Theorem E: hypothesis and constant
 - Theorem E assumes `Δ̃ψ > δ` (strict); the Appendix assumes `Δψ ≥ δΔφ₀` (non-strict). These coincide, up to strictness, since `Δφ₀ = (1−|z|²)^{-2}`. The formalization uses the non-strict version, which is what the Appendix proves.
 - The Appendix's constant is `(1 + 2/δ)/(δ/2) = 2/δ + 4/δ²`, written as `C/δ²`. That holds for `δ ≤ 1`.
-- The Appendix uses (9) for the weight `ψ + φ₀`, i.e. Hörmander's estimate for that weight. For `C²` weights, (9) is just integration by parts. For general subharmonic ψ an approximation is needed. **Formalization:** `ψ ∈ C²` (D).
+- The Appendix uses (9) for the weight `ψ + φ₀`, i.e. Hörmander's estimate for that weight. For `C²` weights, (9) is just integration by parts. For general subharmonic ψ an approximation is needed; the Appendix does not mention it. **Formalization:** `theoremE` for `ψ ∈ C²`, and `theoremE_general` for every subharmonic `ψ` with `Δ̃ψ ≥ δ` (M26, I-24).
 
 ---
 
@@ -408,7 +408,7 @@ For the weights `ψ₀ = ψ₀(S)` of M22, with `δ ≤ Δ̃ψ₀ ≤ M`, these 
 
 The M22 route needed Theorem G, the canonical solution and harmonic replacement. The new route needs none of these, nor a measurable weight. The canonical solution was only a means to an a.e. bound: any solution with that bound will do.
 
-**Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, commit `4aa833e` of github.com/joaquimortega/MR1949832; the lint fixes of its commit `c8916e6` were applied on 2026-11-04, see `OrtegaCerdaMultipliers/VENDORED.md`) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source; to update, copy its `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` again.
+**Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, from github.com/joaquimortega/MR1949832; the versions are in `OrtegaCerdaMultipliers/VENDORED.md`) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source.
 
 **Names (final).** `BOC.theorem5` and `BOC.theorem6` are the unconditional results. The routes through the paper's external theorems are `BOC.theorem5_of_theoremF` and `BOC.theorem6_of_theoremG`. The earlier names `theorem5_uncond` and `theorem6_uncond` remain as aliases.
 
@@ -427,3 +427,12 @@ Theorems 3 and 4 say "of class `C²`". For Theorem 6 the paper says only that `�
 - **No regularity theory.** The `C²` regularity of `φ ∗ K̃` needs only `φ ∈ L¹_loc(𝔻)`, and `Δ̃(φ ∗ K̃) = L ∗ K̃` is the definition of the weak Laplacian, tested on `K̃ ∘ φ_z`.
 - **`|φ − φ'| ≤ C`.** For a concentrated invariant kernel `K_ε` there is a radial test function `u ≥ 0` with `Δ̃u = K̃ − K_ε` and `∫u dλ` bounded independently of `ε`; test on `u ∘ φ_z` and let `ε → 0` at the Lebesgue points of `φ`. The bound passes to every point by the sub-mean value property and upper semicontinuity. Neither the continuity of `φ` nor the invariance of subharmonicity under automorphisms is used.
 - The same `φ'` would give Theorem 4 for these weights; the paper states it for `C²`, so this is not included.
+
+### I-24 (M26) — Theorem E for every subharmonic weight
+`theoremE_general` holds for every `ψ ∈ L¹_loc(𝔻)` with `Δ̃ψ ≥ δ` in the sense of distributions (`HasInvLapGE ψ δ`), with the constant `2/δ + 4/δ²` of `theoremE`. The proof is that of the thesis of the second author (companion project github.com/joaquimortega/MR2714969, `Tesi.Chapter3.theorem3_5`), copied with the mollifications of M24.
+- **Approximation.** `ψ_n = ψ ∗ k_{s_n}` on `|z| < r_n ↑ 1` is smooth, decreases to `ψ` a.e., and `Δ̃ψ_n ≥ δ_n → δ`. The monotonicity follows at once from the test function `χ ≥ 0` of M24, with `Δχ = k_s − k_t`.
+- **SIMPLIFICATION (one weak limit).** The functions `U_n e^{-ψ_n/2}(1−|z|²)^{-1/2}`, extended by 0, are bounded in the single space `L²(ℂ)`. One weak limit there gives the solution with the sharp constant: no diagonal sequence and no monotone convergence.
+- **Logarithmic poles** are allowed (`HasInvLapGE.add_log_normSq`). These are the weights to which Section 3 applies Theorem E. The proof of Theorem 3(a) here still solves on `𝔻 ∖ Γ` with `ohsawa_on` and does not need this.
+
+### I-25 — Port to Lean v4.37.0-rc2 (25 December 2026)
+No statement of a main theorem and no definition changed. `BerndtssonOrtegaCerda`: `MemLp` is no longer `eLpNorm < ∞` by definition (three proofs), and two lemmas have new names. `OrtegaCerdaMultipliers` is the v4.37 copy of MR2714969, where some auxiliary statements have fewer hypotheses. For M26, three auxiliary lemmas of M24 (`fderiv_conv_apply`, `lap_moll`, `goodWeight_moll`) no longer assume that the weight is continuous.

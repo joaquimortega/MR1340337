@@ -93,7 +93,7 @@ theorem theorem3b (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (h
     refine tsum_congr fun w ↦ ?_
     have hn : ‖mobius z w‖ = ‖mobius w z‖ := pseudoHyp_comm z w
     rw [t3b_discKernel_eq ht₁ ht₁₂ ht₂₃ ht₃₄ ht₄
-      (norm_lt_one_of_mem_disc (mobius_mem_disc hz (hΓ.1 w.2))), t3bKappa, t3bKappa, hn]
+      (norm_lt_one_of_mem_disc (mobius_mem_disc hz (hΓ.1 w.property))), t3bKappa, t3bKappa, hn]
   obtain ⟨B, hB⟩ := t3b_upper hφ hΓ
   obtain ⟨ε₁, hε₁, C₁, hspec⟩ :=
     t3b_weight_spec hφ.contDiffOn hΓ hp ht₄ ht₁ (by linarith) hp0

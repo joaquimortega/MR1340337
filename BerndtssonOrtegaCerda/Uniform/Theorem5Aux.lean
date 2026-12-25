@@ -305,7 +305,7 @@ theorem t5_ae_bound_ball {δ CF : ℝ}
   · have : Nonempty (ball z 1) := ⟨⟨z, mem_ball_self one_pos⟩⟩
     refine ciSup_le fun ζ ↦ ?_
     have hζ2 : (ζ : ℂ) ∈ ball a 2 := by
-      have h1 : dist (ζ : ℂ) z < 1 := ζ.2
+      have h1 : dist (ζ : ℂ) z < 1 := ζ.property
       have h2 : dist z a < 1 / 2 := hza
       rw [mem_ball]
       linarith [dist_triangle (ζ : ℂ) z a]

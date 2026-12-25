@@ -62,7 +62,7 @@ theorem tf_logPoleWeight_bdd {ψ₀ : ℂ → ℝ} (hψ₀ : Continuous ψ₀) (
 theorem tf_bddAbove_supBall {ψ₀ : ℂ → ℝ} (hψ₀ : Continuous ψ₀) (S : Finset ℂ) (z : ℂ) (R : ℝ) :
     BddAbove (range fun ζ : ball z R ↦ logPoleWeight ψ₀ S ζ) := by
   obtain ⟨M, hM⟩ := tf_logPoleWeight_bdd hψ₀ S (isCompact_closedBall z R)
-  exact ⟨M, by rintro _ ⟨ζ, rfl⟩; exact hM ζ (ball_subset_closedBall ζ.2)⟩
+  exact ⟨M, by rintro _ ⟨ζ, rfl⟩; exact hM ζ (ball_subset_closedBall ζ.property)⟩
 
 theorem tf_le_supBall {ψ₀ : ℂ → ℝ} (hψ₀ : Continuous ψ₀) (S : Finset ℂ) {z ζ : ℂ} {R : ℝ}
     (hζ : ζ ∈ ball z R) : logPoleWeight ψ₀ S ζ ≤ supBall (logPoleWeight ψ₀ S) R z :=
@@ -632,7 +632,7 @@ theorem tf_K1_nonneg {δ : ℝ} (hδ : 0 < δ) : 0 ≤ tfK1 δ :=
 
 theorem tf_exp_sub_eq (x p : ℝ) :
     Real.exp (x - p) = Real.exp (-p / 2) ^ 2 * Real.exp x := by
-  rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; push_cast; ring
+  rw [← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; push_cast; ring
 
 /-- **Step 2** (local `L²` bound): `∫_{B(z₀,1)} |u|² e^{-ψ} ≤ K₁(δ) B²`. -/
 theorem tf_local_L2 {δ : ℝ} (hδ : 0 < δ) {ψ₀ : ℂ → ℝ} {S : Finset ℂ} (hψ₀ : ContDiff ℝ 2 ψ₀)
@@ -895,7 +895,7 @@ theorem tf_pointwise {ψ₀ : ℂ → ℝ} (hψ₀c : Continuous ψ₀) {S : Fin
         (by positivity))] at this
     exact this
   have hM2 : M ^ 2 = B ^ 2 * Real.exp Sz := by
-    rw [hM, mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+    rw [hM, mul_pow, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
   have hHz := tf_Hz_aux hM2 hreal
   have hTz : ‖T z‖ ^ 2 ≤ 9 * (B ^ 2 * Real.exp Sz) := by
     have := pow_le_pow_left₀ (norm_nonneg _) (hTle z (hbz3 hz2)) 2

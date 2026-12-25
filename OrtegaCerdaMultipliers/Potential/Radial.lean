@@ -1,6 +1,13 @@
-import OrtegaCerdaMultipliers.Foundations.Basic
-import OrtegaCerdaMultipliers.Foundations.Wirtinger
-import OrtegaCerdaMultipliers.Foundations.Polar
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Foundations.Basic
+public import OrtegaCerdaMultipliers.Foundations.Wirtinger
+public import OrtegaCerdaMultipliers.Foundations.Polar
 
 /-!
 # M02 (Potentials) — Smooth radial kernels and their logarithmic potentials
@@ -16,7 +23,7 @@ See `blueprint/M02_Potentials.md`.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -47,11 +54,15 @@ structure IsProfile (p : ℝ → ℝ) (b : ℝ) : Prop where
 def cutProfile (a b t : ℝ) : ℝ := 1 - Real.smoothTransition ((t - a) / (b - a))
 /-- `∫₀ᵇ σ ∈ [a, b]`. -/
 def profMass (a b : ℝ) : ℝ := ∫ t in (0 : ℝ)..b, cutProfile a b t
+/-- The normalised profile `σ / ∫σ`. -/
 def planeProfile (a b : ℝ) (t : ℝ) : ℝ := cutProfile a b t / profMass a b
 /-- The smooth radial kernel `ρ(z) = σ(|z|²)/(π ∫σ)`, of total mass 1. -/
 def kernel (a b : ℝ) (z : ℂ) : ℝ := planeProfile a b (‖z‖ ^ 2) / Real.pi
+/-- `g` of the normalised profile. -/
 def gFun (a b : ℝ) : ℝ → ℝ := gFn (planeProfile a b)
+/-- `s` of the normalised profile. -/
 def sFun (a b : ℝ) : ℝ → ℝ := sFn (planeProfile a b) b
+/-- `w` of the normalised profile. -/
 def wFun (a b : ℝ) : ℂ → ℝ := wFn (planeProfile a b) b
 
 /-! ## Statements -/
@@ -101,7 +112,7 @@ theorem le_profMass (ha : 0 < a) (hab : a < b) : a ≤ profMass a b := by
 theorem profMass_le (ha : 0 < a) (hab : a < b) : profMass a b ≤ b := by
   unfold profMass
   have hc := continuous_cutProfile a b
-  calc ∫ t in (0 : ℝ)..b, cutProfile a b t ≤ ∫ t in (0 : ℝ)..b, (1 : ℝ) :=
+  calc ∫ t in (0 : ℝ)..b, cutProfile a b t ≤ ∫ _ in (0 : ℝ)..b, (1 : ℝ) :=
         intervalIntegral.integral_mono_on (by linarith) (hc.intervalIntegrable _ _)
           intervalIntegrable_const (fun t _ ↦ (cutProfile_mem_Icc a b t).2)
     _ = b := by simp
@@ -434,8 +445,9 @@ theorem sFn_le_sFn_of_gFn_le_of_le {p₁ p₂ : ℝ → ℝ} {b₁ b₂ : ℝ} (
     (h₂ : IsProfile p₂ b₂) {t : ℝ} (hg : ∀ τ, t ≤ τ → gFn p₂ τ ≤ gFn p₁ τ) :
     sFn p₂ b₂ t ≤ sFn p₁ b₁ t := by
   have hT : t ≤ max (max b₁ b₂) t := le_max_right _ _
-  rw [h₁.sFn_eq_of_le (le_max_of_le_left (le_max_left _ _)) t,
-    h₂.sFn_eq_of_le (le_max_of_le_left (le_max_right _ _)) t]
+  have hb₁ : b₁ ≤ max (max b₁ b₂) t := le_max_of_le_left (le_max_left _ _)
+  have hb₂ : b₂ ≤ max (max b₁ b₂) t := le_max_of_le_left (le_max_right _ _)
+  rw [h₁.sFn_eq_of_le hb₁ t, h₂.sFn_eq_of_le hb₂ t]
   have : ∫ τ in t..max (max b₁ b₂) t, gFn p₂ τ ≤ ∫ τ in t..max (max b₁ b₂) t, gFn p₁ τ :=
     intervalIntegral.integral_mono_on hT (h₂.continuous_gFn.intervalIntegrable _ _)
       (h₁.continuous_gFn.intervalIntegrable _ _) (fun τ hτ ↦ hg τ hτ.1)
@@ -499,7 +511,7 @@ theorem lap_wFun (ha : 0 < a) (hab : a < b) {z : ℂ} (hz : z ≠ 0) :
     (Real.contDiffAt_log.2 (by positivity)).comp z hn
   have h2 : ContDiffAt ℝ 2 (fun w : ℂ ↦ sFn (planeProfile a b) b (‖w‖ ^ 2)) z :=
     (hp.contDiff_sFn.contDiffAt.of_le (by simp)).comp z hn
-  show lap (fun w ↦ Real.log (‖w‖ ^ 2) + sFn (planeProfile a b) b (‖w‖ ^ 2)) z = _
+  change lap (fun w ↦ Real.log (‖w‖ ^ 2) + sFn (planeProfile a b) b (‖w‖ ^ 2)) z = _
   rw [lap_add h1 h2, lap_log_normSq hz, zero_add]
   exact lap_sFun_normSq ha hab z
 theorem exists_wFun_ge (ha : 0 < a) (hab : a < b) {η : ℝ} (hη : 0 < η) :
@@ -525,7 +537,6 @@ theorem cutProfile_scale (hab : a < b) {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     cutProfile (ε ^ 2 * a) (ε ^ 2 * b) t = cutProfile a b (t / ε ^ 2) := by
   unfold cutProfile
   have h1 : b - a ≠ 0 := sub_ne_zero.2 hab.ne'
-  have hε2 : ε ^ 2 ≠ 0 := by positivity
   rw [← mul_sub]
   congr 2
   field_simp

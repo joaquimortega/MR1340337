@@ -373,7 +373,7 @@ theorem IsSeparated.summable_of_vanish {Γ : Set ℂ} (hΓ : IsSeparated Γ) {z 
   refine ((hΓ.finite_inter_ball z R).preimage Subtype.val_injective.injOn).subset ?_
   intro w hw
   rw [Function.mem_support] at hw
-  exact ⟨w.2, by_contra fun h ↦ hw (hg w w.2 h)⟩
+  exact ⟨w.property, by_contra fun h ↦ hw (hg w w.property h)⟩
 
 /-- `∫ U B_ε ≤ (πε²/4)⁻¹ c ∑_w ∫_{B(w,ε)} V` when `U ≤ cV` on the balls `B(w, ε)`. -/
 theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated Γ) {U V : ℂ → ℝ}
@@ -408,7 +408,7 @@ theorem IsSeparated.lintegral_mul_kernelSum_le {Γ : Set ℂ} (hΓ : IsSeparated
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator measurableSet_ball]
   refine lintegral_mono fun z ↦ ?_
   by_cases hz : z ∈ Metric.ball (w : ℂ) ε
-  · have h1 := hUV w w.2 z hz
+  · have h1 := hUV w w.property z hz
     have hcV : 0 ≤ c * V z := (hU0 z).trans h1
     rw [Set.indicator_of_mem hz, ← ENNReal.ofReal_mul (by positivity)]
     apply ENNReal.ofReal_le_ofReal

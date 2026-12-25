@@ -23,7 +23,7 @@ These results extend Seip's and Seip–Wallstén's description of sampling and i
 - *Disc* (Theorems 3 and 4): weighted Bergman spaces of the unit disc, with the invariant Laplacian `(1 − |z|²)² Δφ` and hyperbolic discs.
 - *Uniform norms* (Theorems 5 and 6): the spaces `BF_φ = {f : sup |f|² e^{-φ} < ∞}`, in the plane and in the disc.
 
-**Method.** All the proofs construct the interpolating functions by solving `∂̄u = g` with Hörmander's `L²` estimates. The auxiliary weights carry logarithmic singularities at the points of `Γ`. The disc results also use an Ohsawa-type `L²` extension theorem (Theorem E), proved in the paper's Appendix.
+**Method.** All the proofs construct the interpolating functions by solving `∂̄u = g` with Hörmander's `L²` estimates. The auxiliary weights carry logarithmic singularities at the points of `Γ`. The disc results also use an `L²` estimate for `∂̄` due to Ohsawa (Theorem E), proved in the paper's Appendix.
 
 ## Status
 
@@ -32,7 +32,7 @@ All main results of the paper are formalized without `sorry`.
 - Section 4 uses two external results that the paper quotes as black boxes: Theorems F and G of Berndtsson's [Be3] and [Be2].
   - **Theorem F** is proved here in the one-variable form needed (`BOC.theoremF_holds`, blueprint M21).
   - **Theorem G** is not proved. `BOC.theorem6_of_theoremG` (the paper's route) is proved conditionally on it, stated as an explicit `Prop` hypothesis, never as an axiom. As in its source ([Be2], Duke 1992, Theorem 4), `TheoremG` is stated for `C²` weights. Theorem 6 divides out the nodes with a finite Blaschke product, so it only needs this case (blueprint M22).
-  - **`BOC.theorem6`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). A copy of its library `OrtegaCerdaMultipliers` is vendored here (`OrtegaCerdaMultipliers/`, from commit `4aa833e`), so this repository builds on its own.
+  - **`BOC.theorem6`** avoids Theorem G (blueprint M23). Theorem 6 only needs some solution of ∂̄ with a uniform weighted sup bound, and Theorem 2 of Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates* (Rev. Mat. Iberoam. 18 (2002)), provides one. That theorem is formalized in the companion project [joaquimortega/MR1949832](https://github.com/joaquimortega/MR1949832). A copy of its library `OrtegaCerdaMultipliers` is vendored here (`OrtegaCerdaMultipliers/`), so this repository builds on its own.
 
 All results depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against a self-contained statement file:
 
@@ -40,8 +40,8 @@ All results depend only on the axioms `propext`, `Classical.choice` and `Quot.so
 |---|---|
 | Theorem 1(a),(b): thin ⇒ interpolating, dense ⇒ sampling in `F²_φ(ℂ)`, for every subharmonic `φ` with bounded `Δφ` | `BOC.theorem1a_general`, `BOC.theorem1b_general` (for `φ ∈ C²`: `BOC.theorem1a`, `BOC.theorem1b`) |
 | Theorem 2(a),(b): averaged conditions, same weights | `BOC.theorem2a_general`, `BOC.theorem2b_general` (for `φ ∈ C²`: `BOC.theorem2a`, `BOC.theorem2b`) |
-| Hörmander's L²-estimate for ∂̄ (used on p. 115) | `BOC.hormander` |
-| Theorem E (Ohsawa) with the Appendix proof | `BOC.theoremE` |
+| Hörmander's L²-estimate for ∂̄ (used on p. 115), for `ψ ∈ C²` on any open set | `BOC.hormander` |
+| Theorem E (Ohsawa) with the Appendix proof, for every subharmonic `ψ` with `Δ̃ψ ≥ δ > 0` | `BOC.theoremE_general` (for `ψ ∈ C²`: `BOC.theoremE`) |
 | Theorem 3(a),(b): disc versions | `BOC.theorem3a`, `BOC.theorem3b` |
 | Theorem 4(a),(b): averaged disc versions | `BOC.theorem4a`, `BOC.theorem4b` |
 | Theorem 5: interpolation for `BF_φ` (uniform norms), same weights as Theorem 2 | `BOC.theorem5_general` (for `φ ∈ C²`: `BOC.theorem5`, and `BOC.theorem5_of_theoremF : TheoremF → …`) |
@@ -52,9 +52,11 @@ All results depend only on the axioms `propext`, `Classical.choice` and `Quot.so
 
 Proving Theorem G would need [Be2]'s estimates for the ∂̄-Neumann kernel. These rely on boundary regularity of the Dirichlet problem, which is not available in Mathlib. The multiplier method of Ortega-Cerdà (2002) needs no boundary regularity.
 
-**Weights.** In the plane the theorems hold for the class of the paper: every subharmonic `φ` whose Laplacian, in the sense of distributions, is a bounded function (`BOC.BddLapWeight φ Λ`, with `Λ = Δφ`). As `Δφ` is then defined only almost everywhere, the pointwise conditions of Theorem 1 are required for almost all `z`, the weakest reading of the paper's "for all z" (NOTEBOOK N-11). These theorems are deduced from the case `φ ∈ C²` by mollification (`blueprint/M24_GeneralWeights.md`). In the disc, Theorem 6 holds for every subharmonic `φ` whose invariant Laplacian, in the sense of distributions, is a bounded function (`BOC.BddDiskLapWeight φ L`, with `L = Δ̃φ`), as in the paper; it is deduced from the case `φ ∈ C²` by an invariant mollification (`blueprint/M25_GeneralDiskWeights.md`). Theorems 3 and 4 are for `φ ∈ C²(𝔻)`, as in the paper.
+**Weights.** In the plane the theorems hold for the class of the paper: every subharmonic `φ` whose Laplacian, in the sense of distributions, is a bounded function (`BOC.BddLapWeight φ Λ`, with `Λ = Δφ`). As `Δφ` is then defined only almost everywhere, the pointwise conditions of Theorem 1 are required for almost all `z`, the weakest reading of the paper's "for all z" (NOTEBOOK N-11). These theorems are deduced from the case `φ ∈ C²` by mollification (`blueprint/M24_GeneralWeights.md`). In the disc, Theorem 6 holds for every subharmonic `φ` whose invariant Laplacian, in the sense of distributions, is a bounded function (`BOC.BddDiskLapWeight φ L`, with `L = Δ̃φ`), as in the paper; it is deduced from the case `φ ∈ C²` by an invariant mollification (`blueprint/M25_GeneralDiskWeights.md`). Theorems 3 and 4 are for `φ ∈ C²(𝔻)`, as in the paper. Theorem E holds for every subharmonic `ψ` with `Δ̃ψ ≥ δ` in the sense of distributions (`BOC.HasInvLapGE ψ δ`; the Laplacian may have a singular part, such as logarithmic poles); it is deduced from the case `ψ ∈ C²` by mollification on smaller discs and a weak limit (`blueprint/M26_GeneralOhsawa.md`).
 
-**Main divergence:** Theorem E, stated in the paper for every subharmonic `ψ`, is proved for `ψ ∈ C²(𝔻)`.
+So none of Theorems 1–6 and E is restricted to `C²` weights where the paper does not say it. Of the results that the paper quotes, Hörmander's estimate (`BOC.hormander`) is proved for `C²` weights, and Theorem F for a `C²` weight plus finitely many logarithmic poles: that is what the proofs need.
+
+**Main divergence:** the definition of interpolation in Theorem 6 is corrected, because the printed one fails for every infinite `Γ` (NOTEBOOK N-20).
 
 See `formalization.yaml` for the full list of divergences and techniques, and `NOTEBOOK.md` for the errata and clarifications found in the source. A corrected version of the paper, with these corrections incorporated, is in [`fixed/fixed.pdf`](fixed/fixed.pdf).
 
@@ -64,7 +66,7 @@ See `formalization.yaml` for the full list of divergences and techniques, and `N
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module. Each has a detailed proof, the Lean statements and explicit dependencies. Start with `blueprint/README.md`. |
 | `BerndtssonOrtegaCerda/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 17,300 lines; 45 files). |
+| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 18,800 lines; 50 files). |
 | `BerndtssonOrtegaCerda/Main.lean` | Re-exports the main theorems. |
 | `Challenge.lean`, `Solution.lean`, `comparator/` | The self-contained statement file and the comparator setup (`comparator/README.md`). |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and observations from the implementation (I-xx). |
@@ -79,27 +81,27 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.36.0, Mathlib v4.36.0. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy (commit `4aa833e` of github.com/joaquimortega/MR1949832 with the lint fixes of commit `c8916e6` and the v4.36.0 port of commit `be11cad`, see `OrtegaCerdaMultipliers/VENDORED.md`; same toolchain and Mathlib), built as a second library. Only `Uniform/Theorem6Unconditional.lean` imports it.
+Toolchain: Lean v4.37.0-rc2, Mathlib commit `a7bad5a`. The only dependency is Mathlib. `OrtegaCerdaMultipliers/` is a vendored copy of the library of github.com/joaquimortega/MR1949832 in its Lean v4.37 version (from github.com/joaquimortega/MR2714969, see `OrtegaCerdaMultipliers/VENDORED.md`), built as a second library. Only `Uniform/Theorem6Unconditional.lean` and `Disc/OhsawaSanity.lean` import it.
 
 ## Quality pass (Tau Ceti filters)
 
 Final pass (November 2026, after the port to Lean/Mathlib v4.36.0; repeated on 25 December 2026 with
-the general weights, blueprint M24 and M25) on the project's own library
+the general weights, blueprint M24, M25 and M26, on Lean v4.37.0-rc2) on the project's own library
 `BerndtssonOrtegaCerda`; the vendored `OrtegaCerdaMultipliers/` was outside it (it is a
-port-only copy of the upstream library, which had its own pass). Mechanical filters, all passing
+copy of the versions of two companion projects, which had their own passes). Mechanical filters, all passing
 on the final tree:
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
-  anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 20 main results of
+  anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 21 main results of
   `comparator/config.json`: `propext`, `Classical.choice`, `Quot.sound`;
 - `lake build OrtegaCerdaMultipliers BerndtssonOrtegaCerda Challenge Solution` with the Mathlib
   standard linter set on `BerndtssonOrtegaCerda` (`weak.linter.mathlibStandardSet`,
   `unusedVariables.analyzeTactics`, `longFile = 1500`): **0 errors, 0 warnings, 0 infos** (only the
   `sorry` warnings of `Challenge.lean`); every file has the copyright header and a module
-  docstring; longest file 1483 lines;
-- Mathlib environment linters (`#lint in BerndtssonOrtegaCerda`, 15 linters incl. `docBlame`,
-  `unusedArguments`, `defsWithUnderscore`): **0 errors in 1102 declarations**;
-- no declaration is longer than 100 lines (58 of 51-100 lines remain).
+  docstring; longest file 1484 lines;
+- Mathlib environment linters (`#lint in BerndtssonOrtegaCerda`, 14 linters incl. `docBlame`,
+  `unusedArguments`, `defsWithUnderscore`): **0 errors in 1152 declarations**;
+- no declaration is longer than 100 lines (61 of 51-100 lines remain).
 
 Not applied (or only partly):
 

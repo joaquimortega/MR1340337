@@ -10,11 +10,11 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
 # Vendored copy of the library of the companion project (Ortega-Cerdà 2002,
-# github.com/joaquimortega/MR1949832, commit 4aa833e with the lint fixes of c8916e6; see
-# OrtegaCerdaMultipliers/VENDORED.md): `OC.theorem2_uniform` replaces Theorem G (M23).
+# github.com/joaquimortega/MR1949832) in its Lean v4.37 version; see
+# OrtegaCerdaMultipliers/VENDORED.md: `OC.theorem2_uniform` replaces Theorem G (M23).
 [[lean_lib]]
 name = "OrtegaCerdaMultipliers"
 

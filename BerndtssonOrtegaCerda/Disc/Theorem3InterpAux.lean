@@ -295,9 +295,9 @@ theorem t3a_invLap_tsum_wFn (hp : IsProfile p b) (hb1 : b < 1) {Γ : Set ℂ}
 
 theorem t3a_tsum_wFn_nonpos (hp : IsProfile p b) {Γ : Set ℂ} (hΓD : Γ ⊆ 𝔻) {z : ℂ}
     (hz : z ∈ 𝔻 \ Γ) : ∑' w : Γ, wFn p b (mobius w z) ≤ 0 := by
-  refine tsum_nonpos fun w ↦ hp.wFn_nonpos (t3a_mobius_ne_zero (hΓD w.2) hz.1 ?_)
+  refine tsum_nonpos fun w ↦ hp.wFn_nonpos (t3a_mobius_ne_zero (hΓD w.property) hz.1 ?_)
   rintro h
-  exact hz.2 (h ▸ w.2)
+  exact hz.2 (h ▸ w.property)
 
 /-- Property (v): away from `Γ` the singular part is bounded below. -/
 theorem t3a_exists_tsum_wFn_ge (hp : IsProfile p b) (hb1 : b < 1) {Γ : Set ℂ}
@@ -432,7 +432,7 @@ theorem t3a_weight_spec {φ : ℂ → ℝ} {Γ : Set ℂ} (hφ : ContDiffOn ℝ 
     have hsum : ∑' w : Γ, (1 - ‖mobius (w : ℂ) z‖ ^ 2) ^ 2 * p (‖mobius (w : ℂ) z‖ ^ 2) =
         ∑' w : Γ, discKernel t₁ t₂ t₃ t₄ (mobius z w) := by
       refine tsum_congr fun w ↦ ?_
-      have hlt := pseudoHyp_lt_one hz.1 (hΓ.1 w.2)
+      have hlt := pseudoHyp_lt_one hz.1 (hΓ.1 w.property)
       rw [t3a_discKernel_eq hlt]
       have e : ‖mobius z w‖ = ‖mobius (w : ℂ) z‖ := pseudoHyp_comm z w
       rw [e]
@@ -473,7 +473,7 @@ theorem t3a_glue_eq_of_mem (hΓD : Γ ⊆ 𝔻)
   rw [tsum_eq_single (⟨w, hw⟩ : Γ)]
   intro w' hw'
   have hne : (w' : ℂ) ≠ w := fun h ↦ hw' (Subtype.ext h)
-  have := t3a_lt_pseudoHyp_of_sep hΓD hsep hw w'.2 hne hz hzw
+  have := t3a_lt_pseudoHyp_of_sep hΓD hsep hw w'.property hne hz hzw
   rw [hχ0 (mobius w' z) (by
     change 3 * ε₀ / 4 ≤ pseudoHyp w' z; linarith [pseudoHyp_nonneg w z]), zero_mul]
 
@@ -489,7 +489,7 @@ theorem t3a_glue_eq_zero_of_far (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc
     (hz : ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ pseudoHyp w z) : t3aGlue Γ χc G c z = 0 := by
   unfold t3aGlue
   refine (tsum_congr fun w ↦ ?_).trans tsum_zero
-  rw [hχ0 _ (hz w w.2), zero_mul]
+  rw [hχ0 _ (hz w w.property), zero_mul]
 
 theorem t3a_glue_eventuallyEq_zero (hΓD : Γ ⊆ 𝔻) (hε₀ : 0 < ε₀)
     (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0) {z : ℂ} (hz : z ∈ 𝔻)
@@ -686,9 +686,9 @@ theorem t3a_lintegral_le_of_forall_pseudoBall {Γ : Set ℂ} (hΓc : Γ.Countabl
     _ ≤ ∑' w : Γ, ENNReal.ofReal (D * (Real.pi * (r / (1 - r)) ^ 2)) *
           ENNReal.ofReal (A w) := by
         refine tsum_le_tsum fun w ↦ ?_
-        have hwD := hΓD w.2
+        have hwD := hΓD w.property
         have hw2 := one_sub_normSq_pos hwD
-        have hAw := hA w w.2
+        have hAw := hA w w.property
         calc B w * volume (P w)
             ≤ B w * ENNReal.ofReal (Real.pi * (r / (1 - r)) ^ 2 * (1 - ‖(w : ℂ)‖ ^ 2) ^ 2) := by
               gcongr

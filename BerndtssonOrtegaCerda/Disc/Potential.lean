@@ -298,7 +298,7 @@ theorem finite_support_comp_mobius {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {f 
     (Function.support fun w : Γ ↦ f (mobius z w)).Finite := by
   refine ((hΓ.finite_pseudoBall hs z hz).preimage Subtype.val_injective.injOn).subset ?_
   intro w hw
-  exact ⟨w.2, hf _ hw⟩
+  exact ⟨w.property, hf _ hw⟩
 
 theorem summable_comp_mobius {Γ : Set ℂ} (hΓ : IsDiskSeparated Γ) {f : ℂ → ℝ} {s : ℝ}
     (hs : s < 1) (hf : ∀ ζ, f ζ ≠ 0 → ‖ζ‖ < s) {z : ℂ} (hz : z ∈ 𝔻) :

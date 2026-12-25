@@ -1,6 +1,13 @@
-import OrtegaCerdaMultipliers.SeveralMultipliers
-import OrtegaCerdaMultipliers.Regularization
-import OrtegaCerdaMultipliers.ModelKernels
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.SeveralMultipliers
+public import OrtegaCerdaMultipliers.Regularization
+public import OrtegaCerdaMultipliers.ModelKernels
 
 /-!
 # M11 (Theorem2) — Theorem 2 (disc): weighted `L^p` and sup estimates; the bridge to BOC
@@ -25,7 +32,7 @@ constants (`measClassDisc_of_le_hypArea`).  Generic helpers live in the namespac
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -37,27 +44,6 @@ theorem measurable_hypAreaDensity :
     Measurable fun z : ℂ ↦ ENNReal.ofReal ((1 - ‖z‖ ^ 2)⁻¹ ^ 2) := by
   fun_prop
 
-theorem hypArea_lt_top_of_isCompact {K : Set ℂ} (hK : K ⊆ 𝔻) (hKc : IsCompact K) :
-    hypArea K < ∞ := by
-  obtain ⟨r', hr'1, hKr'⟩ := exists_lt_subset_ball hKc.isClosed hK
-  calc hypArea K ≤ hypArea (ball 0 r') := measure_mono hKr'
-    _ = ∫⁻ z in ball 0 r' ∩ 𝔻, ENNReal.ofReal ((1 - ‖z‖ ^ 2)⁻¹ ^ 2) := by
-        rw [hypArea, withDensity_apply _ measurableSet_ball, Measure.restrict_restrict
-          measurableSet_ball]
-    _ ≤ ∫⁻ _ in ball 0 r' ∩ 𝔻, ENNReal.ofReal ((1 - r' ^ 2)⁻¹ ^ 2) := by
-        apply setLIntegral_mono measurable_const
-        intro z hz
-        apply ENNReal.ofReal_le_ofReal
-        have hz' : ‖z‖ < r' := by simpa using hz.1
-        have hz0 := norm_nonneg z
-        have h1 : 0 < 1 - r' ^ 2 := by nlinarith
-        have h2 : 1 - r' ^ 2 ≤ 1 - ‖z‖ ^ 2 := by nlinarith
-        have h3 : 0 ≤ (1 - ‖z‖ ^ 2)⁻¹ := inv_nonneg.2 (by linarith)
-        gcongr
-    _ = ENNReal.ofReal ((1 - r' ^ 2)⁻¹ ^ 2) * volume (ball 0 r' ∩ 𝔻) := setLIntegral_const _ _
-    _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        ((measure_mono inter_subset_left).trans_lt measure_ball_lt_top)
-
 /-- A continuous function with compact support in `𝔻` is integrable against any measure that is
 finite on the compact subsets of `𝔻`. -/
 theorem integrable_of_tsupport_subset_disc {μ : Measure ℂ}
@@ -68,27 +54,6 @@ theorem integrable_of_tsupport_subset_disc {μ : Measure ℂ}
   rw [← integrableOn_iff_integrable_of_support_subset (subset_tsupport χ)]
   exact Measure.integrableOn_of_bounded hfin.ne hχ.aestronglyMeasurable
     (Filter.Eventually.of_forall hC)
-
-/-- Real version of `integrable_mul_of_tsupport_subset`. -/
-theorem integrable_mul_of_tsupport_subset_real {Ω : Set ℂ} (hΩ : IsOpen Ω) {h β : ℂ → ℝ}
-    (hh : ContinuousOn h Ω) (hβ : Continuous β) (hc : HasCompactSupport β)
-    (hs : tsupport β ⊆ Ω) : Integrable (fun x ↦ h x * β x) := by
-  have hcont : Continuous (fun x ↦ h x * β x) := by
-    rw [continuous_iff_continuousAt]
-    intro x
-    by_cases hx : x ∈ Ω
-    · exact (hh.continuousAt (hΩ.mem_nhds hx)).mul hβ.continuousAt
-    · have hx' : x ∉ tsupport β := fun h' ↦ hx (hs h')
-      rw [notMem_tsupport_iff_eventuallyEq] at hx'
-      have : (fun _ ↦ (0 : ℝ)) =ᶠ[nhds x] fun x ↦ h x * β x := by
-        filter_upwards [hx'] with y hy
-        simp [hy]
-      exact continuousAt_const.congr this
-  exact hcont.integrable_of_hasCompactSupport (hc.mul_left (f := h))
-
-theorem hasCompactSupport_laplacian {χ : ℂ → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
-    (hc : HasCompactSupport χ) : HasCompactSupport (Laplacian.laplacian χ) :=
-  hc.mono' ((subset_tsupport _).trans (laplacian_testFunction hχ).2)
 
 theorem contDiffOn_log_one_sub_normSq :
     ContDiffOn ℝ 2 (fun z : ℂ ↦ Real.log (1 - ‖z‖ ^ 2)) 𝔻 :=
@@ -138,7 +103,6 @@ theorem one_sub_normSq_le_of_mem_hypBall {z w : ℂ} (hz : z ∈ 𝔻) {r : ℝ}
   have hρ : pseudoHyp z w < 4 / 5 := by
     have h1 := (hypDist_lt_iff hz hwD r).1 hd
     have hE := exp_two_mul_lt_nine hr1
-    have hEpos := Real.exp_pos (2 * r)
     have : Real.tanh r < 4 / 5 := by
       rw [tanh_eq_exp_two_mul, div_lt_iff₀ (by positivity)]
       linarith
@@ -150,7 +114,6 @@ theorem one_sub_normSq_le_of_mem_hypBall {z w : ℂ} (hz : z ∈ 𝔻) {r : ℝ}
   have hz1 : ‖z‖ < 1 := by simpa using hz
   have hw1 : ‖w‖ < 1 := by simpa using hwD
   have hz0 := norm_nonneg z
-  have hw0 := norm_nonneg w
   -- `‖1 - z̄ w‖ ≥ 1 - ‖z‖`
   have hlow : 1 - ‖z‖ ≤ ‖1 - conj z * w‖ := by
     have h := norm_sub_norm_le (1 : ℂ) (conj z * w)
@@ -163,8 +126,6 @@ theorem one_sub_normSq_le_of_mem_hypBall {z w : ℂ} (hz : z ∈ 𝔻) {r : ℝ}
     have h1 : 9 / 25 ≤ 1 - pseudoHyp z w ^ 2 := by nlinarith
     have h2 : (1 - ‖z‖) ^ 2 ≤ ‖1 - conj z * w‖ ^ 2 := pow_le_pow_left₀ (by linarith) hlow 2
     nlinarith [sq_nonneg (1 - ‖z‖)]
-  have hpos : 0 < 1 - ‖z‖ := by linarith
-  have hzz : 1 - ‖z‖ ^ 2 ≤ 2 * (1 - ‖z‖) := by nlinarith
   have hzpos : 0 < 1 - ‖z‖ ^ 2 := by nlinarith
   -- `(9/100)(1-|z|²)² ≤ (1-|z|²)(1-|w|²)`
   have h100 : 9 / 100 * (1 - ‖z‖ ^ 2) ^ 2 ≤ (1 - ‖z‖ ^ 2) * (1 - ‖w‖ ^ 2) := by
@@ -184,30 +145,6 @@ theorem sinh_le_two_mul_of_le_one {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : Re
   rw [Real.sinh_eq]
   have h3 := (abs_le.1 h1).2
   nlinarith
-
-theorem cosh_le_two_of_le_one {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : Real.cosh r ≤ 2 := by
-  have h1 := Real.abs_exp_sub_one_sub_id_le (x := r) (by rw [abs_of_nonneg hr0]; exact hr1)
-  have h2 : Real.exp (-r) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-  rw [Real.cosh_eq]
-  have h3 := (abs_le.1 h1).2
-  nlinarith
-
-theorem isLocallyDoublingDiscWith_hypArea : IsLocallyDoublingDiscWith hypArea 16 := by
-  intro z hz s hs h2s
-  rw [hypArea_hypBall hz (by linarith), hypArea_hypBall hz hs.le, Real.sinh_two_mul]
-  have hc := cosh_le_two_of_le_one hs.le (by linarith)
-  have hc0 := Real.cosh_pos s
-  have : Real.pi * (2 * Real.sinh s * Real.cosh s) ^ 2 ≤ 16 * (Real.pi * Real.sinh s ^ 2) := by
-    have : (2 * Real.sinh s * Real.cosh s) ^ 2 = 4 * Real.sinh s ^ 2 * Real.cosh s ^ 2 := by ring
-    rw [this]
-    have hcs : Real.cosh s ^ 2 ≤ 4 := by nlinarith
-    have := sq_nonneg (Real.sinh s)
-    have := Real.pi_pos
-    nlinarith [mul_le_mul_of_nonneg_left hcs (mul_nonneg this.le (sq_nonneg (Real.sinh s)))]
-  calc ENNReal.ofReal (Real.pi * (2 * Real.sinh s * Real.cosh s) ^ 2)
-      ≤ ENNReal.ofReal (16 * (Real.pi * Real.sinh s ^ 2)) := ENNReal.ofReal_le_ofReal this
-    _ = ((16 : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal (Real.pi * Real.sinh s ^ 2) := by
-        rw [ENNReal.ofReal_mul (by norm_num)]; simp
 
 end Thm2
 
@@ -247,7 +184,7 @@ theorem IsLocallyDoublingDisc.of_le_of_le {μ ν : Measure ℂ} (hμ : IsLocally
     {a b : ℝ≥0∞} (ha : a ≠ 0) (hb : b ≠ ∞) (h₁ : a • μ ≤ ν) (h₂ : ν ≤ b • μ) :
     IsLocallyDoublingDisc ν := by
   obtain ⟨Cd, hCd⟩ := hμ
-  set a' : ℝ≥0 := (min a 1).toNNReal with ha'
+  set a' : ℝ≥0 := (min a 1).toNNReal
   have ha'c : (a' : ℝ≥0∞) = min a 1 := ENNReal.coe_toNNReal (min_lt_of_right_lt
     ENNReal.one_lt_top).ne
   have ha'0 : a' ≠ 0 := by
@@ -267,7 +204,7 @@ theorem IsLocallyDoublingDisc.of_le_of_le {μ ν : Measure ℂ} (hμ : IsLocally
   exact ⟨_, IsLocallyDoublingDiscWith.of_le_of_le hCd ha'0 h₁' (by rw [hbc]; exact h₂)⟩
 
 theorem isLocallyDoublingDisc_hypArea : IsLocallyDoublingDisc hypArea :=
-  ⟨16, isLocallyDoublingDiscWith_hypArea⟩
+  ⟨16, Prop2.isLocallyDoublingDiscWith_hypArea⟩
 
 /-! ## The auxiliary weight -/
 
@@ -287,14 +224,14 @@ theorem isSubharmonicWeight_add_log {φ' : ℂ → ℝ} {ν : Measure ℂ} {ε c
     fun K hK hKc ↦ (hle K).trans_lt (hφ'.finite_of_compact K hK hKc),
     nonpos_iff_eq_zero.1 (hφ'.carried ▸ hle _), fun χ hχ hχc hχs ↦ ?_⟩
   have hL := laplacian_testFunction hχ
-  have hΔc := Thm2.hasCompactSupport_laplacian hχ hχc
+  have hΔc := hasCompactSupport_laplacian hχc
   have hΔs : tsupport (Laplacian.laplacian χ) ⊆ 𝔻 := hL.2.trans hχs
   have i1 := integrable_mul_of_tsupport_subset_real isOpen_ball hφ'.continuousOn hL.1 hΔc hΔs
   have i2 := integrable_mul_of_tsupport_subset_real isOpen_ball
     contDiffOn_log_one_sub_normSq.continuousOn hL.1 hΔc hΔs
   have iν : Integrable χ ν := integrable_of_tsupport_subset_disc hνfin hχ.continuous hχc hχs
   have iA : Integrable χ hypArea := integrable_of_tsupport_subset_disc
-    (fun K hK hKc ↦ hypArea_lt_top_of_isCompact hK hKc) hχ.continuous hχc hχs
+    (fun K hK hKc ↦ Prop2.hypArea_lt_top_of_isCompact hK hKc) hχ.continuous hχc hχs
   calc ∫ z, (φ' z + c * Real.log (1 - ‖z‖ ^ 2)) * Laplacian.laplacian χ z
       = (∫ z, φ' z * Laplacian.laplacian χ z) +
           c * ∫ z, Real.log (1 - ‖z‖ ^ 2) * Laplacian.laplacian χ z := by
@@ -313,28 +250,6 @@ theorem isSubharmonicWeight_add_log {φ' : ℂ → ℝ} {ν : Measure ℂ} {ε c
 
 /-! ## The partition and the kernel -/
 
-theorem measurableSet_goodSet_disc (Z : Set ℂ) (ρ : ℂ → ℝ) (ε : ℝ) :
-    MeasurableSet {z | z ∈ 𝔻 ∧ ∀ w ∈ Z, w ∈ 𝔻 → ε * ρ w ≤ hypDist z w} := by
-  have hU : IsOpen (⋃ w ∈ Z ∩ 𝔻, 𝔻 ∩ pseudoHyp w ⁻¹' Iio (Real.tanh (ε * ρ w))) :=
-    isOpen_biUnion fun w hw ↦
-      (continuousOn_pseudoHyp hw.2).isOpen_inter_preimage isOpen_ball isOpen_Iio
-  have heq : {z | z ∈ 𝔻 ∧ ∀ w ∈ Z, w ∈ 𝔻 → ε * ρ w ≤ hypDist z w} =
-      𝔻 \ ⋃ w ∈ Z ∩ 𝔻, 𝔻 ∩ pseudoHyp w ⁻¹' Iio (Real.tanh (ε * ρ w)) := by
-    ext z
-    simp only [mem_ofPred_eq, mem_sdiff, mem_iUnion, mem_inter_iff, mem_preimage, mem_Iio,
-      exists_prop, not_exists, not_and]
-    constructor
-    · rintro ⟨hz, h⟩
-      refine ⟨hz, fun w ⟨hwZ, hwD⟩ _ hlt ↦ ?_⟩
-      rw [pseudoHyp_comm, ← hypDist_lt_iff hz hwD] at hlt
-      exact absurd (h w hwZ hwD) (not_le.2 hlt)
-    · rintro ⟨hz, h⟩
-      refine ⟨hz, fun w hwZ hwD ↦ not_lt.1 fun hlt ↦ h w ⟨hwZ, hwD⟩ hz ?_⟩
-      rw [pseudoHyp_comm, ← hypDist_lt_iff hz hwD]
-      exact hlt
-  rw [heq]
-  exact measurableSet_ball.diff hU.measurableSet
-
 /-- The holomorphic factor of the kernel of Theorem 2:
 `H(z, ζ) = ∑ᵢ χ_{Ωᵢ}(ζ) hᵢ(z)/hᵢ(ζ) · (1 - |ζ|²)/(1 - ζ̄ z)`. -/
 def thm2H {n : ℕ} (h : Fin n → ℂ → ℂ) (Ω : Fin n → Set ℂ) (z ζ : ℂ) : ℂ :=
@@ -352,7 +267,7 @@ theorem exists_aux_weight_disc_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) :
         ∃ (ψ : ℂ → ℝ) (μψ : Measure ℂ), IsSubharmonicWeight 𝔻 ψ μψ ∧ MeasClassDisc μψ Cd' R' ∧
           ∀ z ∈ 𝔻, |ψ z - (φ z + c * Real.log (1 - ‖z‖ ^ 2))| ≤ B := by
   obtain ⟨ε, B, Cd₁, R₁, hε, hB, hR₁, hL⟩ := lemma6_disc_quant Cd r hr
-  set c := min (ε / 8) (1 / 2) with hc
+  set c := min (ε / 8) (1 / 2)
   have hc0 : 0 < c := lt_min (by positivity) (by norm_num)
   have hc1 : c < 1 := (min_le_right _ _).trans_lt (by norm_num)
   have hcε : 8 * c ≤ ε := by have := min_le_left (ε / 8) (1 / 2); linarith
@@ -400,6 +315,27 @@ theorem exists_aux_weight_disc_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) :
       φ' z - φ z by ring, abs_sub_comm]
     exact hφφ' z hz
 
+/-- Final real-variable estimate in the bound of `exists_disc_solution_kernel_quant`: from the
+two-sided control of `‖h i ζ‖` by `exp ψ` and the bound of `exp (ψ z - ψ ζ)`, we get the claimed
+estimate for `‖h i z‖ / ‖h i ζ‖ * ((1 - ‖ζ‖²) / ‖1 - conj ζ z‖)`. -/
+private theorem disc_kernel_bound_aux {C : ℝ≥0} (hC : 1 ≤ C) {B c φz φζ ψz ψζ u v a b d : ℝ}
+    (hb : 0 ≤ b) (hd : 0 ≤ d) (hlow : (C : ℝ)⁻¹ * Real.exp ψζ ≤ v)
+    (hupz : u ≤ C * Real.exp ψz)
+    (hψ' : Real.exp (ψz - ψζ) ≤ Real.exp (2 * B) * Real.exp (φz - φζ) * (a / b) ^ c) :
+    u / v * (b / d) ≤ (C : ℝ) ^ 2 * Real.exp (2 * B) * Real.exp (φz - φζ) * (a / b) ^ c *
+      (b / d) := by
+  have hpos : 0 < (C : ℝ)⁻¹ * Real.exp ψζ :=
+    mul_pos (inv_pos.2 (lt_of_lt_of_le one_pos (by exact_mod_cast hC))) (Real.exp_pos _)
+  have hratio : u / v ≤ (C : ℝ) ^ 2 * Real.exp (ψz - ψζ) := by
+    calc u / v ≤ (C * Real.exp ψz) / ((C : ℝ)⁻¹ * Real.exp ψζ) :=
+          div_le_div₀ (by positivity) hupz hpos hlow
+      _ = (C : ℝ) ^ 2 * Real.exp (ψz - ψζ) := by
+          rw [Real.exp_sub]; field_simp
+  calc u / v * (b / d) ≤ (C : ℝ) ^ 2 * Real.exp (ψz - ψζ) * (b / d) := by gcongr
+    _ ≤ (C : ℝ) ^ 2 * (Real.exp (2 * B) * Real.exp (φz - φζ) * (a / b) ^ c) * (b / d) := by
+          gcongr
+    _ = _ := by ring
+
 /-- The kernel of Theorem 2, uniformly in the class `(Cd, r)`: from
 `exists_aux_weight_disc_quant`, `prop2_disc_quant` (M09) applied to the auxiliary weight, and
 `exists_measurable_partition`. -/
@@ -411,9 +347,8 @@ theorem exists_disc_solution_kernel_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) 
         ∀ z ∈ 𝔻, ∀ ζ ∈ 𝔻, ‖H z ζ‖ ≤ A * Real.exp (φ z - φ ζ) *
           ((1 - ‖z‖ ^ 2) / (1 - ‖ζ‖ ^ 2)) ^ c * ((1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖) := by
   classical
-  obtain ⟨c, B, Cd', R', hc0, hc1, hB, hR', haux⟩ := exists_aux_weight_disc_quant Cd r hr
+  obtain ⟨c, B, Cd', R', hc0, hc1, -, -, haux⟩ := exists_aux_weight_disc_quant Cd r hr
   obtain ⟨n, M, C, εP, -, hC, -, hP⟩ := prop2_disc_quant Cd' R'
-  have hC0 : (0 : ℝ) < C := lt_of_lt_of_le one_pos (by exact_mod_cast hC)
   refine ⟨c, (C : ℝ) ^ 2 * Real.exp (2 * B), hc0, hc1, by positivity, fun φ μ hφ hμ ↦ ?_⟩
   obtain ⟨ψ, μψ, hψ, hμψ, hψφ⟩ := haux φ μ hφ hμ
   obtain ⟨h, hh, -, -, hcov, hgood, hup⟩ := hP ψ μψ ⟨hψ, hμψ⟩
@@ -426,7 +361,7 @@ theorem exists_disc_solution_kernel_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) 
   let G : Fin n → Set ℂ := fun i ↦
     {z | z ∈ 𝔻 ∧ ∀ w ∈ {w | h i w = 0}, w ∈ 𝔻 → εP * massRadiusDisc μψ w ≤ hypDist z w}
   obtain ⟨Ω, hΩm, hΩG, hΩu⟩ := exists_measurable_partition measurableSet_ball G
-    (fun i ↦ measurableSet_goodSet_disc _ _ _) (fun z hz ↦ by
+    (fun i ↦ Prop2.measurableSet_goodSet_disc _ _ _) (fun z hz ↦ by
       obtain ⟨i, hi⟩ := hcov z hz
       exact ⟨i, hz, fun w hw0 hwD ↦ hi w hwD hw0⟩)
   have hform : ∀ ζ ∈ 𝔻, ∃ i, ζ ∈ Ω i ∧ ∀ z, thm2H h' Ω z ζ =
@@ -486,12 +421,6 @@ theorem exists_disc_solution_kernel_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) 
     have hζ0 := one_sub_normSq_pos hζ
     rw [hfor, hh'eq i z hz, hh'eq i ζ hζ, norm_mul, norm_div, norm_div, Complex.norm_real,
       Real.norm_of_nonneg hζ0.le]
-    have hratio : ‖h i z‖ / ‖h i ζ‖ ≤ (C : ℝ) ^ 2 * Real.exp (ψ z - ψ ζ) := by
-      have hpos : 0 < (C : ℝ)⁻¹ * Real.exp (ψ ζ) := by positivity
-      calc ‖h i z‖ / ‖h i ζ‖ ≤ (C * Real.exp (ψ z)) / ((C : ℝ)⁻¹ * Real.exp (ψ ζ)) := by
-            gcongr
-        _ = (C : ℝ) ^ 2 * Real.exp (ψ z - ψ ζ) := by
-            rw [Real.exp_sub]; field_simp
     have hψ' : Real.exp (ψ z - ψ ζ) ≤ Real.exp (2 * B) * Real.exp (φ z - φ ζ) *
         ((1 - ‖z‖ ^ 2) / (1 - ‖ζ‖ ^ 2)) ^ c := by
       have e1 : ((1 - ‖z‖ ^ 2) / (1 - ‖ζ‖ ^ 2)) ^ c =
@@ -502,17 +431,9 @@ theorem exists_disc_solution_kernel_quant (Cd : ℝ≥0) (r : ℝ) (hr : 0 < r) 
       have h1 := abs_le.1 (hψφ z hz)
       have h2 := abs_le.1 (hψφ ζ hζ)
       linarith
-    have hK : 0 ≤ (1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖ := by positivity
-    calc ‖h i z‖ / ‖h i ζ‖ * ((1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖)
-        ≤ (C : ℝ) ^ 2 * Real.exp (ψ z - ψ ζ) * ((1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖) := by
-          gcongr
-      _ ≤ (C : ℝ) ^ 2 * (Real.exp (2 * B) * Real.exp (φ z - φ ζ) *
-            ((1 - ‖z‖ ^ 2) / (1 - ‖ζ‖ ^ 2)) ^ c) * ((1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖) := by
-          gcongr
-      _ = (C : ℝ) ^ 2 * Real.exp (2 * B) * Real.exp (φ z - φ ζ) *
-            ((1 - ‖z‖ ^ 2) / (1 - ‖ζ‖ ^ 2)) ^ c * ((1 - ‖ζ‖ ^ 2) / ‖1 - conj ζ * z‖) := by
-          ring
+    exact disc_kernel_bound_aux hC hζ0.le (norm_nonneg _) hlow hupz hψ'
 
+/-! ## Per-weight forms -/
 /-! ## Per-weight forms -/
 
 theorem exists_aux_weight_disc (φ : ℂ → ℝ) (μ : Measure ℂ) (hφ : IsSubharmonicWeight 𝔻 φ μ)
@@ -775,10 +696,10 @@ only on the comparison constants. -/
 theorem measClassDisc_of_le_hypArea {a b : ℝ} (ha : 0 < a) {μ : Measure ℂ}
     (h₁ : ENNReal.ofReal a • hypArea ≤ μ) (h₂ : μ ≤ ENNReal.ofReal b • hypArea) :
     MeasClassDisc μ (b.toNNReal * 16 / a.toNNReal) ((2 * ⌈1 / (a * Real.pi)⌉₊ + 1) * 1) := by
-  refine ⟨isLocallyDoublingDiscWith_hypArea.of_le_of_le (by simpa using ha) h₁ h₂,
+  refine ⟨Prop2.isLocallyDoublingDiscWith_hypArea.of_le_of_le (by simpa using ha) h₁ h₂,
     fun z hz ↦ one_lt_measure_hypBall_of_le ha h₁ hz, fun K hK hKc ↦ (h₂ K).trans_lt ?_⟩
   rw [smul_apply, smul_eq_mul]
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hypArea_lt_top_of_isCompact hK hKc)
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Prop2.hypArea_lt_top_of_isCompact hK hKc)
 
 theorem bridge_isLocallyDoublingDisc {ψ₀ : ℂ → ℝ} {δ M : ℝ} (hδ : 0 < δ)
     (hlow : ∀ z ∈ 𝔻, δ ≤ invLap ψ₀ z) (hup : ∀ z ∈ 𝔻, invLap ψ₀ z ≤ M) :
@@ -803,7 +724,6 @@ theorem dbar_sup_estimate_C2_uniform {δ M : ℝ} (hδ : 0 < δ) :
     ((2 * ⌈1 / (2 * δ * Real.pi)⌉₊ + 1) * 1) (by positivity)
   refine ⟨2 * C₂, by positivity, fun ψ₀ hψ hlow hup g hg hgc hgs ↦ ?_⟩
   have hpos : ∀ z ∈ 𝔻, 0 ≤ lap ψ₀ z := fun z hz ↦ by
-    have ht : 0 < (1 - ‖z‖ ^ 2) ^ 2 := pow_pos (one_sub_normSq_pos hz) 2
     have h := hlow z hz
     unfold invLap at h
     by_contra hneg
@@ -831,7 +751,8 @@ theorem dbar_sup_estimate_C2_uniform {δ M : ℝ} (hδ : 0 < δ) :
   refine ⟨W, hW, fun B hB ↦ ?_⟩
   have hB0 : 0 ≤ B := by
     have := hB 0 (by simp)
-    have : 0 ≤ ‖g 0‖ * (1 - ‖(0 : ℂ)‖) * Real.exp (-ψ₀ 0 / 2) := by simp; positivity
+    have : 0 ≤ ‖g 0‖ * (1 - ‖(0 : ℂ)‖) * Real.exp (-ψ₀ 0 / 2) := by
+      simp only [norm_zero, sub_zero, mul_one]; positivity
     linarith
   -- the right-hand side is at most `2B`
   have hac : discMeasure ≪ volume.restrict 𝔻 := withDensity_absolutelyContinuous _ _
@@ -839,7 +760,6 @@ theorem dbar_sup_estimate_C2_uniform {δ M : ℝ} (hδ : 0 < δ) :
     rw [eLpNorm_exponent_top hFc.aestronglyMeasurable]
     refine eLpNormEssSup_le_of_ae_bound (hac.ae_le
       (ae_restrict_of_forall_mem measurableSet_ball fun z hz ↦ ?_))
-    have hz0 := norm_nonneg z
     have hz1 : ‖z‖ < 1 := by simpa using hz
     have hexp := Real.exp_pos (-(ψ₀ z / 2))
     rw [hFdef, norm_mul, Complex.norm_real, Real.norm_of_nonneg

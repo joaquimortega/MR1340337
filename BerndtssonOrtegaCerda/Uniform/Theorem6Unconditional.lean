@@ -195,7 +195,7 @@ theorem t6u_isDiskBFInterpolating_of_thin {φ : ℂ → ℝ} (hφ : GoodDiskWeig
       intro z hz
       rw [Finset.coe_map] at hz
       obtain ⟨w, -, rfl⟩ := hz
-      exact w.2
+      exact w.property
     obtain ⟨h, h1, h2, h3⟩ := hC c D hD0 hD _ hsub
     exact ⟨h, h1, fun w hw ↦ h2 w (Finset.mem_map_of_mem _ hw), h3⟩
   choose F hFd hFc hFb using hfam

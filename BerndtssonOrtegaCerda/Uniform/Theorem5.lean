@@ -50,7 +50,7 @@ theorem t5_of_isThin (hF : TheoremF) (φ : ℂ → ℝ) (hφ : GoodWeight φ) (�
     intro S z hz
     rw [Finset.mem_coe, Finset.mem_map] at hz
     obtain ⟨x, -, rfl⟩ := hz
-    exact x.2
+    exact x.property
   choose H hHd hHc hHb using fun S : Finset Γ ↦ hC _ (hsub S)
   obtain ⟨H₀, hH₀d, hH₀b, hH₀cl⟩ := exists_holomorphic_clusterPt
     (l := (atTop : Filter (Finset Γ))) isOpen_univ (F := H)

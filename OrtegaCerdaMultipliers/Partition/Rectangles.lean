@@ -1,4 +1,11 @@
-import OrtegaCerdaMultipliers.Doubling.Export
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Doubling.Export
 
 /-!
 # M05 (Partition) — Rectangle combinatorics for a measure on `ℂ`
@@ -12,7 +19,7 @@ Coordinate rectangles, the middle third, strip cuts, slab reverse doubling (the 
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -90,7 +97,7 @@ theorem measure_rect_add_y (ν : Measure ℂ) {x₁ x₂ a b c : ℝ} (hab : a �
 theorem rect_eq_empty_of_le {x₁ x₂ y₁ y₂ : ℝ} (h : x₂ ≤ x₁) : rect x₁ x₂ y₁ y₂ = ∅ := by
   ext w
   simp only [rect_mem_iff, mem_empty_iff_false, iff_false, not_and]
-  intro h1 h2
+  intro h1 _
   linarith
 
 /-- Continuity of the mass of a rectangle in its right edge. -/
@@ -222,7 +229,8 @@ theorem rect_strip_step_left {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re
   set m := ⌈G (b - h)⌉₊
   have hm1 : G (b - h) ≤ m := Nat.le_ceil _
   have hm2 : (m : ℝ) < G (b - h) + 1 := Nat.ceil_lt_add_one (by linarith)
-  obtain ⟨t, ⟨ht1, ht2⟩, hGt'⟩ := intermediate_value_Icc' (show c ≤ b - h by simp only [c]; linarith)
+  obtain ⟨t, ⟨ht1, ht2⟩, hGt'⟩ :=
+    intermediate_value_Icc' (show c ≤ b - h by simp only [c]; linarith)
     hc.continuousOn ⟨hm1, by linarith⟩
   refine ⟨t, ht1, ht2, m, Nat.one_le_ceil_iff.2 (by linarith), ?_⟩
   rw [hGt t ht1 (by linarith)] at hGt'
@@ -271,15 +279,11 @@ theorem rect_exists_Ico_of_gap {x : ℤ → ℝ} {h : ℝ} (hh : 0 < h)
   have := hmax (k + 1) hle
   omega
 
-/-- Coarse step: slicing a horizontal strip into blocks of integer mass and width in `[h, 2h]`. -/
-theorem exists_strip_cuts {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re = x} = 0)
-    {y₁ y₂ h : ℝ} (hh : 0 < h) (hfin : ∀ a b : ℝ, ν (rect a b y₁ y₂) < ∞)
-    (hmass : ∀ a : ℝ, 1 ≤ ν (rect a (a + h) y₁ y₂)) :
-    ∃ x : ℤ → ℝ, StrictMono x ∧ (∀ k, h ≤ x (k + 1) - x k ∧ x (k + 1) - x k ≤ 2 * h) ∧
-      (∀ t : ℝ, ∃ k, t ∈ Ico (x k) (x (k + 1))) ∧
-      ∀ k, ∃ n : ℕ, 1 ≤ n ∧ ν (rect (x k) (x (k + 1)) y₁ y₂) = n := by
-  choose fR hfR using rect_strip_step_right hre hh hfin hmass
-  choose fL hfL using rect_strip_step_left hre hh hfin hmass
+/-- Gluing a step to the right `fR` and a step to the left `fL` into a bi-infinite sequence of cut
+points `x : ℤ → ℝ`, each consecutive pair satisfying the step relation `Q`. -/
+theorem rect_glue_steps {Q : ℝ → ℝ → Prop} {fR fL : ℝ → ℝ}
+    (hR : ∀ s, s < fR s ∧ Q s (fR s)) (hL : ∀ b, fL b < b ∧ Q (fL b) b) :
+    ∃ x : ℤ → ℝ, ∀ k : ℤ, x k < x (k + 1) ∧ Q (x k) (x (k + 1)) := by
   set x : ℤ → ℝ := fun k ↦ if 0 ≤ k then fR^[k.toNat] 0 else fL^[(-k).toNat] 0 with hx
   have hxpos : ∀ n : ℕ, x n = fR^[n] 0 := by
     intro n; simp [hx]
@@ -289,37 +293,50 @@ theorem exists_strip_cuts {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re = 
     · simp [hx]
     · have : ¬ (0 ≤ -(n : ℤ)) := by omega
       simp only [hx, this, ite_false, neg_neg, Int.toNat_natCast]
-  -- each block is a step of `fR` or of `fL`
-  have hblock : ∀ k : ℤ, h ≤ x (k + 1) - x k ∧ x (k + 1) - x k ≤ 2 * h ∧
-      ∃ n : ℕ, 1 ≤ n ∧ ν (rect (x k) (x (k + 1)) y₁ y₂) = n := by
-    intro k
-    rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
-    · have e : x ((n : ℤ) + 1) = fR (x n) := by
-        rw [show ((n : ℤ) + 1) = ((n + 1 : ℕ) : ℤ) by push_cast; ring, hxpos, hxpos,
-          Function.iterate_succ_apply']
-      obtain ⟨h1, h2, hn⟩ := hfR (x n)
+  refine ⟨x, fun k ↦ ?_⟩
+  rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
+  · have e : x ((n : ℤ) + 1) = fR (x n) := by
+      rw [show ((n : ℤ) + 1) = ((n + 1 : ℕ) : ℤ) by push_cast; ring, hxpos, hxpos,
+        Function.iterate_succ_apply']
+    rw [e]
+    exact hR (x n)
+  · rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have e : x ((0 : ℤ) + 1) = fR (x 0) := by
+        have := hxpos 1
+        simp only [Nat.cast_one, Function.iterate_one] at this
+        rw [zero_add, this]
+        congr 1
+      simp only [Nat.cast_zero, neg_zero]
       rw [e]
-      exact ⟨by linarith, by linarith, hn⟩
-    · rcases Nat.eq_zero_or_pos n with rfl | hn
-      · have e : x ((0 : ℤ) + 1) = fR (x 0) := by
-          have := hxpos 1
-          simp only [Nat.cast_one, Function.iterate_one] at this
-          rw [zero_add, this]
-          congr 1
-        simp only [Nat.cast_zero, neg_zero]
-        obtain ⟨h1, h2, hn⟩ := hfR (x 0)
-        rw [e]
-        exact ⟨by linarith, by linarith, hn⟩
-      · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
-        have e1 : -((0 + m + 1 : ℕ) : ℤ) + 1 = -(m : ℤ) := by push_cast; ring
-        have e2 : x (-((0 + m + 1 : ℕ) : ℤ)) = fL (x (-(m : ℤ))) := by
-          rw [hxneg, hxneg, show 0 + m + 1 = m + 1 by ring, Function.iterate_succ_apply']
-        rw [e1, e2]
-        obtain ⟨h1, h2, hn⟩ := hfL (x (-(m : ℤ)))
-        exact ⟨by linarith, by linarith, hn⟩
-  refine ⟨x, strictMono_int_of_lt_succ fun k ↦ by linarith [(hblock k).1],
-    fun k ↦ ⟨(hblock k).1, (hblock k).2.1⟩, rect_exists_Ico_of_gap hh (fun k ↦ (hblock k).1),
-    fun k ↦ (hblock k).2.2⟩
+      exact hR (x 0)
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
+      have e1 : -((0 + m + 1 : ℕ) : ℤ) + 1 = -(m : ℤ) := by push_cast; ring
+      have e2 : x (-((0 + m + 1 : ℕ) : ℤ)) = fL (x (-(m : ℤ))) := by
+        rw [hxneg, hxneg, show 0 + m + 1 = m + 1 by ring, Function.iterate_succ_apply']
+      rw [e1, e2]
+      exact hL (x (-(m : ℤ)))
+
+/-- Coarse step: slicing a horizontal strip into blocks of integer mass and width in `[h, 2h]`. -/
+theorem exists_strip_cuts {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re = x} = 0)
+    {y₁ y₂ h : ℝ} (hh : 0 < h) (hfin : ∀ a b : ℝ, ν (rect a b y₁ y₂) < ∞)
+    (hmass : ∀ a : ℝ, 1 ≤ ν (rect a (a + h) y₁ y₂)) :
+    ∃ x : ℤ → ℝ, StrictMono x ∧ (∀ k, h ≤ x (k + 1) - x k ∧ x (k + 1) - x k ≤ 2 * h) ∧
+      (∀ t : ℝ, ∃ k, t ∈ Ico (x k) (x (k + 1))) ∧
+      ∀ k, ∃ n : ℕ, 1 ≤ n ∧ ν (rect (x k) (x (k + 1)) y₁ y₂) = n := by
+  choose fR hfR using rect_strip_step_right hre hh hfin hmass
+  choose fL hfL using rect_strip_step_left hre hh hfin hmass
+  obtain ⟨x, hblock⟩ := rect_glue_steps
+    (Q := fun a b ↦ h ≤ b - a ∧ b - a ≤ 2 * h ∧ ∃ n : ℕ, 1 ≤ n ∧ ν (rect a b y₁ y₂) = n)
+    (fR := fR) (fL := fL)
+    (fun s ↦ by
+      obtain ⟨h1, h2, hn⟩ := hfR s
+      exact ⟨by linarith, by linarith, by linarith, hn⟩)
+    (fun b ↦ by
+      obtain ⟨h1, h2, hn⟩ := hfL b
+      exact ⟨by linarith, by linarith, by linarith, hn⟩)
+  refine ⟨x, strictMono_int_of_lt_succ fun k ↦ (hblock k).1,
+    fun k ↦ ⟨(hblock k).2.1, (hblock k).2.2.1⟩,
+    rect_exists_Ico_of_gap hh (fun k ↦ (hblock k).2.1), fun k ↦ (hblock k).2.2.2⟩
 
 theorem rect_mem_ball_of_abs {z : ℂ} {a b s : ℝ} (hs : 0 < s) (h1 : |z.re - a| ≤ s / 2)
     (h2 : |z.im - b| ≤ s / 2) : z ∈ ball (⟨a, b⟩ : ℂ) s := by
@@ -506,12 +523,12 @@ theorem rect_inner_outer {L : ℝ} (hL : 1 ≤ L) {x₁ x₂ y₁ y₂ : ℝ} (h
     ∃ (p : ℂ) (r : ℝ), 0 < r ∧ 6 * r ≤ max (x₂ - x₁) (y₂ - y₁) ∧
       ball p r ⊆ midThird x₁ x₂ y₁ y₂ ∧ rect x₁ x₂ y₁ y₂ ⊆ ball p (6 * L * r) := by
   obtain ⟨hx, hy, hxL, hyL⟩ := h
-  set w := x₂ - x₁ with hw
-  set l := y₂ - y₁ with hl
+  set w := x₂ - x₁
+  set l := y₂ - y₁
   have hw0 : 0 < w := sub_pos.2 hx
   have hl0 : 0 < l := sub_pos.2 hy
   set m := min w l with hm
-  have hm0 : 0 < m := lt_min hw0 hl0
+  have : 0 < m := lt_min hw0 hl0
   set p : ℂ := ⟨(x₁ + x₂) / 2, (y₁ + y₂) / 2⟩ with hp
   refine ⟨p, m / 6, by positivity, by
     rw [show 6 * (m / 6) = m by ring]; exact (min_le_left _ _).trans (le_max_left _ _), ?_, ?_⟩
@@ -571,7 +588,7 @@ theorem one_le_rectRatioBound (C₀ : ℕ) (C_E κ : ℝ) : 1 ≤ rectRatioBound
 theorem rectCore_continuousOn {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re = x} = 0)
     {x₁ x₂ y₁ y₂ : ℝ} (hQ : ν (rect x₁ x₂ y₁ y₂) < ∞) :
     ContinuousOn (fun t ↦ (ν (rect x₁ t y₁ y₂)).toReal) (Icc x₁ x₂) := by
-  set Q := rect x₁ x₂ y₁ y₂ with hQdef
+  set Q := rect x₁ x₂ y₁ y₂
   have hre' : ∀ x : ℝ, ν.restrict Q {w | w.re = x} = 0 := fun x ↦
     nonpos_iff_eq_zero.1 ((Measure.restrict_apply_le _ _).trans (hre x).le)
   have hfin' : ∀ b, ν.restrict Q (rect x₁ b y₁ y₂) < ∞ := fun b ↦
@@ -590,7 +607,7 @@ theorem rectCore_bisect_x {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.re = 
   set F : ℝ → ℝ := fun t ↦ (ν (rect x₁ t y₁ y₂)).toReal with hF
   have hc := rectCore_continuousOn hre hQf
   set a := x₁ + (x₂ - x₁) / 3 with ha
-  set b := x₂ - (x₂ - x₁) / 3 with hb
+  set b := x₂ - (x₂ - x₁) / 3
   have hxa : x₁ ≤ a := by linarith
   have hab : a ≤ b := by linarith
   have hbx : b ≤ x₂ := by linarith
@@ -742,7 +759,7 @@ theorem rectCore_slices_y {t : ℕ → ℝ} (n : ℕ) (htm : Monotone t) (x₁ x
 
 theorem rectCore_pow_ge (C₀ : ℕ) (C_E : ℝ) :
     (C₀ : ℝ) + 1 ≤ (1 + 1 / (2 * max C_E 1)) ^ rectRatioK₀ C₀ C_E := by
-  have hC : 1 ≤ max C_E 1 := le_max_right _ _
+  have : 1 ≤ max C_E 1 := le_max_right _ _
   have hlog : 0 < Real.log (1 + 1 / (2 * max C_E 1)) :=
     Real.log_pos (by have : 0 < 1 / (2 * max C_E 1) := by positivity
                      linarith)
@@ -766,6 +783,17 @@ theorem rectCore_growth {A B : ℕ → ℝ} {C : ℝ} (hC : 1 ≤ C) (k : ℕ) (
       _ = A k + A k / (2 * C) := by ring
       _ ≤ A k + B k := by linarith
 
+/-- Euclidean doubling on a rectangle restricts to sub-rectangles (with a larger constant). -/
+theorem rect_ED_sub {ν : Measure ℂ} {C_E C κ x₁ x₂ y₁ y₂ : ℝ} (hCE : C_E ≤ C)
+    (hED : ∀ w ∈ rect x₁ x₂ y₁ y₂, ∀ r : ℝ, 0 < r → r ≤ κ * (x₂ - x₁) →
+      ν (ball w (4 * r)) ≤ ENNReal.ofReal C_E * ν (ball w (r / 2)))
+    (c d : ℝ) (hc : x₁ ≤ c) (hd : d ≤ x₂) :
+    ∀ w ∈ rect c d y₁ y₂, ∀ r : ℝ, 0 < r → r ≤ κ * (x₂ - x₁) →
+      ν (ball w (4 * r)) ≤ ENNReal.ofReal C * ν (ball w (r / 2)) := by
+  intro w hw r hr hrκ
+  exact (hED w (rect_subset_rect hc hd le_rfl le_rfl hw) r hr hrκ).trans
+    (by gcongr)
+
 /-- The final slices are not thin (M05 §3.5, Case B, via slab reverse doubling). -/
 theorem rectCore_slice_wide {ν : Measure ℂ} {C₀ : ℕ} {C_E κ x₁ x₂ y₁ y₂ t t' : ℝ}
     (hlw : y₂ - y₁ ≤ x₂ - x₁) (hw3 : x₂ - x₁ ≤ 3 * (y₂ - y₁)) (hx : x₁ ≤ t) (htt' : t < t')
@@ -773,11 +801,11 @@ theorem rectCore_slice_wide {ν : Measure ℂ} {C₀ : ℕ} {C_E κ x₁ x₂ y�
     (hED : ∀ w ∈ rect x₁ x₂ y₁ y₂, ∀ r : ℝ, 0 < r → r ≤ κ * (x₂ - x₁) →
       ν (ball w (4 * r)) ≤ ENNReal.ofReal C_E * ν (ball w (r / 2))) :
     min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E * (x₂ - x₁) ≤ t' - t := by
-  set C := max C_E 1 with hCdef
+  set C := max C_E 1
   have hC : 1 ≤ C := le_max_right _ _
-  set k₀ := rectRatioK₀ C₀ C_E with hk₀
-  have hw : 0 < x₂ - x₁ := by linarith
-  have hs : 0 < t' - t := sub_pos.2 htt'
+  set k₀ := rectRatioK₀ C₀ C_E
+  have : 0 < x₂ - x₁ := by linarith
+  have : 0 < t' - t := sub_pos.2 htt'
   have h3 : (0 : ℝ) < 3 ^ k₀ := by positivity
   by_contra hcon
   push Not at hcon
@@ -790,11 +818,7 @@ theorem rectCore_slice_wide {ν : Measure ℂ} {C₀ : ℕ} {C_E κ x₁ x₂ y�
   have hQf : ν (rect x₁ x₂ y₁ y₂) < ∞ := hQ.trans_lt (ENNReal.natCast_lt_top _)
   have hfin_sub : ∀ c d, x₁ ≤ c → d ≤ x₂ → ν (rect c d y₁ y₂) < ∞ := fun c d hc hd ↦
     (measure_mono (rect_subset_rect hc hd le_rfl le_rfl)).trans_lt hQf
-  have hED' : ∀ c d, x₁ ≤ c → d ≤ x₂ → ∀ w ∈ rect c d y₁ y₂, ∀ r : ℝ, 0 < r →
-      r ≤ κ * (x₂ - x₁) → ν (ball w (4 * r)) ≤ ENNReal.ofReal C * ν (ball w (r / 2)) := by
-    intro c d hc hd w hw r hr hrκ
-    exact (hED w (rect_subset_rect hc hd le_rfl le_rfl hw) r hr hrκ).trans
-      (by gcongr; exact le_max_left _ _)
+  have hED' := fun c d hc hd ↦ rect_ED_sub (le_max_left C_E 1) hED c d hc hd
   have hpow := rectCore_pow_ge C₀ C_E
   have hQr : (ν (rect x₁ x₂ y₁ y₂)).toReal ≤ C₀ := by
     have := ENNReal.toReal_mono (ENNReal.natCast_ne_top C₀) hQ
@@ -835,7 +859,7 @@ theorem rectCore_slice_wide {ν : Measure ℂ} {C₀ : ℕ} {C_E κ x₁ x₂ y�
   · -- grow to the left
     have h30 : t' - t ≤ 3 ^ k₀ * (t' - t) := by
       have := h3i 0 (Nat.zero_le _); simpa using this
-    have hroom : (x₂ - x₁) / 4 ≤ t - x₁ := by linarith
+    have : (x₂ - x₁) / 4 ≤ t - x₁ := by linarith
     set A : ℕ → ℝ := fun i ↦ (ν (rect (t' - 3 ^ i * (t' - t)) t' y₁ y₂)).toReal with hA
     set B : ℕ → ℝ := fun i ↦
       (ν (rect (t' - 3 * (3 ^ i * (t' - t))) (t' - 3 ^ i * (t' - t)) y₁ y₂)).toReal with hB
@@ -976,6 +1000,113 @@ theorem rectCore_combine {G : ℝ × ℝ × ℝ × ℝ → Prop} {n₁ n₂ : �
     | left a => simpa only [Fin.append_left] using hg₁ a
     | right a => simpa only [Fin.append_right] using hg₂ a
 
+/-- A rectangle lies in a ball around the origin. -/
+theorem rect_subset_ball_zero (x₁ x₂ y₁ y₂ : ℝ) :
+    rect x₁ x₂ y₁ y₂ ⊆ ball 0 (|x₁| + |x₂| + |y₁| + |y₂| + 1) := by
+  rintro z ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+  rw [mem_ball_zero_iff]
+  have h0 := Complex.norm_le_abs_re_add_abs_im z
+  have : |z.re| ≤ |x₁| + |x₂| := by
+    rw [abs_le]
+    constructor <;> linarith [neg_abs_le x₁, le_abs_self x₂, abs_nonneg x₁, abs_nonneg x₂]
+  have : |z.im| ≤ |y₁| + |y₂| := by
+    rw [abs_le]
+    constructor <;> linarith [neg_abs_le y₁, le_abs_self y₂, abs_nonneg y₁, abs_nonneg y₂]
+  linarith
+
+/-- The conclusion of `exists_rect_partition` for one piece `g = (x₁, x₂, y₁, y₂)`. -/
+def RectGood (ν : Measure ℂ) (P : ℝ → ℝ → ℝ → ℝ → Prop) (C₀ : ℕ) (L : ℝ)
+    (g : ℝ × ℝ × ℝ × ℝ) : Prop :=
+  ν (rect g.1 g.2.1 g.2.2.1 g.2.2.2) = 1 ∧ IsRectLE L g.1 g.2.1 g.2.2.1 g.2.2.2 ∧
+    ∃ x₁' x₂' y₁' y₂' : ℝ, IsRectLE 3 x₁' x₂' y₁' y₂' ∧ P x₁' x₂' y₁' y₂' ∧
+      ν (rect x₁' x₂' y₁' y₂') ≤ C₀ ∧ rect g.1 g.2.1 g.2.2.1 g.2.2.2 ⊆ rect x₁' x₂' y₁' y₂'
+
+/-- The side-ratio bound for a slice of relative width `≥ cs`. -/
+private theorem rect_slice_ratio {cs L s w l : ℝ} (hcs0 : 0 < cs) (hL3 : 3 ≤ L)
+    (hLcs : 1 / cs ≤ L)
+    (hs : 0 < s) (hsw : cs * w ≤ s) (hsw' : s ≤ w) (hlw : l ≤ w) (hwl : w ≤ 3 * l) :
+    s ≤ L * l ∧ l ≤ L * s := by
+  have : 0 ≤ l := by linarith
+  refine ⟨by nlinarith, ?_⟩
+  have h1 : w ≤ s / cs := by rw [le_div_iff₀ hcs0]; linarith
+  have h2 : s / cs ≤ L * s := by
+    rw [div_eq_mul_one_div, mul_comm]; exact mul_le_mul_of_nonneg_right hLcs hs.le
+  linarith
+
+/-- Constants of `exists_rect_partition`: `0 < cs` and `1 / cs ≤ L`. -/
+private theorem rect_partition_consts {C₀ : ℕ} {C_E κ : ℝ} (hκ : 0 < κ) :
+    0 < min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E ∧
+      3 ≤ rectRatioBound C₀ C_E κ ∧
+        1 / (min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E) ≤ rectRatioBound C₀ C_E κ := by
+  have : 0 < min (1 / 4) κ := lt_min (by norm_num) hκ
+  exact ⟨by positivity, le_max_left _ _, by rw [one_div_div]; exact le_max_right _ _⟩
+
+/-- Case B of `exists_rect_partition` for a wide block: slice along the `x`-axis. -/
+private theorem rect_partition_slice_x {ν : Measure ℂ} {P : ℝ → ℝ → ℝ → ℝ → Prop} {C₀ n : ℕ}
+    {C_E κ σ x₁ x₂ y₁ y₂ : ℝ} (hκ : 0 < κ) (hn : 1 ≤ n)
+    (hQ : ν (rect x₁ x₂ y₁ y₂) = n) (hQg : IsRectLE 3 x₁ x₂ y₁ y₂) (hQP : P x₁ x₂ y₁ y₂)
+    (hnC : n ≤ C₀) (hσκ : κ * max (x₂ - x₁) (y₂ - y₁) ≤ σ)
+    (hED : ∀ w ∈ rect x₁ x₂ y₁ y₂, ∀ r : ℝ, 0 < r → r ≤ σ →
+      ν (ball w (4 * r)) ≤ ENNReal.ofReal C_E * ν (ball w (r / 2)))
+    (hre : ∀ x : ℝ, ν {w | w.re = x} = 0) (hlw : y₂ - y₁ ≤ x₂ - x₁) :
+    ∃ q : Fin n → ℝ × ℝ × ℝ × ℝ,
+      Pairwise (Function.onFun Disjoint fun i ↦ rect (q i).1 (q i).2.1 (q i).2.2.1 (q i).2.2.2) ∧
+      (⋃ i, rect (q i).1 (q i).2.1 (q i).2.2.1 (q i).2.2.2) = rect x₁ x₂ y₁ y₂ ∧
+      ∀ i, RectGood ν P C₀ (rectRatioBound C₀ C_E κ) (q i) := by
+  obtain ⟨hcs0, hL3, hLcs⟩ := rect_partition_consts (C₀ := C₀) (C_E := C_E) hκ
+  obtain ⟨hx, hy, hw3, -⟩ := id hQg
+  have hQC : ν (rect x₁ x₂ y₁ y₂) ≤ C₀ := by rw [hQ]; exact_mod_cast hnC
+  obtain ⟨t, ht0, htn, htm, htlt, hmass⟩ := rectCore_slice_x hre hx hn hQ
+  have hwide : ∀ i < n,
+      min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E * (x₂ - x₁) ≤ t (i + 1) - t i := fun i hi ↦
+    rectCore_slice_wide hlw hw3 (ht0 ▸ htm (Nat.zero_le i)) (htlt i hi)
+      (htn ▸ htm (by omega)) hQC (hmass i hi) fun w hw r hr hrκ ↦ hED w hw r hr (by
+        rw [max_eq_left hlw] at hσκ; linarith)
+  obtain ⟨hdisj, hunion⟩ := rectCore_slices_x n htm y₁ y₂
+  rw [ht0, htn] at hunion
+  refine ⟨fun i ↦ (t i, t (i + 1), y₁, y₂), hdisj, hunion, fun i ↦
+    ⟨hmass i i.isLt, ?_, x₁, x₂, y₁, y₂, hQg, hQP, hQC, ?_⟩⟩
+  · have hs := htlt i i.isLt
+    have hle : t (i + 1) - t i ≤ x₂ - x₁ := by
+      have := htm (Nat.zero_le i); have := htm (show i + 1 ≤ n by omega)
+      rw [ht0] at *; rw [htn] at *; linarith
+    obtain ⟨h1, h2⟩ := rect_slice_ratio hcs0 hL3 hLcs (sub_pos.2 hs) (hwide i i.isLt) hle hlw hw3
+    exact ⟨hs, hy, h1, h2⟩
+  · exact rect_subset_rect (ht0 ▸ htm (Nat.zero_le _)) (htn ▸ htm (by omega)) le_rfl le_rfl
+
+/-- Case B of `exists_rect_partition` for a tall block: slice along the `y`-axis. -/
+private theorem rect_partition_slice_y {ν : Measure ℂ} {P : ℝ → ℝ → ℝ → ℝ → Prop} {C₀ n : ℕ}
+    {C_E κ σ x₁ x₂ y₁ y₂ : ℝ} (hκ : 0 < κ) (hn : 1 ≤ n)
+    (hQ : ν (rect x₁ x₂ y₁ y₂) = n) (hQg : IsRectLE 3 x₁ x₂ y₁ y₂) (hQP : P x₁ x₂ y₁ y₂)
+    (hnC : n ≤ C₀) (hσκ : κ * max (x₂ - x₁) (y₂ - y₁) ≤ σ)
+    (hED : ∀ w ∈ rect x₁ x₂ y₁ y₂, ∀ r : ℝ, 0 < r → r ≤ σ →
+      ν (ball w (4 * r)) ≤ ENNReal.ofReal C_E * ν (ball w (r / 2)))
+    (him : ∀ y : ℝ, ν {w | w.im = y} = 0) (hlw : x₂ - x₁ < y₂ - y₁) :
+    ∃ q : Fin n → ℝ × ℝ × ℝ × ℝ,
+      Pairwise (Function.onFun Disjoint fun i ↦ rect (q i).1 (q i).2.1 (q i).2.2.1 (q i).2.2.2) ∧
+      (⋃ i, rect (q i).1 (q i).2.1 (q i).2.2.1 (q i).2.2.2) = rect x₁ x₂ y₁ y₂ ∧
+      ∀ i, RectGood ν P C₀ (rectRatioBound C₀ C_E κ) (q i) := by
+  obtain ⟨hcs0, hL3, hLcs⟩ := rect_partition_consts (C₀ := C₀) (C_E := C_E) hκ
+  obtain ⟨hx, hy, -, hl3⟩ := id hQg
+  have hQC : ν (rect x₁ x₂ y₁ y₂) ≤ C₀ := by rw [hQ]; exact_mod_cast hnC
+  obtain ⟨t, ht0, htn, htm, htlt, hmass⟩ := rectCore_slice_y him hy hn hQ
+  have hwide : ∀ i < n,
+      min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E * (y₂ - y₁) ≤ t (i + 1) - t i := fun i hi ↦
+    rectCore_slice_wide_y hlw.le hl3 (ht0 ▸ htm (Nat.zero_le i)) (htlt i hi)
+      (htn ▸ htm (by omega)) hQC (hmass i hi) fun w hw r hr hrκ ↦ hED w hw r hr (by
+        rw [max_eq_right hlw.le] at hσκ; linarith)
+  obtain ⟨hdisj, hunion⟩ := rectCore_slices_y n htm x₁ x₂
+  rw [ht0, htn] at hunion
+  refine ⟨fun i ↦ (x₁, x₂, t i, t (i + 1)), hdisj, hunion, fun i ↦
+    ⟨hmass i i.isLt, ?_, x₁, x₂, y₁, y₂, hQg, hQP, hQC, ?_⟩⟩
+  · have hs := htlt i i.isLt
+    have hle : t (i + 1) - t i ≤ y₂ - y₁ := by
+      have := htm (Nat.zero_le i); have := htm (show i + 1 ≤ n by omega)
+      rw [ht0] at *; rw [htn] at *; linarith
+    obtain ⟨h1, h2⟩ := rect_slice_ratio hcs0 hL3 hLcs (sub_pos.2 hs) (hwide i i.isLt) hle hlw.le hl3
+    exact ⟨hx, hs, h2, h1⟩
+  · exact rect_subset_rect le_rfl le_rfl (ht0 ▸ htm (Nat.zero_le _)) (htn ▸ htm (by omega))
+
 /-- **Bisection + slicing** (the core of Lemma 4).  `P` is a hereditary admissibility predicate,
 `C₀` is such that admissible good rectangles of mass `> C₀` have middle third of mass `> 1`, and
 `ν` is Euclidean doubling at the scale `σ` inside admissible rectangles; then every admissible
@@ -1004,65 +1135,18 @@ theorem exists_rect_partition {ν : Measure ℂ} (hre : ∀ x : ℝ, ν {w | w.r
           ∃ x₁' x₂' y₁' y₂' : ℝ, IsRectLE 3 x₁' x₂' y₁' y₂' ∧ P x₁' x₂' y₁' y₂' ∧
             ν (rect x₁' x₂' y₁' y₂') ≤ C₀ ∧
             rect (q i).1 (q i).2.1 (q i).2.2.1 (q i).2.2.2 ⊆ rect x₁' x₂' y₁' y₂' := by
-  set L := rectRatioBound C₀ C_E κ with hLdef
-  set cs := min (1 / 4) κ / 3 ^ rectRatioK₀ C₀ C_E with hcs
-  have hmin : 0 < min (1 / 4) κ := lt_min (by norm_num) hκ
-  have hcs0 : 0 < cs := by positivity
-  have hL3 : 3 ≤ L := le_max_left _ _
-  have hLcs : 1 / cs ≤ L := by rw [hcs, one_div_div]; exact le_max_right _ _
-  -- the side-ratio bound for a slice of relative width `≥ cs`
-  have hratio : ∀ {s w l : ℝ}, 0 < s → cs * w ≤ s → s ≤ w → l ≤ w → w ≤ 3 * l →
-      s ≤ L * l ∧ l ≤ L * s := by
-    intro s w l hs hsw hsw' hlw hwl
-    have hl : 0 ≤ l := by linarith
-    refine ⟨by nlinarith, ?_⟩
-    have h1 : w ≤ s / cs := by rw [le_div_iff₀ hcs0]; linarith
-    have h2 : s / cs ≤ L * s := by
-      rw [div_eq_mul_one_div, mul_comm]; exact mul_le_mul_of_nonneg_right hLcs hs.le
-    linarith
+  set L := rectRatioBound C₀ C_E κ
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro x₁ x₂ y₁ y₂ hn hQg hQP hQ
-  have hQg' := hQg
-  obtain ⟨hx, hy, hw3, hl3⟩ := hQg'
+  obtain ⟨hx, hy, hw3, hl3⟩ := id hQg
   by_cases hnC : n ≤ C₀
   · -- Case B: slice the block into `n` pieces of mass one along its longer side
-    have hQC : ν (rect x₁ x₂ y₁ y₂) ≤ C₀ := by rw [hQ]; exact_mod_cast hnC
     obtain ⟨hσκ, hED⟩ := hσ x₁ x₂ y₁ y₂ hQg hQP
     rcases le_or_gt (y₂ - y₁) (x₂ - x₁) with hlw | hlw
-    · obtain ⟨t, ht0, htn, htm, htlt, hmass⟩ := rectCore_slice_x hre hx hn hQ
-      have hwide : ∀ i < n, cs * (x₂ - x₁) ≤ t (i + 1) - t i := fun i hi ↦
-        rectCore_slice_wide hlw hw3 (ht0 ▸ htm (Nat.zero_le i)) (htlt i hi)
-          (htn ▸ htm (by omega)) hQC (hmass i hi) fun w hw r hr hrκ ↦ hED w hw r hr (by
-            rw [max_eq_left hlw] at hσκ; linarith)
-      obtain ⟨hdisj, hunion⟩ := rectCore_slices_x n htm y₁ y₂
-      rw [ht0, htn] at hunion
-      refine ⟨fun i ↦ (t i, t (i + 1), y₁, y₂), hdisj, hunion, fun i ↦
-        ⟨hmass i i.2, ?_, x₁, x₂, y₁, y₂, hQg, hQP, hQC, ?_⟩⟩
-      · have hs := htlt i i.2
-        have hle : t (i + 1) - t i ≤ x₂ - x₁ := by
-          have := htm (Nat.zero_le i); have := htm (show i + 1 ≤ n by omega)
-          rw [ht0] at *; rw [htn] at *; linarith
-        obtain ⟨h1, h2⟩ := hratio (sub_pos.2 hs) (hwide i i.2) hle hlw hw3
-        exact ⟨hs, hy, h1, h2⟩
-      · exact rect_subset_rect (ht0 ▸ htm (Nat.zero_le _)) (htn ▸ htm (by omega)) le_rfl le_rfl
-    · obtain ⟨t, ht0, htn, htm, htlt, hmass⟩ := rectCore_slice_y him hy hn hQ
-      have hwide : ∀ i < n, cs * (y₂ - y₁) ≤ t (i + 1) - t i := fun i hi ↦
-        rectCore_slice_wide_y hlw.le hl3 (ht0 ▸ htm (Nat.zero_le i)) (htlt i hi)
-          (htn ▸ htm (by omega)) hQC (hmass i hi) fun w hw r hr hrκ ↦ hED w hw r hr (by
-            rw [max_eq_right hlw.le] at hσκ; linarith)
-      obtain ⟨hdisj, hunion⟩ := rectCore_slices_y n htm x₁ x₂
-      rw [ht0, htn] at hunion
-      refine ⟨fun i ↦ (x₁, x₂, t i, t (i + 1)), hdisj, hunion, fun i ↦
-        ⟨hmass i i.2, ?_, x₁, x₂, y₁, y₂, hQg, hQP, hQC, ?_⟩⟩
-      · have hs := htlt i i.2
-        have hle : t (i + 1) - t i ≤ y₂ - y₁ := by
-          have := htm (Nat.zero_le i); have := htm (show i + 1 ≤ n by omega)
-          rw [ht0] at *; rw [htn] at *; linarith
-        obtain ⟨h1, h2⟩ := hratio (sub_pos.2 hs) (hwide i i.2) hle hlw.le hl3
-        exact ⟨hx, hs, h2, h1⟩
-      · exact rect_subset_rect le_rfl le_rfl (ht0 ▸ htm (Nat.zero_le _)) (htn ▸ htm (by omega))
+    · exact rect_partition_slice_x hκ hn hQ hQg hQP hnC hσκ hED hre hlw
+    · exact rect_partition_slice_y hκ hn hQ hQg hQP hnC hσκ hED him hlw
   · -- Case A: bisect through the middle third of the longer side
     push Not at hnC
     have hmid := hC₀ x₁ x₂ y₁ y₂ hQg hQP (by rw [hQ]; exact_mod_cast hnC)

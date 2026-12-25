@@ -134,7 +134,7 @@ theorem tsum_wFun_sub_nonpos {Γ : Set ℂ} (ha : 0 < a) (hab : a < b) {z : ℂ}
   refine tsum_nonpos fun w ↦ wFun_nonpos ha hab ?_
   rw [sub_ne_zero]
   rintro rfl
-  exact hz w.2
+  exact hz w.property
 
 /-- Property 5 of the blueprint: away from `Γ` the singular part is bounded below. -/
 theorem IsSeparated.exists_tsum_wFun_ge {Γ : Set ℂ} (hΓ : IsSeparated Γ) (ha : 0 < a)
@@ -258,7 +258,7 @@ theorem glue_eq_of_mem_ball (hε₀ : 0 < ε₀)
   rw [tsum_eq_single (⟨w, hw⟩ : Γ)]
   intro w' hw'
   have hne : (w' : ℂ) ≠ w := fun h ↦ hw' (Subtype.ext h)
-  have := lt_norm_sub_of_sep hsep hw w'.2 hne hz
+  have := lt_norm_sub_of_sep hsep hw w'.property hne hz
   rw [hχ0 _ (by linarith), zero_mul]
 
 theorem glue_eventuallyEq_of_mem_ball (hε₀ : 0 < ε₀)
@@ -273,7 +273,7 @@ theorem glue_eq_zero_of_far (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z =
     (hz : ∀ w ∈ Γ, 3 * ε₀ / 4 ≤ ‖z - w‖) : glue Γ χc G c z = 0 := by
   unfold glue
   refine (tsum_congr fun w ↦ ?_).trans tsum_zero
-  rw [hχ0 _ (hz w w.2), zero_mul]
+  rw [hχ0 _ (hz w w.property), zero_mul]
 
 theorem glue_eventuallyEq_zero (hε₀ : 0 < ε₀) (hχ0 : ∀ z, 3 * ε₀ / 4 ≤ ‖z‖ → χc z = 0)
     {z : ℂ} (hz : ∀ w ∈ Γ, ε₀ ≤ ‖z - w‖) : glue Γ χc G c =ᶠ[𝓝 z] fun _ ↦ 0 := by

@@ -33,7 +33,7 @@ theorem exists_inner_eq_of_bound {H : Type*} [NormedAddCommGroup H] [InnerProduc
     (LinearMap.ker A).liftQ ℓ hker ∘ₗ A.quotKerEquivRange.symm.toLinearMap
   have hf₀ : ∀ d, f₀ ⟨A d, LinearMap.mem_range_self A d⟩ = ℓ d := by
     intro d
-    simp only [f₀, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [f₀, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearMap.quotKerEquivRange_symm_apply_image, Submodule.mkQ_apply, Submodule.liftQ_apply]
   have hbound : ∀ v : LinearMap.range A, ‖f₀ v‖ ≤ C * ‖v‖ := by
     rintro ⟨_, d, rfl⟩
@@ -128,7 +128,7 @@ theorem locallyIntegrableOn_of_lintegral_lt_top {Ω : Set ℂ} (hΩ : IsOpen Ω)
   have : IsFiniteMeasure (volume.restrict k) := isFiniteMeasure_restrict.2 hk.measure_lt_top.ne
   have hfk : AEStronglyMeasurable f (volume.restrict k) := hf.mono_set hkΩ
   have h2 : MemLp f 2 (volume.restrict k) := by
-    rw [memLp_iff,
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
       eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hfk]
     calc ∫⁻ z in k, ‖f z‖ₑ ^ (2 : ℝ≥0∞).toReal
         ≤ ∫⁻ z in k, ENNReal.ofReal (v z₀)⁻¹ * ENNReal.ofReal (‖f z‖ ^ 2 * v z) := by
@@ -179,14 +179,14 @@ theorem memLp_wfac_dbar {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw :
 /-- The operator `A γ = w^{-1/2} ∂̄γ` from test functions on `Ω` to `L²(Ω)`. -/
 def dbarOp {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : ContinuousOn w Ω)
     (hw0 : ∀ z ∈ Ω, 0 < w z) : testFunctions Ω →ₗ[ℂ] Lp ℂ 2 (volume.restrict Ω) where
-  toFun γ := (memLp_wfac_dbar hΩ hw hw0 γ.2).toLp _
+  toFun γ := (memLp_wfac_dbar hΩ hw hw0 γ.property).toLp _
   map_add' γ₁ γ₂ := by
     rw [← MemLp.toLp_add]
     refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun z ↦ ?_)
     have h₁ : DifferentiableAt ℝ (γ₁ : ℂ → ℂ) z :=
-      (contDiff_two_of_contDiff_top γ₁.2.1).differentiable two_ne_zero z
+      (contDiff_two_of_contDiff_top γ₁.property.1).differentiable two_ne_zero z
     have h₂ : DifferentiableAt ℝ (γ₂ : ℂ → ℂ) z :=
-      (contDiff_two_of_contDiff_top γ₂.2.1).differentiable two_ne_zero z
+      (contDiff_two_of_contDiff_top γ₂.property.1).differentiable two_ne_zero z
     change wfac w z * dbar (fun x ↦ (γ₁ : ℂ → ℂ) x + (γ₂ : ℂ → ℂ) x) z = _
     rw [dbar_add h₁ h₂]
     simp only [Pi.add_apply]
@@ -195,7 +195,7 @@ def dbarOp {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : ContinuousOn
     rw [← MemLp.toLp_const_smul]
     refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun z ↦ ?_)
     have h₁ : DifferentiableAt ℝ (γ : ℂ → ℂ) z :=
-      (contDiff_two_of_contDiff_top γ.2.1).differentiable two_ne_zero z
+      (contDiff_two_of_contDiff_top γ.property.1).differentiable two_ne_zero z
     change wfac w z * dbar (fun x ↦ c * (γ : ℂ → ℂ) x) z = _
     rw [dbar_const_mul c h₁]
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
@@ -203,14 +203,14 @@ def dbarOp {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : ContinuousOn
 
 theorem dbarOp_apply {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : ContinuousOn w Ω)
     (hw0 : ∀ z ∈ Ω, 0 < w z) (γ : testFunctions Ω) :
-    dbarOp hΩ hw hw0 γ = (memLp_wfac_dbar hΩ hw hw0 γ.2).toLp _ :=
+    dbarOp hΩ hw hw0 γ = (memLp_wfac_dbar hΩ hw hw0 γ.property).toLp _ :=
   rfl
 
 theorem enorm_dbarOp {Ω : Set ℂ} (hΩ : IsOpen Ω) {w : ℂ → ℝ} (hw : ContinuousOn w Ω)
     (hw0 : ∀ z ∈ Ω, 0 < w z) (γ : testFunctions Ω) :
     ‖dbarOp hΩ hw hw0 γ‖ₑ =
       (∫⁻ z in Ω, ENNReal.ofReal (‖dbar γ z‖ ^ 2 / w z)) ^ (1 / 2 : ℝ) := by
-  have hm := memLp_wfac_dbar hΩ hw hw0 γ.2
+  have hm := memLp_wfac_dbar hΩ hw hw0 γ.property
   rw [Lp.eNorm_def, dbarOp_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp hm),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm.aestronglyMeasurable,
     ENNReal.toReal_ofNat]
@@ -301,11 +301,11 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
       ∫⁻ z, ‖g z * (γ : ℂ → ℂ) z‖ₑ ≤ X ^ (1 / 2 : ℝ) * ‖A γ‖ₑ := by
     intro γ
     rw [enorm_dbarOp]
-    exact lintegral_enorm_mul_le hΩ hK hK0 hAP hg γ.2
+    exact lintegral_enorm_mul_le hΩ hK hK0 hAP hg γ.property
   have hXlt : X ^ (1 / 2 : ℝ) < ∞ := ENNReal.rpow_lt_top_of_nonneg (by norm_num) hgK.ne
   have hint : ∀ γ : testFunctions Ω, Integrable fun z ↦ g z * (γ : ℂ → ℂ) z := by
     intro γ
-    obtain ⟨hγd, -, hs⟩ := γ.2
+    obtain ⟨hγd, -, hs⟩ := γ.property
     refine ⟨?_, ?_⟩
     · have : (fun z ↦ g z * (γ : ℂ → ℂ) z) = Ω.indicator (fun z ↦ g z * (γ : ℂ → ℂ) z) := by
         ext z
@@ -363,9 +363,9 @@ theorem weighted_dbar_duality {Ω : Set ℂ} (hΩ : IsOpen Ω) {w K : ℂ → �
           rw [hfun, integral_indicator hΩ.measurableSet]
       _ = ∫ z in Ω, inner ℂ (u z) ((A a : ℂ → ℂ) z) := by
           refine integral_congr_ae ?_
-          filter_upwards [MemLp.coeFn_toLp (memLp_wfac_dbar hΩ hw hw0 a.2)] with z hz
+          filter_upwards [MemLp.coeFn_toLp (memLp_wfac_dbar hΩ hw hw0 a.property)] with z hz
           rw [RCLike.inner_apply]
-          change _ = ((memLp_wfac_dbar hΩ hw hw0 a.2).toLp _ : ℂ → ℂ) z * _
+          change _ = ((memLp_wfac_dbar hΩ hw hw0 a.property).toLp _ : ℂ → ℂ) z * _
           rw [hz]
           ring
       _ = inner ℂ u (A a) := (L2.inner_def _ _).symm

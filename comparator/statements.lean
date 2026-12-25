@@ -54,6 +54,17 @@ theorem theoremE {δ : ℝ} (hδ : 0 < δ) {ψ : ℂ → ℝ} (hψ : ContDiffOn 
           ∫⁻ z in 𝔻, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) ∧
       IsWeakDbarSol 𝔻 U g := sorry
 
+/-- **Theorem E** (Ohsawa) of the paper, for every subharmonic weight `ψ` with `Δ̃ψ ≥ δ > 0`, with
+the explicit constant of the Appendix. -/
+theorem theoremE_general {δ : ℝ} (hδ : 0 < δ) {ψ : ℂ → ℝ} (hψ : HasInvLapGE ψ δ) {g : ℂ → ℂ}
+    (hg : AEStronglyMeasurable g (volume.restrict 𝔻))
+    (hfin : ∫⁻ z in 𝔻, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) < ∞) :
+    ∃ U : ℂ → ℂ,
+      ∫⁻ z in 𝔻, ENNReal.ofReal (‖U z‖ ^ 2 * Real.exp (-ψ z) / (1 - ‖z‖ ^ 2)) ≤
+        ENNReal.ofReal (2 / δ + 4 / δ ^ 2) *
+          ∫⁻ z in 𝔻, ENNReal.ofReal (‖g z‖ ^ 2 * Real.exp (-ψ z) * (1 - ‖z‖ ^ 2)) ∧
+      IsWeakDbarSol 𝔻 U g := sorry
+
 /-- **Theorem 3(a).** -/
 theorem theorem3a (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ) (hΓ : IsDiskSeparated Γ)
     (ht : IsDiskThin φ Γ) : IsDiskInterpolating φ Γ := sorry

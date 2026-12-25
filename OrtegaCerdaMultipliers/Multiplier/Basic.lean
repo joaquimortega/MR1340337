@@ -1,4 +1,11 @@
-import OrtegaCerdaMultipliers.Multiplier.Defs
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Multiplier.Defs
 
 /-!
 # M08 (Multiplier) — Elementary auxiliary lemmas
@@ -10,7 +17,7 @@ closed hyperbolic balls, and similar small facts used throughout M08.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -54,8 +61,7 @@ namespace OC
 theorem tanh_div_one_sub_tanh_eq (s : ℝ) :
     Real.tanh s / (1 - Real.tanh s) = (Real.exp (2 * s) - 1) / 2 := by
   rw [tanh_eq_exp_two_mul]
-  have h := Real.exp_pos (2 * s)
-  field_simp
+  field_simp [(Real.exp_pos (2 * s)).ne']
   ring
 
 theorem exp_two_mul_sub_one_le (s : ℝ) :
@@ -94,7 +100,7 @@ theorem exp_quarter_le : Real.exp (1 / 4) ≤ 4 / 3 := by
   by_contra h
   push Not at h
   have h4 : (4 / 3 : ℝ) ^ 4 < Real.exp (1 / 4) ^ 4 := pow_lt_pow_left₀ h (by norm_num) (by norm_num)
-  rw [← Real.exp_nat_mul] at h4
+  rw [← Real.exp_natCast_mul] at h4
   norm_num at h4
   have := Real.exp_one_lt_d9
   linarith

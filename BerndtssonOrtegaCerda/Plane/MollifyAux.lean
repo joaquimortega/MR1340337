@@ -11,10 +11,11 @@ import BerndtssonOrtegaCerda.Potential.Radial
 /-!
 # M24 (auxiliary) — radial test functions and derivatives of a mollification
 
-The lemmas of this file are copied, with `BD.lap` replaced by the identical `BOC.lap`, from the
-formalization of J. Ortega-Cerdà and K. Seip, *Beurling-type density theorems for weighted `L^p`
-spaces of entire functions* (github.com/joaquimortega/MR1655834, commit `bfc86e0`, file
-`BeurlingDensity/Regularization/RadialAux.lean`), which was itself built on this library.
+The lemmas of this file, except `fderiv_conv_apply`, are copied, with `BD.lap` replaced by the
+identical `BOC.lap`, from the formalization of J. Ortega-Cerdà and K. Seip, *Beurling-type density
+theorems for weighted `L^p` spaces of entire functions* (github.com/joaquimortega/MR1655834, commit
+`bfc86e0`, file `BeurlingDensity/Regularization/RadialAux.lean`), which was itself built on this
+library.
 
 See `blueprint/M24_GeneralWeights.md`.
 -/
@@ -153,77 +154,18 @@ theorem chi_compactSupport_lap {p₁ p₂ : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
       hp₁.lap_sFn_normSq, hp₂.lap_sFn_normSq]
     ring
 
-theorem fderiv_conv_apply {φ G : ℂ → ℝ} (hφ : Continuous φ) (hG : ContDiff ℝ 1 G)
+/-- The derivative of a convolution falls on the smooth factor. -/
+theorem fderiv_conv_apply {φ G : ℂ → ℝ} (hφ : LocallyIntegrable φ) (hG : ContDiff ℝ 1 G)
     (hc : HasCompactSupport G) (z v : ℂ) :
     fderiv ℝ (fun x ↦ ∫ w, φ w * G (x - w)) z v = ∫ w, φ w * fderiv ℝ G (z - w) v := by
-  obtain ⟨R, hR⟩ := hc.isCompact.isBounded.subset_ball (0 : ℂ)
-  set R' : ℝ := max R 1
-  have hts : tsupport G ⊆ ball 0 R' := hR.trans (ball_subset_ball (le_max_left R 1))
-  obtain ⟨Cφ, hCφ⟩ := (isCompact_closedBall z (R' + 1)).exists_bound_of_continuousOn
-    hφ.continuousOn
-  obtain ⟨CG, hCG⟩ := (isCompact_closedBall (0 : ℂ) R').exists_bound_of_continuousOn
-    (hG.continuous_fderiv one_ne_zero).continuousOn
-  set F : ℂ → ℂ → ℝ := fun x w ↦ φ w * G (x - w)
-  set F' : ℂ → ℂ → (ℂ →L[ℝ] ℝ) := fun x w ↦ φ w • fderiv ℝ G (x - w)
-  have h_zero : ∀ x ∈ ball z 1, ∀ w ∉ closedBall z (R' + 1),
-      G (x - w) = 0 ∧ fderiv ℝ G (x - w) = 0 := fun x hx w hw ↦ by
-    rw [mem_closedBall, not_le, dist_eq_norm] at hw
-    rw [mem_ball, dist_eq_norm] at hx
-    have hxw : x - w ∉ tsupport G := fun hmem ↦ by
-      have h1 : ‖x - w‖ < R' := by simpa [dist_zero_right] using hts hmem
-      have h2 : ‖w - z‖ ≤ ‖x - w‖ + ‖x - z‖ := by
-        simpa [dist_eq_norm, norm_sub_rev w x] using dist_triangle w x z
-      linarith
-    rw [notMem_tsupport_iff_eventuallyEq] at hxw
-    exact ⟨hxw.eq_of_nhds, hxw.fderiv_eq.trans (by simp)⟩
-  have hF_meas : ∀ᶠ x in 𝓝 z, AEStronglyMeasurable (F x) volume :=
-    Eventually.of_forall fun x ↦
-      (hφ.mul (hG.continuous.comp (continuous_const.sub continuous_id))).aestronglyMeasurable
-  have hF_int : Integrable (F z) volume := by
-    refine (hφ.mul (hG.continuous.comp
-      (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall z (R' + 1))
-        fun w hw ↦ ?_)
-    by_contra hwn
-    simp only [Function.mem_support, ne_eq, Pi.mul_apply, Function.comp_apply, Pi.sub_apply,
-      id_eq] at hw
-    rw [(h_zero z (mem_ball_self one_pos) w hwn).1, mul_zero] at hw
-    exact hw rfl
-  have hF'_meas : AEStronglyMeasurable (F' z) volume :=
-    (hφ.smul ((hG.continuous_fderiv one_ne_zero).comp
-      (continuous_const.sub continuous_id))).aestronglyMeasurable
-  have h_bound : ∀ᵐ w ∂volume, ∀ x ∈ ball z 1,
-      ‖F' x w‖ ≤ (closedBall z (R' + 1)).indicator (fun _ ↦ max Cφ 0 * max CG 0) w := by
-    refine ae_of_all _ fun w x hx ↦ ?_
-    by_cases hw : w ∈ closedBall z (R' + 1)
-    · rw [indicator_of_mem hw, norm_smul]
-      by_cases hxw : x - w ∈ closedBall (0 : ℂ) R'
-      · exact mul_le_mul ((hCφ w hw).trans (le_max_left _ _))
-          ((hCG (x - w) hxw).trans (le_max_left _ _)) (norm_nonneg _) (le_max_right _ _)
-      · have hxw' : x - w ∉ tsupport G := fun hmem ↦ hxw (ball_subset_closedBall (hts hmem))
-        rw [notMem_tsupport_iff_eventuallyEq] at hxw'
-        have hfd0 : fderiv ℝ G (x - w) = 0 := hxw'.fderiv_eq.trans (by simp)
-        simp only [hfd0, norm_zero, mul_zero]
-        exact mul_nonneg (le_max_right _ _) (le_max_right _ _)
-    · rw [indicator_of_notMem hw]
-      simp [F', (h_zero x hx w hw).2]
-  have hbound_int : Integrable
-      ((closedBall z (R' + 1)).indicator (fun _ ↦ max Cφ 0 * max CG 0)) volume :=
-    (integrableOn_const
-      (hs := (isCompact_closedBall z (R' + 1)).measure_lt_top.ne)).integrable_indicator
-      measurableSet_closedBall
-  have hdiff : ∀ᵐ w ∂volume, ∀ x ∈ ball z 1, HasFDerivAt (fun x ↦ F x w) (F' x w) x := by
-    refine ae_of_all _ fun w x _ ↦ ?_
-    have hd : HasFDerivAt (fun x ↦ G (x - w)) (fderiv ℝ G (x - w)) x :=
-      (hG.differentiable one_ne_zero (x - w)).hasFDerivAt.comp x
-        ((hasFDerivAt_id x).sub_const w)
-    exact hd.const_mul (φ w)
-  have hfd := hasFDerivAt_integral_of_dominated_of_fderiv_le (ball_mem_nhds z one_pos)
-    hF_meas hF_int hF'_meas h_bound hbound_int hdiff
-  have hF'_int : Integrable (F' z) volume :=
-    Integrable.mono' hbound_int hF'_meas (h_bound.mono fun w hw ↦ hw z (mem_ball_self one_pos))
-  rw [hfd.fderiv, ContinuousLinearMap.integral_apply hF'_int]
-  simp [F']
+  have h := hc.hasFDerivAt_convolution_right (ContinuousLinearMap.lsmul ℝ ℝ) hφ hG z
+  have hint := (hc.fderiv (𝕜 := ℝ)).convolutionExists_right
+    ((ContinuousLinearMap.lsmul ℝ ℝ).precompR ℂ) hφ (hG.continuous_fderiv one_ne_zero) z
+  have heq : (fun x ↦ ∫ w, φ w * G (x - w)) =
+      convolution φ G (ContinuousLinearMap.lsmul ℝ ℝ) volume := by
+    ext x; simp [convolution]
+  rw [heq, h.fderiv, convolution, ContinuousLinearMap.integral_apply hint]
+  simp
 
 theorem lap_even {G : ℂ → ℝ} (hG : ContDiff ℝ 2 G) (hrad : ∀ u, G (-u) = G u)
     (u : ℂ) : lap G (-u) = lap G u := by

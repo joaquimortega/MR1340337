@@ -53,8 +53,8 @@ sources:
     relationship: "formalizes"
     note: >-
       Faithful statements of Theorems 1, 2, 5 and 6 for the weights of the paper (subharmonic, with
-      bounded distributional Laplacian; invariant Laplacian for Theorem 6), and of Theorems 3, 4
-      and E for C² weights.
+      bounded distributional Laplacian; invariant Laplacian for Theorem 6), of Theorem E for every
+      subharmonic weight with Δ̃ψ ≥ δ > 0, and of Theorems 3 and 4 for C² weights, as in the paper.
       Hörmander's estimate, which the
       paper cites from [H], is proved in the form needed. Several auxiliary constructions are
       replaced by smoother equivalents (see fidelity.divergences). Errata, gaps and
@@ -118,9 +118,15 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Companion formalization of Ortega-Cerdà, Multipliers and weighted ∂̄-estimates (2002),
-      library OrtegaCerdaMultipliers. A copy of it (commit 4aa833e, with the lint fixes of commit c8916e6 and the Lean/Mathlib v4.36.0 port of commit be11cad) is vendored in this repository as the second Lean library OrtegaCerdaMultipliers, so the repository is self-contained. Its
+      library OrtegaCerdaMultipliers. A copy of it (its Lean v4.37 version, from github.com/joaquimortega/MR2714969) is vendored in this repository as the second Lean library OrtegaCerdaMultipliers, so the repository is self-contained. Its
       OC.theorem2_uniform gives Theorem 6 without the external Theorem G (BOC.theorem6,
       blueprint M23). It does not import this project.
+  - id: "https://github.com/joaquimortega/MR2714969"
+    relationship: "builds-on"
+    note: >-
+      Formalization of the thesis of J. Ortega-Cerdà. The proof of Theorem E for every subharmonic
+      weight (BOC.theoremE_general, blueprint M26) is a copy of its Tesi.Chapter3.theorem3_5, with the
+      mollifications of this project. That project vendors a copy of this one.
 
 classification:
   arxiv: ["math.CV", "math.FA"]
@@ -130,7 +136,7 @@ status:
   scope: >-
     All results of the article.
       - Proved unconditionally: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b), Theorem E (with its
-        Appendix proof), Hörmander's estimate, Theorem F of [Be3] in the one-variable form needed
+        Appendix proof, for every subharmonic weight: BOC.theoremE_general), Hörmander's estimate, Theorem F of [Be3] in the one-variable form needed
         (BOC.theoremF_holds), and Theorem 5 (BOC.theorem5).
       - Theorem 6 (uniform norms in the disc) is proved unconditionally as BOC.theorem6 (φ ∈ C²)
         and BOC.theorem6_general (every subharmonic φ with bounded invariant Laplacian),
@@ -199,6 +205,12 @@ status:
       literature_dependencies: []
     - declaration: "BOC.theoremE"
       file: "BerndtssonOrtegaCerda/Disc/Ohsawa.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theoremE_general"
+      file: "BerndtssonOrtegaCerda/Disc/OhsawaGeneral.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -337,9 +349,10 @@ fidelity:
        Laplacian is a bounded function L in the sense of distributions (structure
        BddDiskLapWeight φ L; BOC.theorem6_general, blueprint M25), as in the paper (NOTEBOOK N-31);
        BOC.theorem6 is the C² case. Theorems 3–4 are for φ ∈ C²(𝔻), as in the paper. Theorem E is
-       stated for C² weights ψ with Δ̃ψ ≥ δ (the paper: subharmonic, Δ̃ψ > δ), with the explicit
-       Appendix constant 2/δ + 4/δ².
-    2. Hörmander's theorem is stated and proved for C² weights on an arbitrary open Ω ⊆ ℂ with any
+       proved for every subharmonic ψ with Δ̃ψ ≥ δ in the sense of distributions (structure
+       HasInvLapGE ψ δ; BOC.theoremE_general, blueprint M26; the paper: Δ̃ψ > δ), with the explicit
+       Appendix constant 2/δ + 4/δ²; BOC.theoremE is the C² case.
+    2. Hörmander's theorem, quoted in the paper for every subharmonic weight, is stated and proved for C² weights on an arbitrary open Ω ⊆ ℂ with any
        continuous 0 < Λ ≤ Δψ in place of Δψ.
     3. Definitions use ℝ≥0∞-valued integrals and sums (so non-integrable quantities are ∞, not 0).
        Sequences are sets Γ ⊆ ℂ (no loss under uniform separation). The paper's Laplacian
@@ -408,7 +421,8 @@ review:
       - Defs.lean is unchanged since its first version, apart from appending the Section 4
         definitions and, for the general weights (blueprint M24), inserting the definitions from
         IsSubharmonic to IsDenseMean and (blueprint M25) from IsDiskSubharmonic to IsDiskThinMean,
-        and updating the docstring of GoodWeight. They live in the same module as the rest, so that the project's constants
+        and (blueprint M26) HasInvLapGE, and updating the docstring of GoodWeight and the text that
+        introduces Section 4. They live in the same module as the rest, so that the project's constants
         are syntactically identical to the single-file Challenge.lean, as comparator requires.
 
     The paper's second author directed the work. A human line-by-line review of the Lean
@@ -449,7 +463,7 @@ alignment:
       status: "proved"
       note: "proved via Cauchy transform + Weyl's lemma instead of Green potentials"
     - source: "Definitions of F²_φ(𝔻), ρ, Δ̃, ξ_r, ν∗ξ_r, thin/dense in 𝔻 (pp. 117–119)"
-      lean: "BOC.MemBergman, BOC.pseudoHyp, BOC.invLap, BOC.xi, BOC.nuConvXi, BOC.IsDiskThin, BOC.IsDiskDense, BOC.IsDiskSubharmonic, BOC.HasDiskWeakLap, BOC.BddDiskLapWeight, BOC.IsDiskThinMean"
+      lean: "BOC.MemBergman, BOC.pseudoHyp, BOC.invLap, BOC.xi, BOC.nuConvXi, BOC.IsDiskThin, BOC.IsDiskDense, BOC.IsDiskSubharmonic, BOC.HasDiskWeakLap, BOC.BddDiskLapWeight, BOC.IsDiskThinMean, BOC.HasInvLapGE"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "proved"
       note: "definitions; normalisation checked by BOC.invLap_log_bergman"
@@ -457,6 +471,11 @@ alignment:
       lean: "BOC.theoremE, BOC.ohsawa_on, BOC.ohsawa_apriori"
       module: "BerndtssonOrtegaCerda/Disc/Ohsawa.lean"
       status: "proved"
+    - source: "Theorem E for every subharmonic ψ with Δ̃ψ ≥ δ > 0"
+      lean: "BOC.theoremE_general (and BOC.hasInvLapGE_of_contDiffOn, BOC.HasInvLapGE.add_log_normSq)"
+      module: "BerndtssonOrtegaCerda/Disc/OhsawaGeneral.lean"
+      status: "proved"
+      note: "the class of the paper (BOC.HasInvLapGE); deduced from the C² case by mollification on smaller discs and a weak limit (blueprint M26)"
     - source: "Theorem 3(a)"
       lean: "BOC.theorem3a"
       module: "BerndtssonOrtegaCerda/Disc/Theorem3Interp.lean"

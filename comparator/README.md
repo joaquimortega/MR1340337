@@ -9,13 +9,13 @@
 
 | File | Role |
 |---|---|
-| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the twenty main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
+| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the twenty-one main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
 | `statements.lean` | The main-theorem statements, copied verbatim from the project. |
 | `../scripts/make_challenge.py` | Regenerates `Challenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
-| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6` it also imports the library `OrtegaCerdaMultipliers` (vendored from the companion project); `Challenge.lean` does not. |
-| `config.json` | The comparator configuration (20 theorems). |
+| `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6` (and the check `Disc/OhsawaSanity.lean`) it also imports the library `OrtegaCerdaMultipliers` (vendored from the companion project); `Challenge.lean` does not. |
+| `config.json` | The comparator configuration (21 theorems). |
 
-## The twenty theorems
+## The twenty-one theorems
 
 | Name | Paper |
 |---|---|
@@ -24,6 +24,7 @@
 | `BOC.theorem2a`, `BOC.theorem2b` | Theorem 2(a),(b): averaged density conditions |
 | `BOC.theorem1a_general`, `BOC.theorem1b_general`, `BOC.theorem2a_general`, `BOC.theorem2b_general` | Theorems 1 and 2 for every subharmonic `φ` with bounded distributional Laplacian, the class of the paper (blueprint M24) |
 | `BOC.theoremE` | Theorem E (Ohsawa) with the Appendix constant `2/δ + 4/δ²` |
+| `BOC.theoremE_general` | Theorem E for every subharmonic `ψ` with `Δ̃ψ ≥ δ`, same constant (blueprint M26) |
 | `BOC.theorem3a`, `BOC.theorem3b` | Theorem 3(a),(b): disc versions with the invariant Laplacian |
 | `BOC.theorem4a`, `BOC.theorem4b` | Theorem 4(a),(b): averaged disc versions |
 | `BOC.theorem5` | Theorem 5 (uniform norms in ℂ), unconditional |
@@ -61,4 +62,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (vendored RMI library from commit `4aa833e`), and again on 2026-11-04 after the lint fixes (vendored RMI library `4aa833e` with the lint fixes of `c8916e6`). It was repeated on 2026-11-25 with Lean/Mathlib v4.36.0, after the final quality pass, with the vendored RMI library ported to v4.36.0; all fourteen theorems accepted. The current log, `comparator/last_run.log`, is from 2026-12-25, with `lake comparator` (the same checker, shipped with Lean ≥ 4.35), after the general weights were added (blueprint M24 and M25): all twenty theorems accepted.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (vendored RMI library from commit `4aa833e`), and again on 2026-11-04 after the lint fixes (vendored RMI library `4aa833e` with the lint fixes of `c8916e6`). It was repeated on 2026-11-25 with Lean/Mathlib v4.36.0, after the final quality pass, with the vendored RMI library ported to v4.36.0; all fourteen theorems accepted. The current log, `comparator/last_run.log`, is from 2026-12-25, with `lake comparator` (the same checker, shipped with Lean ≥ 4.35), after the general weights were added (blueprint M24, M25 and M26), with Lean v4.37.0-rc2: all twenty-one theorems accepted.

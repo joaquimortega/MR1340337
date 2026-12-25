@@ -1,22 +1,30 @@
 # Vendored library
 
-This directory is a copy of the library `OrtegaCerdaMultipliers` from the companion formalization of
+## Current version: Lean v4.37.0-rc2 (2026-12-25)
+
+The library is an unchanged copy of the one in https://github.com/joaquimortega/MR2714969 (commit `aec9c85`), described in the file
+`VENDORED.md` of that repository: 44 files are those of https://github.com/joaquimortega/MR2439653 (commit `d15366b`, which took them from
+MR1949832, commit `dfa122b`), and the other 12 are the files that were here before, two of them with renamed lemmas.
+Some auxiliary statements lost hypotheses that their proofs do not use; `OC.theorem2_uniform` is unchanged.
+`BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean` and `BerndtssonOrtegaCerda/Disc/OhsawaSanity.lean` import it.
+
+## History of the copy (before 2026-12-25)
+
+This directory was a copy of the library `OrtegaCerdaMultipliers` from the companion formalization of
 J. Ortega-Cerdà, *Multipliers and weighted ∂̄-estimates*, Rev. Mat. Iberoam. 18 (2002):
 https://github.com/joaquimortega/MR1949832, commit `4aa833effea581fa4a511772c4f55e3666b53930`,
 refreshed (2026-11-04) with the lint fixes of commit `c8916e6d0343bff5b9107c77cb64aba4550f1ddb`:
 
-* every file except `Main.lean` and `Theorem3.lean` is a copy of `c8916e6` (these files did not change
+* every file except `Main.lean` and `Theorem3.lean` was a copy of `c8916e6` (these files did not change
   between `4aa833e` and `0b811f4`, the last commit before the lint fixes);
-* `Main.lean`, `Theorem3.lean` and the root `OrtegaCerdaMultipliers.lean` are those of `4aa833e`
+* `Main.lean`, `Theorem3.lean` and the root `OrtegaCerdaMultipliers.lean` were those of `4aa833e`
   (later versions import the vendored `OrtegaCerdaSeip`, see the note below), with the changes of
   `c8916e6` to `Theorem3.lean` ported (`lintegral_ball_divMeasure_le` and
   `isWeakDbarSolMeasure_sum_mul` lose hypotheses their proofs do not use).
 
 It is vendored so that this repository builds with Mathlib as its only dependency. Do not edit it here.
-To update it, copy `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` from that repository.
-Only `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean` imports it.
 
-**Note (2026-11-02).** From MR1949832 commit `503f1af` on, `OrtegaCerdaMultipliers` also imports a vendored subset of the library `OrtegaCerdaSeip` (github.com/joaquimortega/MR1682065), which proves `OC.TheoremOCS` and makes MR1949832's Theorem 3 unconditional. A refresh of this copy from such a commit must also copy `OrtegaCerdaSeip/` and `OrtegaCerdaSeip.lean` and declare that library in `lakefile.toml`. The copy here (`4aa833e`) predates that change and is sufficient for this project, which only uses `OC.theorem2_uniform`.
+**Note (2026-11-02).** From MR1949832 commit `503f1af` on, `OrtegaCerdaMultipliers` also imports a vendored subset of the library `OrtegaCerdaSeip` (github.com/joaquimortega/MR1682065), which proves `OC.TheoremOCS` and makes MR1949832's Theorem 3 unconditional. A refresh of this copy from such a commit must also copy `OrtegaCerdaSeip/` and `OrtegaCerdaSeip.lean` and declare that library in `lakefile.toml`. The copy that was here (`4aa833e`) predated that change and was sufficient for this project, which only uses `OC.theorem2_uniform`.
 
 ## Compatibility update for Lean/Mathlib v4.36.0 (2026-11-25)
 

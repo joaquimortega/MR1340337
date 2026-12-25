@@ -1,4 +1,11 @@
-import OrtegaCerdaMultipliers.Defs
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Defs
 
 /-!
 # M01 (Foundations) — Auxiliary definitions copied from BOC
@@ -26,7 +33,7 @@ Laplacian conventions: RMI's `Defs.lean` uses the standard Laplacian `Laplacian.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 

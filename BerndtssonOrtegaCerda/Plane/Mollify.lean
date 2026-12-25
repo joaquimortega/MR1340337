@@ -274,61 +274,68 @@ theorem continuous_and_abs_moll_sub_le {φ Λ : ℂ → ℝ} (hφ : IsSubharmoni
 
 /-! ### L3: the Laplacian of the mollification -/
 
-/-- `Δ(φ ∗ k_s) = Λ ∗ k_s` (from MR1655834, `BD.lap_conv_kernel`). -/
-theorem lap_moll {φ Λ : ℂ → ℝ} (hφ : Continuous φ) (h : HasWeakLap φ Λ) {s : ℝ} (hs : 0 < s)
-    (z : ℂ) : lap (moll φ s) z = moll Λ s z := by
-  set G : ℂ → ℝ := kernel ((s / 2) ^ 2) (s ^ 2) with hGdef
-  have hG : ContDiff ℝ (⊤ : ℕ∞) G := contDiff_kernel _ _
+/-- The Laplacian of the mollification falls on the kernel (adapted from MR1655834,
+`BD.lap_conv_kernel`). -/
+theorem lap_moll_eq_integral {φ : ℂ → ℝ} (hφ : LocallyIntegrable φ) {s : ℝ} (hs : 0 < s) (z : ℂ) :
+    lap (moll φ s) z = ∫ w, φ w * lap (kernel ((s / 2) ^ 2) (s ^ 2)) (z - w) := by
+  set G : ℂ → ℝ := kernel ((s / 2) ^ 2) (s ^ 2)
   have hc : HasCompactSupport G := hasCompactSupport_kernel (moll_params hs).2
-  have hrad : ∀ u, G (-u) = G u := fun u ↦ by simp [hGdef, kernel]
-  have hG2 : ContDiff ℝ 2 G := hG.of_le (by simp)
+  have hG2 : ContDiff ℝ 2 G := (contDiff_kernel _ _).of_le (by simp)
   set ψ : ℂ → ℝ := fun x ↦ ∫ w, φ w * G (x - w)
   have hψm : moll φ s = ψ := rfl
-  have hψ_cd : ContDiff ℝ 2 ψ := hψm ▸ (contDiff_moll h.1 hs).of_le (by simp)
+  have hψ_cd : ContDiff ℝ 2 ψ := hψm ▸ (contDiff_moll hφ hs).of_le (by simp)
   have hG1 : ∀ v : ℂ, ContDiff ℝ 1 (fun u ↦ fderiv ℝ G u v) := fun v ↦
     (hG2.fderiv_right (by norm_num)).clm_apply contDiff_const
   have hGc1 : ∀ v : ℂ, HasCompactSupport (fun u ↦ fderiv ℝ G u v) := fun v ↦
     hc.fderiv_apply (𝕜 := ℝ) v
   have hfd_ψ : ∀ v : ℂ, (fun x ↦ fderiv ℝ ψ x v) = fun x ↦ ∫ w, φ w * fderiv ℝ G (x - w) v :=
     fun v ↦ funext fun x ↦ fderiv_conv_apply hφ (hG2.of_le (by norm_num)) hc x v
-  have hlap_ψ : lap ψ z = ∫ w, φ w * lap G (z - w) := by
-    have hψ_da := differentiableAt_fderiv_of_contDiffAt (hψ_cd.contDiffAt (x := z))
-    have hG_da : ∀ w, DifferentiableAt ℝ (fderiv ℝ G) (z - w) := fun w ↦
-      differentiableAt_fderiv_of_contDiffAt hG2.contDiffAt
-    rw [lap, InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
-    simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one]
-    rw [← fderiv_fderiv_apply_const hψ_da 1 1, ← fderiv_fderiv_apply_const hψ_da I I,
-      hfd_ψ 1, hfd_ψ I, fderiv_conv_apply hφ (hG1 1) (hGc1 1) z 1,
-      fderiv_conv_apply hφ (hG1 I) (hGc1 I) z I]
-    have hi : ∀ v : ℂ,
-        Integrable (fun w ↦ φ w * fderiv ℝ (fun u ↦ fderiv ℝ G u v) (z - w) v) := fun v ↦
-      (hφ.mul ((hG1 v).continuous_fderiv one_ne_zero |>.clm_apply continuous_const
-        |>.comp (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport
-        ((hasCompactSupport_sub_left ((hGc1 v).fderiv_apply (𝕜 := ℝ) v) z).mul_left)
-    rw [← integral_add (hi 1) (hi I), ← integral_const_mul]
-    congr 1; ext w
-    rw [lap, InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
-    simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, ← fderiv_fderiv_apply_const (hG_da w) 1 1,
-      ← fderiv_fderiv_apply_const (hG_da w) I I]
-    ring
+  have hψ_da := differentiableAt_fderiv_of_contDiffAt (hψ_cd.contDiffAt (x := z))
+  have hG_da : ∀ w, DifferentiableAt ℝ (fderiv ℝ G) (z - w) := fun w ↦
+    differentiableAt_fderiv_of_contDiffAt hG2.contDiffAt
+  rw [hψm, lap, InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
+  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  rw [← fderiv_fderiv_apply_const hψ_da 1 1, ← fderiv_fderiv_apply_const hψ_da I I,
+    hfd_ψ 1, hfd_ψ I, fderiv_conv_apply hφ (hG1 1) (hGc1 1) z 1,
+    fderiv_conv_apply hφ (hG1 I) (hGc1 I) z I]
+  have hi : ∀ v : ℂ,
+      Integrable (fun w ↦ φ w * fderiv ℝ (fun u ↦ fderiv ℝ G u v) (z - w) v) := fun v ↦
+    integrable_mul_of_compactSupport hφ
+      (((hG1 v).continuous_fderiv one_ne_zero).clm_apply continuous_const
+        |>.comp (continuous_const.sub continuous_id))
+      (hasCompactSupport_sub_left ((hGc1 v).fderiv_apply (𝕜 := ℝ) v) z)
+  rw [← integral_add (hi 1) (hi I), ← integral_const_mul]
+  congr 1; ext w
+  rw [lap, InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
+  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, ← fderiv_fderiv_apply_const (hG_da w) 1 1,
+    ← fderiv_fderiv_apply_const (hG_da w) I I]
+  ring
+
+/-- `Δ(φ ∗ k_s) = Λ ∗ k_s`. -/
+theorem lap_moll {φ Λ : ℂ → ℝ} (h : HasWeakLap φ Λ) {s : ℝ} (hs : 0 < s) (z : ℂ) :
+    lap (moll φ s) z = moll Λ s z := by
+  set G : ℂ → ℝ := kernel ((s / 2) ^ 2) (s ^ 2) with hGdef
+  have hG : ContDiff ℝ (⊤ : ℕ∞) G := contDiff_kernel _ _
+  have hc : HasCompactSupport G := hasCompactSupport_kernel (moll_params hs).2
+  have hrad : ∀ u, G (-u) = G u := fun u ↦ by simp [hGdef, kernel]
   have hlap_sub := h.2.2 (fun w ↦ G (w - z))
     (hG.comp (contDiff_id.sub contDiff_const)) (hc.comp_homeomorph (Homeomorph.subRight z))
   have heq1 : (fun w ↦ φ w * lap G (z - w)) = fun w ↦ φ w * lap (fun u ↦ G (u - z)) w := by
     ext w
-    rw [lap_comp_sub, ← neg_sub z w, lap_even hG2 hrad]
+    rw [lap_comp_sub, ← neg_sub z w, lap_even (hG.of_le (by simp)) hrad]
   have heq2 : (fun w ↦ Λ w * G (w - z)) = fun w ↦ Λ w * G (z - w) :=
     funext fun w ↦ by rw [← neg_sub, hrad]
-  rw [hψm, hlap_ψ, heq1, hlap_sub, heq2]
+  rw [lap_moll_eq_integral h.1 hs, heq1, hlap_sub, heq2]
   rfl
 
 /-- The mollification of a weight with bounded Laplacian is a `C²` weight of the first version of
 the theorems. -/
-theorem goodWeight_moll {φ Λ : ℂ → ℝ} (hφ : Continuous φ) (h : HasWeakLap φ Λ) {M : ℝ}
+theorem goodWeight_moll {φ Λ : ℂ → ℝ} (h : HasWeakLap φ Λ) {M : ℝ}
     (hM : ∀ᵐ z, 0 ≤ Λ z ∧ Λ z ≤ M) {s : ℝ} (hs : 0 < s) : GoodWeight (moll φ s) := by
   refine ⟨(contDiff_moll h.1 hs).of_le (by simp), fun z ↦ ?_, M, fun z ↦ ?_⟩ <;>
-    rw [lap_moll hφ h hs]
+    rw [lap_moll h hs]
   · exact le_moll h.2.1 hs (hM.mono fun w hw _ ↦ hw.1)
   · exact moll_le h.2.1 hs (hM.mono fun w hw _ ↦ hw.2)
 

@@ -1,4 +1,11 @@
-import OrtegaCerdaMultipliers.Doubling.Plane
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Doubling.Plane
 
 /-!
 # M03 (Doubling) — The line: pull-back of `μ` to `ℝ`
@@ -11,7 +18,7 @@ See `blueprint/M03_Doubling.md` §2.2.  All proofs are complete.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 

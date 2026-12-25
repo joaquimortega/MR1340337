@@ -4,7 +4,7 @@
 
 **Lean files:**
 - `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean`: `theorem theorem6_uncond`, the statement of `theorem6` without the hypothesis `hG : TheoremG`;
-- `OrtegaCerdaMultipliers/`: a vendored copy of the RMI library (github.com/joaquimortega/MR1949832, commit `4aa833e` with the lint fixes of `c8916e6`), declared as a second `lean_lib` in `lakefile.toml`. Only `Theorem6Unconditional.lean` imports it, and the RMI library does not import BOC. The repository therefore depends only on Mathlib.
+- `OrtegaCerdaMultipliers/`: a vendored copy of the RMI library (github.com/joaquimortega/MR1949832; versions in its `VENDORED.md`), declared as a second `lean_lib` in `lakefile.toml`. Only `Theorem6Unconditional.lean` and `Disc/OhsawaSanity.lean` (M26) import it, and the RMI library does not import BOC. The repository therefore depends only on Mathlib.
 
 **Depends on:**
 - M22 (`Uniform/Theorem6Aux.lean`): the Blaschke-division finite step;

@@ -642,7 +642,7 @@ theorem IsDiskSeparated.exists_tsum_lintegral_le {Γ : Set ℂ} (hΓ : IsDiskSep
           simp only [Finset.coe_map, Function.Embedding.coe_subtype, Finset.coe_filter,
             mem_image, mem_ofPred_eq] at hw
           obtain ⟨a, ⟨_, _, ha⟩, rfl⟩ := hw
-          exact ⟨a.2, by rw [pseudoHyp_comm]; exact ha⟩
+          exact ⟨a.property, by rw [pseudoHyp_comm]; exact ha⟩
       _ ≤ N := hN z hz
   · have h0 : ∀ w : Γ, {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < s}.indicator F z = 0 :=
       fun w ↦ indicator_of_notMem (fun h : z ∈ {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < s} ↦ hz h.1) _

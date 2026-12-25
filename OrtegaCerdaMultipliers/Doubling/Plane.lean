@@ -1,4 +1,11 @@
-import OrtegaCerdaMultipliers.Doubling.Abstract
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Doubling.Abstract
 
 /-!
 # M03 (Doubling) — Geometry instances for normed spaces; the plane
@@ -12,7 +19,7 @@ segments in `ℂ`, `IsDoubling → IsLocallyDoubling`.
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -44,7 +51,8 @@ instance ballGeometry_normed (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ
     exact le_max_left _ _
   covering R ε hε := by
     classical
-    obtain ⟨t, -, htfin, hcov⟩ := finite_cover_balls_of_compact (isCompact_closedBall (0 : E) |R|) hε
+    obtain ⟨t, -, htfin, hcov⟩ :=
+      finite_cover_balls_of_compact (isCompact_closedBall (0 : E) |R|) hε
     refine ⟨htfin.toFinset.card, fun x ↦ ⟨htfin.toFinset.image (x + ·), Finset.card_image_le, ?_⟩⟩
     intro z hz
     have hz' : z - x ∈ closedBall (0 : E) |R| := by

@@ -1,7 +1,14 @@
-import OrtegaCerdaMultipliers.Foundations.Basic
-import OrtegaCerdaMultipliers.Foundations.Wirtinger
-import OrtegaCerdaMultipliers.Foundations.Polar
-import OrtegaCerdaMultipliers.Foundations.Separated
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Foundations.Basic
+public import OrtegaCerdaMultipliers.Foundations.Wirtinger
+public import OrtegaCerdaMultipliers.Foundations.Polar
+public import OrtegaCerdaMultipliers.Foundations.Separated
 
 /-!
 # M01 (Foundations) — Geometry of the unit disc: Möbius maps, invariant Laplacian, separated sets
@@ -20,7 +27,7 @@ The proofs that unfolded BOC's `pseudoHyp z ζ = ‖mobius z ζ‖` now rewrite 
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -99,7 +106,6 @@ theorem mobius_mem_disc {a ζ : ℂ} (ha : a ∈ 𝔻) (hζ : ζ ∈ 𝔻) : mob
     have := one_sub_normSq_pos hζ
     positivity
   rw [mem_disc_iff_norm_lt_one]
-  have h2 : ‖mobius a ζ‖ ^ 2 < 1 := by linarith
   nlinarith [norm_nonneg (mobius a ζ)]
 
 theorem mobius_self (a : ℂ) : mobius a a = 0 := by
@@ -236,11 +242,6 @@ theorem mobius_mobius_mobius {a u v : ℂ} (ha : a ∈ 𝔻) (hu : u ∈ 𝔻) (
   have h2 := one_sub_conj_mul_ne_zero_of_mem ha hv
   have h3 := one_sub_conj_mul_ne_zero_of_mem hu hv
   have h4 := one_sub_conj_mul_self_ne_zero ha
-  have h5 : 1 - a * conj u ≠ 0 := by
-    intro h
-    apply h1
-    have := congrArg conj h
-    simpa using this
   have h6 : 1 - conj u * v ≠ 0 := h3
   rw [show mobius (mobius a u) (mobius a v) =
       (mobius a u - mobius a v) / (1 - conj (mobius a u) * mobius a v) from rfl,
@@ -278,7 +279,6 @@ theorem pseudoHyp_le_norm_add_norm {p q : ℂ} (hp : p ∈ 𝔻) (hq : q ∈ �
     apply pow_le_pow_left₀ hD.le hDle
   have hle : (1 - x ^ 2) * (1 - y ^ 2) / (1 + x * y) ^ 2 ≤ (1 - x ^ 2) * (1 - y ^ 2) / D ^ 2 :=
     div_le_div_of_nonneg_left hnum (by positivity) hD2
-  have hxy : 0 < 1 + x * y := by positivity
   have hid : 1 - (1 - x ^ 2) * (1 - y ^ 2) / (1 + x * y) ^ 2 = (x + y) ^ 2 / (1 + x * y) ^ 2 := by
     field_simp
     ring
@@ -544,11 +544,10 @@ theorem finite_and_ncard_pseudoBall_le {Γ : Set ℂ} {ε : ℝ} (hΓ𝔻 : Γ �
     {w ∈ Γ | pseudoHyp z w < s}.Finite ∧
       {w ∈ Γ | pseudoHyp z w < s}.ncard ≤ ⌊(4 * s * (1 + s) / (ε * (1 - s) ^ 2) + 1) ^ 2⌋₊ := by
   have hz' := one_sub_normSq_pos hz
-  have hs1' : 0 < 1 - s := by linarith
   have hδ : 0 < ε * ((1 - s) / (1 + s) * (1 - ‖z‖ ^ 2)) / 2 := by positivity
   have hsep : ∀ a ∈ {w ∈ Γ | pseudoHyp z w < s}, ∀ b ∈ {w ∈ Γ | pseudoHyp z w < s}, a ≠ b →
       ε * ((1 - s) / (1 + s) * (1 - ‖z‖ ^ 2)) / 2 ≤ dist a b := by
-    rintro a ⟨haΓ, haρ⟩ b ⟨hbΓ, hbρ⟩ hab
+    rintro a ⟨haΓ, haρ⟩ b ⟨hbΓ, -⟩ hab
     have ha𝔻 := hΓ𝔻 haΓ
     have hb𝔻 := hΓ𝔻 hbΓ
     have hcomp := (one_sub_normSq_comparable hz ha𝔻 hs1 haρ).1
@@ -655,7 +654,7 @@ theorem IsDiskSeparated.exists_tsum_lintegral_le {Γ : Set ℂ} (hΓ : IsDiskSep
           simp only [Finset.coe_map, Function.Embedding.coe_subtype, Finset.coe_filter,
             mem_image, mem_ofPred_eq] at hw
           obtain ⟨a, ⟨_, _, ha⟩, rfl⟩ := hw
-          exact ⟨a.2, by rw [pseudoHyp_comm]; exact ha⟩
+          exact ⟨a.property, by rw [pseudoHyp_comm]; exact ha⟩
       _ ≤ N := hN z hz
   · have h0 : ∀ w : Γ, {z ∈ 𝔻 | pseudoHyp (w : ℂ) z < s}.indicator F z = 0 :=
       fun w ↦ indicator_of_notMem (by intro h; exact hz h.1) _

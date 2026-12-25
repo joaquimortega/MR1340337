@@ -1,5 +1,12 @@
-import OrtegaCerdaMultipliers.Doubling.Quant
-import OrtegaCerdaMultipliers.Foundations.HyperbolicExtra
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Doubling.Quant
+public import OrtegaCerdaMultipliers.Foundations.HyperbolicExtra
 
 /-!
 # M08 (Multiplier) — Definitions
@@ -17,7 +24,7 @@ quantitative M03/M05 lemmas are stated with them; `hypArea` is in M01
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -57,8 +64,10 @@ def nodeCount (Λ : ℕ → Multiset ℂ) (w : ℂ) : ℕ := ∑ᶠ i, (Λ i).co
 /-- The set of all nodes. -/
 def nodeSet (Λ : ℕ → Multiset ℂ) : Set ℂ := {w | ∃ i, w ∈ Λ i}
 
-/-- Kernels: `log|z − ζ|` and the Green kernel `log |(z − ζ)/(1 − ζ̄ z)|`. -/
+/-- The plane kernel `log|z − ζ|`. -/
 def kerPlane (z ζ : ℂ) : ℝ := Real.log ‖z - ζ‖
+
+/-- The disc (Green) kernel `log |(z − ζ)/(1 − ζ̄ z)|`. -/
 def kerDisc (z ζ : ℂ) : ℝ := Real.log (pseudoHyp ζ z)
 
 /-- Potential of `Σ_{λ∈Λ i} δ_λ − ν|R i` at `z`. -/

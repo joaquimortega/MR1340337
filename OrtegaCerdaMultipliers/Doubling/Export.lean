@@ -1,5 +1,12 @@
-import OrtegaCerdaMultipliers.Doubling.Line
-import OrtegaCerdaMultipliers.Doubling.HypDisc
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+module
+
+public import OrtegaCerdaMultipliers.Doubling.Line
+public import OrtegaCerdaMultipliers.Doubling.HypDisc
 
 /-!
 # M03 (Doubling) — The statements in `ℂ`-terms (plane, disc, line)
@@ -15,7 +22,7 @@ moved from M04) and M11 (`exists_hypBall_measure_gt`).
 open MeasureTheory Metric Set Complex
 open scoped ENNReal NNReal ComplexConjugate
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OC
 
@@ -28,9 +35,6 @@ theorem M03b.le_rpow_one_div_of_rpow_le {q M δ : ℝ} (hq : 0 ≤ q) (hδ : 0 <
   rwa [one_div, Real.rpow_rpow_inv hq hδ.ne', ← one_div] at h1
 
 /-! ### Finiteness from `IsSubharmonicWeight` -/
-
-theorem M03b.dist_ofReal_ofReal (x y : ℝ) : dist (x : ℂ) (y : ℂ) = |x - y| := by
-  rw [Complex.isometry_ofReal.dist_eq, Real.dist_eq]
 
 /-- Hyperbolic balls lie in a Euclidean closed disc of radius `< 1` (hence in a compact subset
 of `𝔻`). -/
@@ -65,7 +69,7 @@ theorem IsSubharmonicWeight.measure_lineInterval_lt_top {φ : ℂ → ℝ} {μ :
   refine (measure_mono ?_).trans_lt
     (h.finite_of_compact _ (subset_univ _) (isCompact_closedBall (x : ℂ) r))
   rintro _ ⟨t, ht, rfl⟩
-  rw [mem_closedBall, M03b.dist_ofReal_ofReal]
+  rw [mem_closedBall, Complex.isometry_ofReal.dist_eq, Real.dist_eq]
   rw [Set.mem_Ioo] at ht
   exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
 
@@ -187,12 +191,12 @@ theorem M03b.isLocDoublingM_discPull {μ : Measure ℂ} (hd : IsLocallyDoublingD
 
 theorem M03b.discPull_hfin {μ : Measure ℂ} (hfin : ∀ z ∈ 𝔻, ∀ r, μ (hypBall z r) < ∞) :
     ∀ (a : HDisc) (r : ℝ), discPull μ (ball a r) < ∞ := fun a r ↦ by
-  rw [discPull_ball]; exact hfin _ a.2 r
+  rw [discPull_ball]; exact hfin _ a.property r
 
 theorem M03b.discPull_hm {μ : Measure ℂ} (hm : ∃ R : ℝ, 0 < R ∧ ∀ z ∈ 𝔻, 1 ≤ μ (hypBall z R)) :
     ∃ R : ℝ, 0 < R ∧ ∀ a : HDisc, 1 ≤ discPull μ (ball a R) := by
   obtain ⟨R, hR, h⟩ := hm
-  exact ⟨R, hR, fun a ↦ by rw [discPull_ball]; exact h _ a.2⟩
+  exact ⟨R, hR, fun a ↦ by rw [discPull_ball]; exact h _ a.property⟩
 
 theorem M03b.discPull_hne {μ : Measure ℂ} (hm : ∃ R : ℝ, 0 < R ∧ ∀ z ∈ 𝔻, 1 ≤ μ (hypBall z R))
     (a : HDisc) : ∃ r, 0 < r ∧ 1 ≤ discPull μ (ball a r) := by
@@ -325,7 +329,7 @@ theorem measure_inter_disc_eq_zero_of_isPorous (hd : IsLocallyDoublingDisc μ)
     ext z
     constructor
     · rintro ⟨a, ha, rfl⟩
-      exact ⟨ha, a.2⟩
+      exact ⟨ha, a.property⟩
     · rintro ⟨hz, hz𝔻⟩
       exact ⟨HDisc.mk z hz𝔻, hz, rfl⟩
   rwa [e] at h1
@@ -346,7 +350,7 @@ theorem measure_hypSphere (hd : IsLocallyDoublingDisc μ)
     constructor
     · rintro ⟨b, hb, rfl⟩
       rw [mem_sphere, HDisc.dist_eq, hypDist_comm] at hb
-      exact ⟨b.2, hb⟩
+      exact ⟨b.property, hb⟩
     · rintro ⟨hw, hwr⟩
       refine ⟨HDisc.mk w hw, ?_, rfl⟩
       rw [mem_sphere, HDisc.dist_eq, hypDist_comm]
@@ -461,16 +465,13 @@ end Disc
 
 /-! ### Line (intervals) -/
 
-theorem M03b.measurableEmbedding_ofReal : MeasurableEmbedding (fun x : ℝ ↦ (x : ℂ)) :=
-  Complex.isometry_ofReal.isClosedEmbedding.measurableEmbedding
-
 theorem M03b.lineInterval_eq_image_ball (x r : ℝ) :
     lineInterval x r = (fun t : ℝ ↦ (t : ℂ)) '' ball x r := by
   rw [Real.ball_eq_Ioo]; rfl
 
 theorem M03b.lintegral_linePull (μ : Measure ℂ) (g : ℂ → ℝ≥0∞) (s : Set ℝ) :
     ∫⁻ t in s, g (t : ℂ) ∂(linePull μ) = ∫⁻ z in (fun t : ℝ ↦ (t : ℂ)) '' s, g z ∂μ :=
-  M03b.lintegral_comap_image M03b.measurableEmbedding_ofReal μ g s
+  M03b.lintegral_comap_image measurableEmbedding_ofReal' μ g s
 
 theorem M03b.linePull_hfin {μ : Measure ℂ} (hfin : ∀ x r : ℝ, μ (lineInterval x r) < ∞) :
     ∀ (x : ℝ) (r : ℝ), linePull μ (ball x r) < ∞ := fun x r ↦ by
@@ -657,13 +658,13 @@ theorem encard_le_of_disjoint_convex (a b L : ℝ) (ha : 0 < a) (hb : 0 < b) :
       (∀ i, ball (c i) (r i) ⊆ E i) → (∀ i, E i ⊆ ball (c i) (L * r i)) →
         {i | (E i ∩ ball z b).Nonempty}.encard ≤ M := by
   have hL1 : 0 < max L 0 + 1 := by linarith [le_max_right L 0]
-  set a' := min a (b / (max L 0 + 1)) with ha'
+  set a' := min a (b / (max L 0 + 1))
   have ha'0 : 0 < a' := lt_min ha (div_pos hb hL1)
   obtain ⟨M, hM⟩ := BallGeometry.encard_le_of_disjoint (X := ℂ) a' b (4 * b) ha'0
   refine ⟨M, fun {ι} E c r z hdisj hconv har hin hout ↦ ?_⟩
   have hr : ∀ i, 0 < r i := fun i ↦ ha.trans_le (har i)
   let S : Set ι := {i | (E i ∩ ball z b).Nonempty}
-  let p : S → ℂ := fun j ↦ Set.Nonempty.some (j.2 : (E j ∩ ball z b).Nonempty)
+  let p : S → ℂ := fun j ↦ Set.Nonempty.some (j.property : (E j ∩ ball z b).Nonempty)
   have hp : ∀ j : S, p j ∈ E j ∩ ball z b := fun j ↦ Set.Nonempty.some_mem _
   let t : S → ℝ := fun j ↦ min 1 (b / (dist (c j) (p j) + r j))
   let c' : S → ℂ := fun j ↦ p j + t j • (c j - p j)
@@ -765,7 +766,7 @@ theorem encard_le_of_disjoint_disc (a b D : ℝ) (ha : 0 < a) :
     rw [mem_ball, HDisc.dist_eq, M03b.hdisc_val_mk, M03b.hdisc_val_mk, hypDist_comm]
     exact hwB.2
   · rintro ⟨x, hxE, hxB⟩
-    refine ⟨x.val, hxE, x.2, ?_⟩
+    refine ⟨x.val, hxE, x.property, ?_⟩
     rw [mem_ball, HDisc.dist_eq, M03b.hdisc_val_mk, hypDist_comm] at hxB
     exact hxB
 
@@ -782,11 +783,11 @@ theorem lineInterval_eq (x r : ℝ) :
   constructor
   · rintro ⟨t, ht, rfl⟩
     refine ⟨?_, t, rfl⟩
-    rw [mem_ball, M03b.dist_ofReal_ofReal]
+    rw [mem_ball, Complex.isometry_ofReal.dist_eq, Real.dist_eq]
     rw [mem_Ioo] at ht
     exact abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
   · rintro ⟨hz, t, rfl⟩
-    rw [mem_ball, M03b.dist_ofReal_ofReal] at hz
+    rw [mem_ball, Complex.isometry_ofReal.dist_eq, Real.dist_eq] at hz
     obtain ⟨h1, h2⟩ := abs_sub_lt_iff.1 hz
     exact ⟨t, ⟨by linarith, by linarith⟩, rfl⟩
 
@@ -814,7 +815,7 @@ theorem ofReal_lt_measure_hypBall {μ : Measure ℂ} {r m₀ : ℝ} (hr : 0 < r)
     (h : ∀ z ∈ 𝔻, ENNReal.ofReal m₀ ≤ μ (hypBall z r)) (M : ℝ) {z : ℂ} (hz : z ∈ 𝔻) :
     ENNReal.ofReal M < μ (hypBall z ((2 * ⌈M / m₀⌉₊ + 1) * r)) := by
   have hgrow := M03b.sum_le_measure_ball_of_le (μ := discPull μ) hr
-    (fun y ↦ by rw [discPull_ball]; exact h _ y.2) (HDisc.mk z hz) ⌈M / m₀⌉₊
+    (fun y ↦ by rw [discPull_ball]; exact h _ y.property) (HDisc.mk z hz) ⌈M / m₀⌉₊
   rw [discPull_ball, M03b.hdisc_val_mk] at hgrow
   refine lt_of_lt_of_le ?_ hgrow
   have hk : M < (⌈M / m₀⌉₊ + 1 : ℝ) * m₀ := by
@@ -844,7 +845,7 @@ theorem M03b.logSmall_aux [BallGeometry X] {μ : Measure X} (hd : IsLocDoublingM
     (hA : 0 ≤ A) (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ z ∈ K,
       ∫⁻ ζ in ball z δ, ENNReal.ofReal (A + Real.log (1 / dist z ζ)) ∂μ ≤ ENNReal.ofReal η := by
-  rcases K.eq_empty_or_nonempty with hKe | ⟨x₀, hx₀⟩
+  rcases K.eq_empty_or_nonempty with hKe | ⟨x₀, -⟩
   · exact ⟨1, one_pos, le_rfl, fun z hz ↦ by simp [hKe] at hz⟩
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall x₀).1 hK.isBounded
   set M := (μ (ball x₀ (R + 2))).toReal with hM
@@ -927,7 +928,6 @@ theorem M03b.logSmall_aux [BallGeometry X] {μ : Measure X} (hd : IsLocDoublingM
         rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hP0]; ring_nf
     _ ≤ ENNReal.ofReal η := by
         apply ENNReal.ofReal_le_ofReal
-        have h1 : P * δ ^ a < η' := hδ1
         calc P * δ ^ a / c * M ≤ η' / c * M := by gcongr
           _ = η * (M / (M + 1)) := by rw [hη']; field_simp
           _ ≤ η * 1 := by gcongr; rw [div_le_one (by linarith)]; linarith
@@ -1002,7 +1002,6 @@ theorem logSmall_disc {μ : Measure ℂ} (hd : IsLocallyDoublingDisc μ)
       nlinarith
     have hden : (1 - t) / 2 ≤ ‖1 - conj z * ζ‖ := by
       have := one_sub_mul_le_norm_one_sub_conj_mul z ζ
-      have hz1 : ‖z‖ ≤ 1 := hzt.trans ht1.le
       nlinarith [norm_nonneg ζ, norm_nonneg z]
     have hlow : hypDist z ζ / (10 / (1 - t)) ≤ ‖z - ζ‖ := by
       rw [hnorm]

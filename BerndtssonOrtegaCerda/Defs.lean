@@ -287,6 +287,17 @@ def IsDiskThinMean (L : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
   ∃ r : ℝ, 1 / 2 < r ∧ r < 1 ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ 𝔻,
     nuConvXi Γ r z < ENNReal.ofReal (invConvXi L r z - δ)
 
+/-- The weights of Theorem E of the paper (p. 121): `ψ` is subharmonic in `𝔻` and `Δ̃ψ ≥ δ`, in the
+sense of distributions: `ψ` is locally integrable on `𝔻` (only its values there count) and
+`δ ∫ χ / (1 - |z|²)² ≤ ∫ ψ Δχ` for every test function `χ ≥ 0` on `𝔻`.  For `δ ≥ 0` this says that
+`Δψ` is a positive measure, at least `δ / (1 - |z|²)²`; it may have a singular part.  Only the class
+of `ψ` up to null sets matters, so a subharmonic function with values `-∞` (on a null set) is
+covered. -/
+structure HasInvLapGE (ψ : ℂ → ℝ) (δ : ℝ) : Prop where
+  locallyIntegrableOn : LocallyIntegrableOn ψ 𝔻
+  le_integral : ∀ χ : ℂ → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ → HasCompactSupport χ → tsupport χ ⊆ 𝔻 →
+    (∀ z, 0 ≤ χ z) → δ * ∫ z, χ z / (1 - ‖z‖ ^ 2) ^ 2 ≤ ∫ z, ψ z * lap χ z
+
 /-! ## Weak solutions of `∂̄` -/
 
 /-- The Wirtinger derivative `∂f/∂z̄ = ½ (∂f/∂x + i ∂f/∂y)`. -/
@@ -329,8 +340,9 @@ def IsDiskBFInterpolating (φ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
 This part contains the definitions needed to *state*
 Theorems 5 and 6. In particular it contains faithful `Prop`-valued formulations of the external
 Theorems F (from [Be3]) and G (from [Be2]), which the paper quotes on pp. 125–126 and uses as
-black boxes. Theorems 5 and 6 are formalized *conditionally* on them (literature dependencies);
-`TheoremF` is then proved in the project (`BOC.theoremF_holds`, blueprint M21).
+black boxes. The paper's proofs of Theorems 5 and 6 are formalized *conditionally* on them;
+`TheoremF` is then proved in the project (`BOC.theoremF_holds`, blueprint M21), and Theorem 6 is
+proved without `TheoremG` (blueprint M23).
 
 * `TheoremF` restricts the quoted theorem to weights with finitely many logarithmic poles,
   `ψ = ψ₀ + ∑_{s ∈ S} log |z - s|²` with `ψ₀ ∈ C²`. These weights are subharmonic, with

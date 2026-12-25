@@ -17,6 +17,8 @@
 
 ## Our statement
 
+(This module is the `C²` case. `theoremE_general` of M26 is Theorem E for every subharmonic `ψ`, deduced from `ohsawa_on`.)
+
 We assume `ψ ∈ C²` (the paper's "subharmonic" in the Appendix argument is used through (9), which needs regularity). We prove the estimate on any open `Ω ⊆ 𝔻`, which is needed for Thm 3(a) on `Ω = 𝔻 ∖ Γ`. Theorem E is the case `Ω = 𝔻`. The explicit constant is `C_δ = 2/δ + 4/δ²`.
 
 ## Proof
