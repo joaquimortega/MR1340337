@@ -10,7 +10,8 @@ project:
     "On interpolation and sampling in Hilbert spaces of analytic functions" (J. reine angew. Math.
     464, 1995).
 
-    Plane (Theorems 1 and 2). Let φ be a C² weight on ℂ with bounded Laplacian and let F²_φ be the
+    Plane (Theorems 1 and 2). Let φ be a subharmonic weight on ℂ with bounded Laplacian (in the
+    sense of distributions) and let F²_φ be the
     space of entire h with ∫|h|²e^{-φ} < ∞. A uniformly separated sequence that is thin (resp.
     dense) with respect to Δφ is interpolating (resp. sampling) for F²_φ (Theorem 1). The same
     holds for the averaged Laplacian (Theorem 2).
@@ -51,7 +52,9 @@ sources:
     location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorems 5, 6), Appendix (proof of Theorem E)"
     relationship: "formalizes"
     note: >-
-      Faithful statements of Theorems 1–4 and E for C² weights. Hörmander's estimate, which the
+      Faithful statements of Theorems 1, 2 and 5 for the weights of the paper (subharmonic, with
+      bounded distributional Laplacian), and of Theorems 3, 4, 6 and E for C² weights.
+      Hörmander's estimate, which the
       paper cites from [H], is proved in the form needed. Several auxiliary constructions are
       replaced by smoother equivalents (see fidelity.divergences). Errata, gaps and
       simplifications found in the source are recorded in NOTEBOOK.md. The formalization was
@@ -162,6 +165,30 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "BOC.theorem1a_general"
+      file: "BerndtssonOrtegaCerda/Plane/General.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem1b_general"
+      file: "BerndtssonOrtegaCerda/Plane/General.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem2a_general"
+      file: "BerndtssonOrtegaCerda/Plane/General.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem2b_general"
+      file: "BerndtssonOrtegaCerda/Plane/General.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "BOC.hormander"
       file: "BerndtssonOrtegaCerda/Dbar/Hormander.lean"
       sorry_count: 0
@@ -200,6 +227,12 @@ status:
       literature_dependencies: []
     - declaration: "BOC.theorem5"
       file: "BerndtssonOrtegaCerda/Uniform/Theorem5Unconditional.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BOC.theorem5_general"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem5General.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -286,9 +319,14 @@ automation:
 
 fidelity:
   divergences: >-
-    1. Weights are C². Theorems 1–2 in the paper allow any subharmonic φ with bounded Laplacian; we
-       assume φ ∈ C²(ℂ) (structure GoodWeight), which also makes the pointwise density conditions
-       well defined (NOTEBOOK N-11). Theorems 3–4 assume C² in the paper too. Theorem E is
+    1. Weights. Theorems 1, 2 and 5 are proved for every subharmonic φ whose distributional
+       Laplacian is a bounded function Λ (structure BddLapWeight φ Λ; BOC.theorem1a_general,
+       theorem1b_general, theorem2a_general, theorem2b_general, theorem5_general), as in the paper.
+       Since Δφ is defined only almost everywhere, the pointwise conditions of Theorem 1 are asked
+       for almost all z, the weakest reading of "for all z" (NOTEBOOK N-11). They are deduced by
+       mollification from the theorems for φ ∈ C²(ℂ) (structure GoodWeight), which are kept
+       (blueprint M24). In the disc φ ∈ C²(𝔻): Theorems 3–4 assume C² in the paper too, for
+       Theorem 6 (p. 125) it does not say so, but refers to Theorem 4(a) (NOTEBOOK N-31). Theorem E is
        stated for C² weights ψ with Δ̃ψ ≥ δ (the paper: subharmonic, Δ̃ψ > δ), with the explicit
        Appendix constant 2/δ + 4/δ².
     2. Hörmander's theorem is stated and proved for C² weights on an arbitrary open Ω ⊆ ℂ with any
@@ -358,7 +396,8 @@ review:
       - A script confirmed that every reviewed statement is unchanged, except the documented
         precedence fix.
       - Defs.lean is unchanged since its first version, apart from appending the Section 4
-        definitions. They live in the same module as the rest, so that the project's constants
+        definitions and, for the general weights (blueprint M24), inserting the definitions from
+        IsSubharmonic to IsDenseMean and updating the docstring of GoodWeight. They live in the same module as the rest, so that the project's constants
         are syntactically identical to the single-file Challenge.lean, as comparator requires.
 
     The paper's second author directed the work. A human line-by-line review of the Lean
@@ -368,7 +407,7 @@ alignment:
   namespace: "BOC"
   statements:
     - source: "Definitions of F²_φ, sampling, interpolating, uniformly separated, thin/dense (pp. 110–112)"
-      lean: "BOC.MemFock, BOC.IsSampling, BOC.IsInterpolating, BOC.IsSeparated, BOC.IsThin, BOC.IsDenseFor"
+      lean: "BOC.MemFock, BOC.IsSampling, BOC.IsInterpolating, BOC.IsSeparated, BOC.IsThin, BOC.IsDenseFor; for general weights BOC.IsSubharmonic, BOC.HasWeakLap, BOC.BddLapWeight, BOC.IsThinAE, BOC.IsDenseAE, BOC.IsThinMean, BOC.IsDenseMean"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "proved"
       note: "definitions; Laplacian convention checked by BOC.lap_const_mul_normSq"
@@ -384,6 +423,11 @@ alignment:
       lean: "BOC.theorem2a, BOC.theorem2b"
       module: "BerndtssonOrtegaCerda/Plane/Averaged.lean"
       status: "proved"
+    - source: "Theorems 1 and 2 for every subharmonic φ with bounded Laplacian"
+      lean: "BOC.theorem1a_general, BOC.theorem1b_general, BOC.theorem2a_general, BOC.theorem2b_general"
+      module: "BerndtssonOrtegaCerda/Plane/General.lean"
+      status: "proved"
+      note: "the class of the paper (BOC.BddLapWeight); deduced from the C² case by mollification (blueprint M24)"
     - source: "Hörmander's ∂̄-theorem [H] as used on p. 115; (8)–(9) on p. 126"
       lean: "BOC.hormander, BOC.apriori_estimate, BOC.apriori_identity"
       module: "BerndtssonOrtegaCerda/Dbar/Hormander.lean"
@@ -419,6 +463,11 @@ alignment:
       module: "BerndtssonOrtegaCerda/Uniform/Theorem5Unconditional.lean"
       status: "proved"
       note: "BOC.theorem5_of_theoremF assumes TheoremF; BOC.theorem5 discharges it with BOC.theoremF_holds"
+    - source: "Theorem 5 for every subharmonic φ with bounded Laplacian"
+      lean: "BOC.theorem5_general"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem5General.lean"
+      status: "proved"
+      note: "deduced from the C² case by mollification (blueprint M24)"
     - source: "Theorem F of [Be3] (quoted on p. 125), one-variable case"
       lean: "BOC.theoremF_holds"
       module: "BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean"

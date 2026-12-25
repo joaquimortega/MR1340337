@@ -97,7 +97,7 @@ The absorption argument needs the constant `C` in (ii') `|ψ − t log ε² − 
 The upper sampling bound `∑|h(z_j)|²e^{-φ(z_j)} ≤ B‖h‖²` also needs `Δφ` bounded. Bounded `Δφ` controls the oscillation of φ on discs, through the local holomorphic approximation (N-07). Separation alone is not enough. Heuristically, for `φ = |z|⁴` the Bergman kernel on the diagonal grows like `Δφ(z) e^{φ(z)} ≍ |z|² e^{φ(z)}`. So normalized peak functions at the points of a lattice make the ratio grow like `|z_j|²`. Our proof (M12 Step E) uses both.
 
 ### N-11 (G, minor) — Theorem 1: the meaning of "Δφ(z)" in the density conditions
-For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` density, defined only almost everywhere. The conditions "for all z" in the definitions of thin/dense then need a convention. **Formalization:** we assume `φ ∈ C²` (D).
+For a general subharmonic φ with bounded Laplacian, `Δφ` is an `L^∞` density, defined only almost everywhere. The conditions "for all z" in the definitions of thin/dense then need a convention. **Formalization:** `Δφ` is a bounded function `Λ`, given up to null sets, and the conditions are required for almost all `z` (`IsThinAE`, `IsDenseAE`). This is the weakest reading, so it gives the strongest theorem. It is also equivalent, after changing `r` and `δ`, to the condition for all `z` and some representative of `Δφ` (blueprint M24, §1). Theorems 2 and 5 only use averages over discs and need no convention. (Until 2026-12-25 we assumed `φ ∈ C²`; those theorems are kept as the first step.)
 
 ---
 
@@ -411,3 +411,13 @@ The M22 route needed Theorem G, the canonical solution and harmonic replacement.
 **Packaging.** The RMI library is vendored in this repository (`OrtegaCerdaMultipliers/`, commit `4aa833e` of github.com/joaquimortega/MR1949832; the lint fixes of its commit `c8916e6` were applied on 2026-11-04, see `OrtegaCerdaMultipliers/VENDORED.md`) rather than fetched as a Lake dependency, so that this formalization is self-contained. The RMI repository remains the canonical source; to update, copy its `OrtegaCerdaMultipliers/` and `OrtegaCerdaMultipliers.lean` again.
 
 **Names (final).** `BOC.theorem5` and `BOC.theorem6` are the unconditional results. The routes through the paper's external theorems are `BOC.theorem5_of_theoremF` and `BOC.theorem6_of_theoremG`. The earlier names `theorem5_uncond` and `theorem6_uncond` remain as aliases.
+
+### I-22 (M24) — Theorems 1, 2 and 5 for the weights of the paper
+`theorem1a_general`, `theorem1b_general`, `theorem2a_general`, `theorem2b_general` and `theorem5_general` hold for every subharmonic `φ` with bounded distributional Laplacian (`BddLapWeight φ Λ`). They are deduced from the `C²` case.
+- **Mollification.** `φ_s = φ ∗ k_s` is smooth, `Δφ_s = (Δφ) ∗ k_s`, and `|φ_s − φ| ≤ M s²`, so both spaces are the same with equivalent norms. The bound follows from testing `Δφ` on `χ ≥ 0` with `Δχ = k_s − k_t`; `∫χ` is computed with `|w|²` as weight, whose Laplacian is 1. No Riesz decomposition is needed.
+- **Continuity of `φ`** is not assumed: `φ` is upper semicontinuous with the sub-mean value property, and continuity is proved.
+- **Densities.** If the thin (dense) condition holds a.e. at radius `r`, it holds for `(Δφ) ∗ k_s` at every point at radius `r − s` (`r + s`), with `δ/2`. The paper's remark (p. 111) that one large `r` is enough is not used.
+- **Theorem 2** follows the paper (p. 112): it is Theorem 1 for the averaged weight `φ_r`, here mollified first.
+
+### N-31 (D) — p. 125: Theorem 6 does not assume `φ ∈ C²`
+Theorems 3 and 4 say "of class `C²`". For Theorem 6 the paper says only "`φ` subharmonic in the disk, with uniformly bounded invariant laplacian". (The hypothesis on `Γ` is "that of Theorem 4(a)", a theorem for `C²` weights, so the paper may mean `C²` here too.) `BOC.theorem6` assumes `φ ∈ C²(𝔻)` (`GoodDiskWeight`). The argument of M24 should extend with an invariant mollification; this is not done.

@@ -8,13 +8,14 @@ This directory is the plan of the Lean 4 / Mathlib formalization (written for Le
 
 Paper references are written `[p. 113]`, `[(ii) p. 114]`, `[Thm 1]`, etc., and use the journal page numbers.
 
-## 0. Status (2026-11-01)
+## 0. Status (2026-12-25)
 
-**All modules M01–M22 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
+**All modules M01–M24 are fully proved.** The repository contains no `sorry`, `admit`, `axiom` or `native_decide`.
 
 The main results depend only on `propext`, `Classical.choice` and `Quot.sound`, and are accepted by comparator against the self-contained `Challenge.lean`:
 - Hörmander's estimate;
 - Theorems 1(a), 1(b), 2(a), 2(b);
+- Theorems 1, 2 and 5 for every subharmonic weight with bounded Laplacian (`theorem1a_general` … `theorem5_general`, M24);
 - Theorem E;
 - Theorems 3(a), 3(b), 4(a), 4(b);
 - Theorem 5 (`theorem5`), unconditional. M20 proves it from the hypothesis `TheoremF`, and M21 proves `TheoremF` (`theoremF_holds`).
@@ -39,6 +40,7 @@ The blueprint documents remain the mathematical plan. Where the formal proof too
 | Thm 3(a),(b) | thin/dense ⇒ interpolating/sampling in `F²_φ(𝔻)` | `BOC.theorem3a/b` | M18 | P4 |
 | Thm 4(a),(b) | averaged versions in `𝔻` | `BOC.theorem4a/b` | M19 | P4 |
 | Thm 5, 6 (§4) | uniform norms | `BOC.theorem5`, `BOC.theorem6` (unconditional; M21, M23), `BOC.theorem6_of_theoremG : TheoremG → …` | M20–M23 | done |
+| Thm 1, 2, 5 | every subharmonic `φ` with bounded `Δφ` | `BOC.theorem1a_general`, `BOC.theorem1b_general`, `BOC.theorem2a_general`, `BOC.theorem2b_general`, `BOC.theorem5_general` | M24 | done |
 | Thm F [Be3] (one variable) | sup estimate for the canonical solution in `ℂ` | `BOC.theoremF_holds` | M21 | done |
 | Thm 6 via smooth Thm G | Blaschke division of the nodes | `t6_finite_step` | M22 | done |
 
@@ -48,8 +50,8 @@ Theorems F and G are external results: F is from [Be3] (Berndtsson, J. Geom. Ana
 
 ## 2. Global design decisions
 
-1. **C² weights.** The paper's Thm 1/2 allow any subharmonic `φ` with bounded `Δφ`; that is a `C^{1,α}` class with `Δφ` defined only a.e. We assume `φ ∈ C²(ℂ)` (`BOC.GoodWeight`). For the disc we assume `φ ∈ C²(𝔻)`, as the paper itself does for Thm 3/4. This makes the pointwise conditions "for all z" in the density definitions meaningful.
-   For Theorems 2 and 4 this is a genuine loss of scope. Their averaged hypotheses make sense for any subharmonic `φ` with `Δφ ∈ L^∞`, whereas we require `C²`.
+1. **C² weights first.** The paper's Thm 1/2/5 allow any subharmonic `φ` with bounded `Δφ`; that is a `C^{1,α}` class with `Δφ` defined only a.e. M12–M14, M20 and M21 assume `φ ∈ C²(ℂ)` (`BOC.GoodWeight`); M24 deduces the theorems for the class of the paper (`BOC.BddLapWeight`) by mollification. For the disc we assume `φ ∈ C²(𝔻)`, as the paper itself does for Thm 3/4. This makes the pointwise conditions "for all z" in the density definitions meaningful.
+   For Theorem 6 this is a loss of scope: the paper does not say `C²` there (NOTEBOOK N-31).
 2. **Paper's Laplacian.** `BOC.lap φ = ¼ Δ_std φ = ∂²φ/∂z∂z̄`. Sanity check (M01): `lap (α‖z‖²) = α`.
 3. **`ℝ≥0∞`-valued norms and sums.** These avoid junk values. Counts use `Set.ncard` together with an explicit finiteness clause.
 4. **Smooth radial kernels instead of `χ_r`, `ξ_r`.** The paper's auxiliary weight `ψ = φ + πv` with `v = (ν − ν∗χ_r)∗E` is only `C^{1,1}` off `Γ`, because `χ_r` is discontinuous. Hörmander's estimate needs second derivatives of the weight. We therefore replace `χ_r` by a smooth radial kernel `ρ`, and replace the paper's step-function smoothing of `ν` (p. 116) by smooth bumps. The single-radius density hypothesis transfers to `ρ` by a pointwise comparison `ρ ≤ (1+η)χ_r` (thin case) or `ρ ≥ (1−η)χ_r` (dense case); see M11. The same trick is used in the disc (M17).
@@ -88,6 +90,8 @@ M19 Thm 4             ◄─ M07 M15 M17 M18                               │
 M20 §4 (conditional)  ◄─ M13 M18                                       │
 M21 Thm F             ◄─ M05 M06 M09 M20                               │
 M22 Thm 6 (smooth G)  ◄─ M06 M15 M16 M18 M19 M20                       │
+M23 Thm 6             ◄─ M06 M19 M22, OrtegaCerdaMultipliers           │
+M24 general weights   ◄─ M01 M02 M10 M12 M13 M14 M20 M21               │
 Main / Challenge / Solution ◄─────────────────────────────────────────┘
 ```
 
@@ -118,6 +122,8 @@ Main / Challenge / Solution ◄────────────────�
 | M20 | `M20_Uniform.md` | `BerndtssonOrtegaCerda/Uniform/Section4.lean` |
 | M21 | `M21_TheoremF.md` | `BerndtssonOrtegaCerda/Uniform/TheoremFProof.lean`, `Uniform/Theorem5Unconditional.lean` |
 | M22 | `M22_Theorem6Smooth.md` | `BerndtssonOrtegaCerda/Uniform/Theorem6Aux.lean` (finite step) |
+| M23 | `M23_Theorem6Unconditional.md` | `BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean` |
+| M24 | `M24_GeneralWeights.md` | `BerndtssonOrtegaCerda/Plane/{MollifyAux,Mollify,General,GeneralSanity}.lean`, `BerndtssonOrtegaCerda/Uniform/Theorem5General.lean` |
 | — | — | `BerndtssonOrtegaCerda/Main.lean` (re-exports main theorems) |
 | — | — | `Challenge.lean` (self-contained statements), `Solution.lean` |
 

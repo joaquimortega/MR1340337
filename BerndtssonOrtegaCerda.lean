@@ -20,6 +20,10 @@ import BerndtssonOrtegaCerda.Plane.SamplingAux
 import BerndtssonOrtegaCerda.Plane.InterpolationAux
 import BerndtssonOrtegaCerda.Plane.Interpolation
 import BerndtssonOrtegaCerda.Plane.Averaged
+import BerndtssonOrtegaCerda.Plane.MollifyAux
+import BerndtssonOrtegaCerda.Plane.Mollify
+import BerndtssonOrtegaCerda.Plane.General
+import BerndtssonOrtegaCerda.Plane.GeneralSanity
 import BerndtssonOrtegaCerda.Disc.Geometry
 import BerndtssonOrtegaCerda.Disc.Ohsawa
 import BerndtssonOrtegaCerda.Disc.Potential
@@ -41,6 +45,7 @@ import BerndtssonOrtegaCerda.Uniform.Theorem6Unconditional
 import BerndtssonOrtegaCerda.Uniform.TheoremFAux
 import BerndtssonOrtegaCerda.Uniform.TheoremFProof
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
+import BerndtssonOrtegaCerda.Uniform.Theorem5General
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Main
 

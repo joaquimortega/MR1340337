@@ -9,23 +9,25 @@
 
 | File | Role |
 |---|---|
-| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the fourteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
+| `../Challenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BerndtssonOrtegaCerda/Defs.lean`), and states the nineteen main theorems with `sorry`. This includes the Section 4 definitions at the end of `Defs.lean`, among them the hypothesis `Prop`s `TheoremF` and `TheoremG`. It is generated; do not edit by hand. |
 | `statements.lean` | The main-theorem statements, copied verbatim from the project. |
 | `../scripts/make_challenge.py` | Regenerates `Challenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
 | `../Solution.lean` | `import BerndtssonOrtegaCerda`. The project proves the theorems with the same names (namespace `BOC`). Through `theorem6` it also imports the library `OrtegaCerdaMultipliers` (vendored from the companion project); `Challenge.lean` does not. |
-| `config.json` | The comparator configuration (14 theorems). |
+| `config.json` | The comparator configuration (19 theorems). |
 
-## The fourteen theorems
+## The nineteen theorems
 
 | Name | Paper |
 |---|---|
 | `BOC.hormander` | Hörmander's L²-estimate for ∂̄ (p. 115, (8) on p. 126), on any open Ω ⊆ ℂ |
 | `BOC.theorem1a`, `BOC.theorem1b` | Theorem 1(a),(b): thin ⇒ interpolating, dense ⇒ sampling in `F²_φ(ℂ)` |
 | `BOC.theorem2a`, `BOC.theorem2b` | Theorem 2(a),(b): averaged density conditions |
+| `BOC.theorem1a_general`, `BOC.theorem1b_general`, `BOC.theorem2a_general`, `BOC.theorem2b_general` | Theorems 1 and 2 for every subharmonic `φ` with bounded distributional Laplacian, the class of the paper (blueprint M24) |
 | `BOC.theoremE` | Theorem E (Ohsawa) with the Appendix constant `2/δ + 4/δ²` |
 | `BOC.theorem3a`, `BOC.theorem3b` | Theorem 3(a),(b): disc versions with the invariant Laplacian |
 | `BOC.theorem4a`, `BOC.theorem4b` | Theorem 4(a),(b): averaged disc versions |
 | `BOC.theorem5` | Theorem 5 (uniform norms in ℂ), unconditional |
+| `BOC.theorem5_general` | Theorem 5 for the same general weights (blueprint M24) |
 | `BOC.theoremF_holds` | `TheoremF` itself: Theorem F of [Be3] in the one-variable form used (blueprint M21) |
 | `BOC.theorem6` | Theorem 6 (uniform norms in 𝔻, corrected definition), unconditional: the ∂̄ sup estimate comes from `OC.theorem2_uniform` (Ortega-Cerdà 2002; blueprint M23) |
 | `BOC.theorem6_of_theoremG` | Theorem 6 by the paper's route, with hypothesis `TheoremG` (Theorem G = [Be2, Theorem 4], for `C²` weights as in the source; blueprint M22) |
@@ -58,4 +60,4 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (vendored RMI library from commit `4aa833e`), and again on 2026-11-04 after the lint fixes (vendored RMI library `4aa833e` with the lint fixes of `c8916e6`). The current log, `comparator/last_run.log`, is from 2026-11-25: Lean/Mathlib v4.36.0, after the final quality pass, with the vendored RMI library ported to v4.36.0; all fourteen theorems accepted. Lean ≥ 4.35 also ships the same checker as `lake comparator`.
+This was obtained on 2026-11-01 with Lean v4.35.0 and Mathlib v4.35.0, for all fourteen theorems (vendored RMI library from commit `4aa833e`), and again on 2026-11-04 after the lint fixes (vendored RMI library `4aa833e` with the lint fixes of `c8916e6`). It was repeated on 2026-11-25 with Lean/Mathlib v4.36.0, after the final quality pass, with the vendored RMI library ported to v4.36.0; all fourteen theorems accepted. The current log, `comparator/last_run.log`, is from 2026-12-25, with `lake comparator` (the same checker, shipped with Lean ≥ 4.35), after the general weights were added (blueprint M24): all nineteen theorems accepted.

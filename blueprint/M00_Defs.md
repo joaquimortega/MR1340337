@@ -19,7 +19,12 @@
 | `IsDenseFor φ Γ` | p. 111 | `∃ r > 0, δ > 0, ∀ z, Infinite ∨ lap φ z + δ < ncard/r²`. |
 | `avgLap φ z r` | Thm 2: `(1/πr²) ∫_{|ζ−z|<r} Δφ` | Bochner integral; `Δφ` is continuous for `C²` φ. |
 | `IsThinAvg`, `IsDenseAvg` | Thm 2(a),(b) | Same shape as `IsThin`/`IsDenseFor`, with `avgLap`. |
-| `GoodWeight φ` | "φ subharmonic in ℂ and Δφ uniformly bounded" | `C²`, `0 ≤ lap φ`, `lap φ ≤ M`. The `C²` assumption is a documented restriction. |
+| `GoodWeight φ` | "φ subharmonic in ℂ and Δφ uniformly bounded" | `C²`, `0 ≤ lap φ`, `lap φ ≤ M`. The class of the paper is `BddLapWeight` (M24). |
+| `IsSubharmonic φ` | p. 110 | Upper semicontinuous, locally integrable, `φ z ≤` its mean on every disc. |
+| `HasWeakLap φ Λ` | `Δφ = Λ` in the sense of distributions | `∫ φ Δχ = ∫ Λ χ` for smooth compactly supported `χ`. |
+| `BddLapWeight φ Λ` | Thm 1, 2, 5: "φ subharmonic in ℂ and Δφ uniformly bounded" | Subharmonic, weak Laplacian `Λ`, `0 ≤ Λ ≤ M` a.e. |
+| `IsThinAE Λ Γ`, `IsDenseAE Λ Γ` | pp. 111–112, for `Δφ = Λ ∈ L^∞` | As `IsThin`/`IsDenseFor`, for almost all `z`. See M24, §1. |
+| `IsThinMean Λ Γ`, `IsDenseMean Λ Γ` | Thm 2(a),(b), for `Δφ = Λ ∈ L^∞` | As `IsThinAvg`/`IsDenseAvg`, for all `z`. |
 | `𝔻 = ball 0 1` | `𝔻` | |
 | `bergmanNormSq φ f = ∫⁻_𝔻 ofReal(‖f‖² e^{-φ}/(1−‖z‖²))` | p. 117 | |
 | `MemBergman`, `diskSeqNormSq`, `IsDiskSampling`, `IsDiskInterpolating` | p. 117 | Data weight `(1 − |z_j|²)`. |

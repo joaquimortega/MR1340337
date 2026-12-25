@@ -38,13 +38,13 @@ All results depend only on the axioms `propext`, `Classical.choice` and `Quot.so
 
 | Paper | Lean |
 |---|---|
-| Theorem 1(a),(b): thin ⇒ interpolating, dense ⇒ sampling in `F²_φ(ℂ)` | `BOC.theorem1a`, `BOC.theorem1b` |
-| Theorem 2(a),(b): averaged conditions | `BOC.theorem2a`, `BOC.theorem2b` |
+| Theorem 1(a),(b): thin ⇒ interpolating, dense ⇒ sampling in `F²_φ(ℂ)`, for every subharmonic `φ` with bounded `Δφ` | `BOC.theorem1a_general`, `BOC.theorem1b_general` (for `φ ∈ C²`: `BOC.theorem1a`, `BOC.theorem1b`) |
+| Theorem 2(a),(b): averaged conditions, same weights | `BOC.theorem2a_general`, `BOC.theorem2b_general` (for `φ ∈ C²`: `BOC.theorem2a`, `BOC.theorem2b`) |
 | Hörmander's L²-estimate for ∂̄ (used on p. 115) | `BOC.hormander` |
 | Theorem E (Ohsawa) with the Appendix proof | `BOC.theoremE` |
 | Theorem 3(a),(b): disc versions | `BOC.theorem3a`, `BOC.theorem3b` |
 | Theorem 4(a),(b): averaged disc versions | `BOC.theorem4a`, `BOC.theorem4b` |
-| Theorem 5: interpolation for `BF_φ` (uniform norms) | `BOC.theorem5` (and `BOC.theorem5_of_theoremF : TheoremF → …`) |
+| Theorem 5: interpolation for `BF_φ` (uniform norms), same weights as Theorem 2 | `BOC.theorem5_general` (for `φ ∈ C²`: `BOC.theorem5`, and `BOC.theorem5_of_theoremF : TheoremF → …`) |
 | Theorem F of [Be3], one-variable case used in Theorem 5 | `BOC.theoremF_holds : TheoremF` |
 | Theorem 6: interpolation for `BF_φ(𝔻)` (corrected definition, NOTEBOOK N-20) | `BOC.theorem6` (and `BOC.theorem6_of_theoremG : TheoremG → …`) |
 
@@ -52,7 +52,9 @@ All results depend only on the axioms `propext`, `Classical.choice` and `Quot.so
 
 Proving Theorem G would need [Be2]'s estimates for the ∂̄-Neumann kernel. These rely on boundary regularity of the Dirichlet problem, which is not available in Mathlib. The multiplier method of Ortega-Cerdà (2002) needs no boundary regularity.
 
-**Main divergence:** weights are assumed `C²`. For Theorems 1–2 the paper allows any subharmonic weight with bounded Laplacian; Theorems 3–4 already assume `C²` in the paper.
+**Weights.** In the plane the theorems hold for the class of the paper: every subharmonic `φ` whose Laplacian, in the sense of distributions, is a bounded function (`BOC.BddLapWeight φ Λ`, with `Λ = Δφ`). As `Δφ` is then defined only almost everywhere, the pointwise conditions of Theorem 1 are required for almost all `z`, the weakest reading of the paper's "for all z" (NOTEBOOK N-11). These theorems are deduced from the case `φ ∈ C²` by mollification (`blueprint/M24_GeneralWeights.md`).
+
+**Main divergence:** in the disc, weights are assumed `C²`. Theorems 3–4 assume this in the paper too. For Theorem 6 the paper (p. 125) says "subharmonic with uniformly bounded invariant laplacian" and refers to the hypothesis of Theorem 4(a), without mentioning `C²` again (NOTEBOOK N-31). Theorem E, stated in the paper for every subharmonic `ψ`, is proved for `ψ ∈ C²(𝔻)`.
 
 See `formalization.yaml` for the full list of divergences and techniques, and `NOTEBOOK.md` for the errata and clarifications found in the source. A corrected version of the paper, with these corrections incorporated, is in [`fixed/fixed.pdf`](fixed/fixed.pdf).
 
@@ -62,7 +64,7 @@ See `formalization.yaml` for the full list of divergences and techniques, and `N
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module. Each has a detailed proof, the Lean statements and explicit dependencies. Start with `blueprint/README.md`. |
 | `BerndtssonOrtegaCerda/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 16,300 lines; 41 files). |
+| `BerndtssonOrtegaCerda/**.lean` | The formalization (about 17,300 lines; 45 files). |
 | `BerndtssonOrtegaCerda/Main.lean` | Re-exports the main theorems. |
 | `Challenge.lean`, `Solution.lean`, `comparator/` | The self-contained statement file and the comparator setup (`comparator/README.md`). |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and observations from the implementation (I-xx). |
@@ -81,13 +83,14 @@ Toolchain: Lean v4.36.0, Mathlib v4.36.0. The only dependency is Mathlib. `Orteg
 
 ## Quality pass (Tau Ceti filters)
 
-Final pass (November 2026, after the port to Lean/Mathlib v4.36.0) on the project's own library
+Final pass (November 2026, after the port to Lean/Mathlib v4.36.0; repeated on 25 December 2026 with
+the general weights, blueprint M24) on the project's own library
 `BerndtssonOrtegaCerda`; the vendored `OrtegaCerdaMultipliers/` was outside it (it is a
 port-only copy of the upstream library, which had its own pass). Mechanical filters, all passing
 on the final tree:
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
-  anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 14 main results of
+  anywhere in `BerndtssonOrtegaCerda/` (`grep`); axioms of all 19 main results of
   `comparator/config.json`: `propext`, `Classical.choice`, `Quot.sound`;
 - `lake build OrtegaCerdaMultipliers BerndtssonOrtegaCerda Challenge Solution` with the Mathlib
   standard linter set on `BerndtssonOrtegaCerda` (`weak.linter.mathlibStandardSet`,
@@ -95,8 +98,8 @@ on the final tree:
   `sorry` warnings of `Challenge.lean`); every file has the copyright header and a module
   docstring; longest file 1483 lines;
 - Mathlib environment linters (`#lint in BerndtssonOrtegaCerda`, 15 linters incl. `docBlame`,
-  `unusedArguments`, `defsWithUnderscore`): **0 errors in 1006 declarations**;
-- no declaration is longer than 100 lines (989 declarations; 52 of 51-100 lines remain).
+  `unusedArguments`, `defsWithUnderscore`): **0 errors in 1067 declarations**;
+- no declaration is longer than 100 lines (55 of 51-100 lines remain).
 
 Not applied (or only partly):
 

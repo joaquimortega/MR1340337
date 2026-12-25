@@ -12,6 +12,7 @@ import BerndtssonOrtegaCerda.Disc.Theorem3
 import BerndtssonOrtegaCerda.Disc.Theorem4
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
+import BerndtssonOrtegaCerda.Uniform.Theorem5General
 import BerndtssonOrtegaCerda.Uniform.Theorem6Unconditional
 
 /-!
@@ -27,6 +28,9 @@ unfinished goals), and depend only on `propext`, `Classical.choice` and `Quot.so
 * `BOC.theorem1b` — Thm 1(b): dense ⇒ sampling in `F²_φ(ℂ)` (`Plane/Sampling.lean`, M12);
 * `BOC.theorem2a` — Thm 2(a): averaged-thin ⇒ interpolating (`Plane/Averaged.lean`, M14);
 * `BOC.theorem2b` — Thm 2(b): averaged-dense ⇒ sampling (`Plane/Averaged.lean`, M14);
+* `BOC.theorem1a_general`, `BOC.theorem1b_general`, `BOC.theorem2a_general`,
+  `BOC.theorem2b_general` — Thms 1 and 2 for every subharmonic weight with bounded Laplacian
+  (`Plane/General.lean`, M24); the four theorems above are the case of `C²` weights;
 * `BOC.theorem3a` — Thm 3(a): thin ⇒ interpolating in `F²_φ(𝔻)` (`Disc/Theorem3Interp.lean`, M18);
 * `BOC.theorem3b` — Thm 3(b): dense ⇒ sampling in `F²_φ(𝔻)` (`Disc/Theorem3Sampling.lean`, M18);
 * `BOC.theorem4a` — Thm 4(a): averaged versions in `𝔻` (`Disc/Theorem4.lean`, M19);
@@ -38,6 +42,8 @@ unfinished goals), and depend only on `propext`, `Classical.choice` and `Quot.so
 * `BOC.theoremF_holds` — `BOC.TheoremF`, proved (`Uniform/TheoremFProof.lean`, M21);
 * `BOC.theorem5` (alias `theorem5_uncond`) — Thm 5, unconditionally
   (`Uniform/Theorem5Unconditional.lean`, M21);
+* `BOC.theorem5_general` — Thm 5 for every subharmonic weight with bounded Laplacian
+  (`Uniform/Theorem5General.lean`, M24);
 * `BOC.theorem6_of_theoremG` — Thm 6: interpolation for `BF_φ(𝔻)`, assuming `BOC.TheoremG`
   (Thm G of [Be2], for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22);
 * `BOC.theorem6` (alias `theorem6_uncond`) — Thm 6, unconditionally, with the `∂̄` estimate from

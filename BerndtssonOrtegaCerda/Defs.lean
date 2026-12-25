@@ -97,12 +97,66 @@ def IsDenseAvg (φ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
     (Γ ∩ ball z r).Infinite ∨ avgLap φ z r + δ < ((Γ ∩ ball z r).ncard : ℝ) / r ^ 2
 
 /-- Standing hypothesis on the weight in Section 2: `φ` is `C²`, subharmonic (`Δφ ≥ 0`) and has
-uniformly bounded Laplacian.  (The paper allows any subharmonic `φ` with bounded `Δφ`; restricting
-to `C²` weights is a documented divergence, see `formalization.yaml`.) -/
+uniformly bounded Laplacian.  (The paper allows any subharmonic `φ` with bounded `Δφ`; that class is
+`BddLapWeight` below, and the theorems for it are deduced from the `C²` case.) -/
 structure GoodWeight (φ : ℂ → ℝ) : Prop where
   contDiff : ContDiff ℝ 2 φ
   lap_nonneg : ∀ z, 0 ≤ lap φ z
   lap_bdd : ∃ M : ℝ, ∀ z, lap φ z ≤ M
+
+/-! ### General weights: `φ` subharmonic with `Δφ ∈ L^∞` in the sense of distributions -/
+
+/-- `φ : ℂ → ℝ` is *subharmonic*: upper semicontinuous, and below its mean over every disc.  Local
+integrability (automatic for subharmonic functions that are not `-∞` identically) is included so
+that the integral is a genuine one.  A subharmonic function with bounded Laplacian never takes the
+value `-∞`, so real values lose no generality for the weights of the paper. -/
+structure IsSubharmonic (φ : ℂ → ℝ) : Prop where
+  upperSemicontinuous : UpperSemicontinuous φ
+  locallyIntegrable : LocallyIntegrable φ
+  le_mean : ∀ (z : ℂ) (r : ℝ), 0 < r → φ z ≤ (Real.pi * r ^ 2)⁻¹ * ∫ ζ in ball z r, φ ζ
+
+/-- `Λ` is the Laplacian `Δφ = ∂²φ/∂z∂z̄` in the sense of distributions: both functions are locally
+integrable and `∫ φ Δχ = ∫ Λ χ` for every test function `χ`. -/
+def HasWeakLap (φ Λ : ℂ → ℝ) : Prop :=
+  LocallyIntegrable φ ∧ LocallyIntegrable Λ ∧
+    ∀ χ : ℂ → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ → HasCompactSupport χ →
+      ∫ z, φ z * lap χ z = ∫ z, Λ z * χ z
+
+/-- The weights of Theorems 1, 2 and 5 of the paper: `φ` is subharmonic and its Laplacian, in the
+sense of distributions, is the bounded function `Λ`.  (`0 ≤ Λ` almost everywhere is a consequence of
+subharmonicity.)  `Λ` is determined by `φ` up to null sets. -/
+structure BddLapWeight (φ Λ : ℂ → ℝ) : Prop where
+  subharmonic : IsSubharmonic φ
+  hasWeakLap : HasWeakLap φ Λ
+  bdd : ∃ M : ℝ, ∀ᵐ z, 0 ≤ Λ z ∧ Λ z ≤ M
+
+/-- `Γ` is *thin with respect to `Δφ = Λ`* (paper, p. 112), for a bounded function `Λ`: for some `r
+< ∞` and `δ > 0`, `n(Γ ∩ Δ(z,r)) / r² < Λ(z) - δ` for almost all `z`.  As `Δφ` is defined only up
+to null sets, "for all `z`" in the paper cannot be read literally; "for almost all `z`" is the
+weakest reading, so it gives the strongest theorem. -/
+def IsThinAE (Λ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
+  ∃ r : ℝ, 0 < r ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ᵐ z : ℂ,
+    (Γ ∩ ball z r).Finite ∧ ((Γ ∩ ball z r).ncard : ℝ) / r ^ 2 < Λ z - δ
+
+/-- `Γ` is *dense with respect to `Δφ = Λ`* (paper, p. 111), for a bounded function `Λ`: for some
+`r < ∞` and `δ > 0`, `n(Γ ∩ Δ(z,r)) / r² > Λ(z) + δ` for almost all `z` (see `IsThinAE`). -/
+def IsDenseAE (Λ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
+  ∃ r : ℝ, 0 < r ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ᵐ z : ℂ,
+    (Γ ∩ ball z r).Infinite ∨ Λ z + δ < ((Γ ∩ ball z r).ncard : ℝ) / r ^ 2
+
+/-- Hypothesis of Theorem 2(a) for `Δφ = Λ`:
+`n(Γ ∩ Δ(z,r))/r² < (1/πr²) ∫_{Δ(z,r)} Λ - δ` for all `z`. -/
+def IsThinMean (Λ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
+  ∃ r : ℝ, 0 < r ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℂ,
+    (Γ ∩ ball z r).Finite ∧
+      ((Γ ∩ ball z r).ncard : ℝ) / r ^ 2 < (Real.pi * r ^ 2)⁻¹ * (∫ ζ in ball z r, Λ ζ) - δ
+
+/-- Hypothesis of Theorem 2(b) for `Δφ = Λ`:
+`n(Γ ∩ Δ(z,r))/r² > (1/πr²) ∫_{Δ(z,r)} Λ + δ` for all `z`. -/
+def IsDenseMean (Λ : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
+  ∃ r : ℝ, 0 < r ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℂ,
+    (Γ ∩ ball z r).Infinite ∨
+      (Real.pi * r ^ 2)⁻¹ * (∫ ζ in ball z r, Λ ζ) + δ < ((Γ ∩ ball z r).ncard : ℝ) / r ^ 2
 
 /-! ## The unit disc -/
 
