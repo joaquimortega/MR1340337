@@ -91,6 +91,11 @@ Ortega-Cerdà (2002), proved in the companion library `OrtegaCerdaMultipliers` (
 theorem theorem6 (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
 
+/-- **Theorem 6** for every weight `φ` subharmonic in `𝔻` with bounded invariant Laplacian `L` (in
+the sense of distributions), as in the paper; same conclusion as `theorem6` (blueprint M25). -/
+theorem theorem6_general (φ L : ℂ → ℝ) (hφ : BddDiskLapWeight φ L) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinMean L Γ) : IsDiskBFInterpolating φ Γ := sorry
+
 /-- **Theorem 6, the paper's route**, conditional on Theorem G of [Be2] (stated as `TheoremG`, for
 `C²` weights as in its source; blueprint M22). -/
 theorem theorem6_of_theoremG (hG : TheoremG) (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)

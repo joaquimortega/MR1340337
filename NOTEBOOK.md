@@ -420,4 +420,10 @@ The M22 route needed Theorem G, the canonical solution and harmonic replacement.
 - **Theorem 2** follows the paper (p. 112): it is Theorem 1 for the averaged weight `φ_r`, here mollified first.
 
 ### N-31 (D) — p. 125: Theorem 6 does not assume `φ ∈ C²`
-Theorems 3 and 4 say "of class `C²`". For Theorem 6 the paper says only "`φ` subharmonic in the disk, with uniformly bounded invariant laplacian". (The hypothesis on `Γ` is "that of Theorem 4(a)", a theorem for `C²` weights, so the paper may mean `C²` here too.) `BOC.theorem6` assumes `φ ∈ C²(𝔻)` (`GoodDiskWeight`). The argument of M24 should extend with an invariant mollification; this is not done.
+Theorems 3 and 4 say "of class `C²`". For Theorem 6 the paper says only that `φ` is subharmonic in the disc and that its invariant Laplacian is uniformly bounded. (The hypothesis on `Γ` is "that of Theorem 4(a)", a theorem for `C²` weights, so the paper may mean `C²` here too.) `BOC.theorem6` assumes `φ ∈ C²(𝔻)` (`GoodDiskWeight`). `BOC.theorem6_general` proves the theorem without `C²` (`BddDiskLapWeight φ L`, M25), so nothing is missing with either reading. The hypothesis on `Γ` is `ν∗ξ_r < (Δ̃φ)∗ξ_r − δ` for all `z`; the right side is an integral, so it makes sense for `Δ̃φ ∈ L^∞`.
+
+### I-23 (M25) — Theorem 6 for the weights of the paper
+`theorem6_general` holds for every `φ` subharmonic in `𝔻` with bounded distributional invariant Laplacian `L`. It is deduced from the `C²` case with `φ' = φ ∗ K̃`, where `K̃` is the smooth kernel of Theorem 4.
+- **No regularity theory.** The `C²` regularity of `φ ∗ K̃` needs only `φ ∈ L¹_loc(𝔻)`, and `Δ̃(φ ∗ K̃) = L ∗ K̃` is the definition of the weak Laplacian, tested on `K̃ ∘ φ_z`.
+- **`|φ − φ'| ≤ C`.** For a concentrated invariant kernel `K_ε` there is a radial test function `u ≥ 0` with `Δ̃u = K̃ − K_ε` and `∫u dλ` bounded independently of `ε`; test on `u ∘ φ_z` and let `ε → 0` at the Lebesgue points of `φ`. The bound passes to every point by the sub-mean value property and upper semicontinuity. Neither the continuity of `φ` nor the invariance of subharmonicity under automorphisms is used.
+- The same `φ'` would give Theorem 4 for these weights; the paper states it for `C²`, so this is not included.

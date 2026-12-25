@@ -14,6 +14,7 @@ import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
 import BerndtssonOrtegaCerda.Uniform.Theorem5General
 import BerndtssonOrtegaCerda.Uniform.Theorem6Unconditional
+import BerndtssonOrtegaCerda.Uniform.Theorem6General
 
 /-!
 # Main theorems
@@ -48,7 +49,9 @@ unfinished goals), and depend only on `propext`, `Classical.choice` and `Quot.so
   (Thm G of [Be2], for `C²` weights as in the source) (`Uniform/Theorem6.lean`, M20, M22);
 * `BOC.theorem6` (alias `theorem6_uncond`) — Thm 6, unconditionally, with the `∂̄` estimate from
   Theorem 2 of Ortega-Cerdà (2002) in the companion project `OrtegaCerdaMultipliers`
-  (`Uniform/Theorem6Unconditional.lean`, M23).
+  (`Uniform/Theorem6Unconditional.lean`, M23);
+* `BOC.theorem6_general` — Thm 6 for every subharmonic weight with bounded invariant Laplacian
+  (`Uniform/Theorem6General.lean`, M25).
 
 Theorems F and G are stated as explicit hypotheses (`Prop`s defined in `Defs.lean`), never as new
 assumptions of the logic. `TheoremF` is then proved. `TheoremG` is not proved, but `theorem6`

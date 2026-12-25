@@ -52,8 +52,9 @@ sources:
     location: "Section 2 (Theorems 1, 2), Section 3 (Theorems 3, 4, E), Section 4 (Theorems 5, 6), Appendix (proof of Theorem E)"
     relationship: "formalizes"
     note: >-
-      Faithful statements of Theorems 1, 2 and 5 for the weights of the paper (subharmonic, with
-      bounded distributional Laplacian), and of Theorems 3, 4, 6 and E for C² weights.
+      Faithful statements of Theorems 1, 2, 5 and 6 for the weights of the paper (subharmonic, with
+      bounded distributional Laplacian; invariant Laplacian for Theorem 6), and of Theorems 3, 4
+      and E for C² weights.
       Hörmander's estimate, which the
       paper cites from [H], is proved in the form needed. Several auxiliary constructions are
       replaced by smoother equivalents (see fidelity.divergences). Errata, gaps and
@@ -131,7 +132,8 @@ status:
       - Proved unconditionally: Theorems 1(a,b), 2(a,b), 3(a,b), 4(a,b), Theorem E (with its
         Appendix proof), Hörmander's estimate, Theorem F of [Be3] in the one-variable form needed
         (BOC.theoremF_holds), and Theorem 5 (BOC.theorem5).
-      - Theorem 6 (uniform norms in the disc) is proved unconditionally as BOC.theorem6,
+      - Theorem 6 (uniform norms in the disc) is proved unconditionally as BOC.theorem6 (φ ∈ C²)
+        and BOC.theorem6_general (every subharmonic φ with bounded invariant Laplacian),
         using the companion formalization of Ortega-Cerdà (2002), Theorem 2 (blueprint M23).
         It is also proved (BOC.theorem6_of_theoremG) conditionally on the external Theorem G of [Be2], stated
         as an explicit Prop hypothesis (BOC.TheoremG) that is implied by its source.
@@ -249,6 +251,12 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "BOC.theorem6_general"
+      file: "BerndtssonOrtegaCerda/Uniform/Theorem6General.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "BOC.theorem6_of_theoremG"
       file: "BerndtssonOrtegaCerda/Uniform/Theorem6.lean"
       sorry_count: 0
@@ -325,8 +333,10 @@ fidelity:
        Since Δφ is defined only almost everywhere, the pointwise conditions of Theorem 1 are asked
        for almost all z, the weakest reading of "for all z" (NOTEBOOK N-11). They are deduced by
        mollification from the theorems for φ ∈ C²(ℂ) (structure GoodWeight), which are kept
-       (blueprint M24). In the disc φ ∈ C²(𝔻): Theorems 3–4 assume C² in the paper too, for
-       Theorem 6 (p. 125) it does not say so, but refers to Theorem 4(a) (NOTEBOOK N-31). Theorem E is
+       (blueprint M24). In the disc, Theorem 6 is proved for every subharmonic φ whose invariant
+       Laplacian is a bounded function L in the sense of distributions (structure
+       BddDiskLapWeight φ L; BOC.theorem6_general, blueprint M25), as in the paper (NOTEBOOK N-31);
+       BOC.theorem6 is the C² case. Theorems 3–4 are for φ ∈ C²(𝔻), as in the paper. Theorem E is
        stated for C² weights ψ with Δ̃ψ ≥ δ (the paper: subharmonic, Δ̃ψ > δ), with the explicit
        Appendix constant 2/δ + 4/δ².
     2. Hörmander's theorem is stated and proved for C² weights on an arbitrary open Ω ⊆ ℂ with any
@@ -397,7 +407,8 @@ review:
         precedence fix.
       - Defs.lean is unchanged since its first version, apart from appending the Section 4
         definitions and, for the general weights (blueprint M24), inserting the definitions from
-        IsSubharmonic to IsDenseMean and updating the docstring of GoodWeight. They live in the same module as the rest, so that the project's constants
+        IsSubharmonic to IsDenseMean and (blueprint M25) from IsDiskSubharmonic to IsDiskThinMean,
+        and updating the docstring of GoodWeight. They live in the same module as the rest, so that the project's constants
         are syntactically identical to the single-file Challenge.lean, as comparator requires.
 
     The paper's second author directed the work. A human line-by-line review of the Lean
@@ -438,7 +449,7 @@ alignment:
       status: "proved"
       note: "proved via Cauchy transform + Weyl's lemma instead of Green potentials"
     - source: "Definitions of F²_φ(𝔻), ρ, Δ̃, ξ_r, ν∗ξ_r, thin/dense in 𝔻 (pp. 117–119)"
-      lean: "BOC.MemBergman, BOC.pseudoHyp, BOC.invLap, BOC.xi, BOC.nuConvXi, BOC.IsDiskThin, BOC.IsDiskDense"
+      lean: "BOC.MemBergman, BOC.pseudoHyp, BOC.invLap, BOC.xi, BOC.nuConvXi, BOC.IsDiskThin, BOC.IsDiskDense, BOC.IsDiskSubharmonic, BOC.HasDiskWeakLap, BOC.BddDiskLapWeight, BOC.IsDiskThinMean"
       module: "BerndtssonOrtegaCerda/Defs.lean"
       status: "proved"
       note: "definitions; normalisation checked by BOC.invLap_log_bergman"
@@ -478,6 +489,11 @@ alignment:
       module: "BerndtssonOrtegaCerda/Uniform/Theorem6Unconditional.lean"
       status: "proved"
       note: "BOC.theorem6 uses OC.theorem2_uniform (Ortega-Cerdà 2002, companion project github.com/joaquimortega/MR1949832) instead of Theorem G (blueprint M23); BOC.theorem6_of_theoremG keeps Theorem G of [Be2] as the explicit hypothesis BOC.TheoremG (blueprint M22). Blaschke division of the nodes; corrected definition IsDiskBFInterpolating (NOTEBOOK N-20)"
+    - source: "Theorem 6 for every subharmonic φ with bounded invariant Laplacian"
+      lean: "BOC.theorem6_general"
+      module: "BerndtssonOrtegaCerda/Uniform/Theorem6General.lean"
+      status: "proved"
+      note: "deduced from the C² case by an invariant mollification (blueprint M25)"
     - source: "Theorems F and G (quoted on pp. 125–126)"
       lean: "BOC.TheoremF, BOC.TheoremG"
       module: "BerndtssonOrtegaCerda/Defs.lean"

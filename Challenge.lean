@@ -256,6 +256,39 @@ structure GoodDiskWeight (φ : ℂ → ℝ) : Prop where
   lap_nonneg : ∀ z ∈ 𝔻, 0 ≤ lap φ z
   invLap_bdd : ∃ M : ℝ, ∀ z ∈ 𝔻, invLap φ z ≤ M
 
+/-! ### General weights in the disc: `φ` subharmonic with bounded invariant Laplacian -/
+
+/-- `φ` is *subharmonic* in `𝔻` (only its values on `𝔻` count): upper semicontinuous, and below its
+mean over every disc whose closure lies in `𝔻`.  Local integrability is included so that the
+integral is a genuine one; for the weights of the paper, whose invariant Laplacian is bounded, real
+values lose no generality (see `IsSubharmonic`). -/
+structure IsDiskSubharmonic (φ : ℂ → ℝ) : Prop where
+  upperSemicontinuousOn : UpperSemicontinuousOn φ 𝔻
+  locallyIntegrableOn : LocallyIntegrableOn φ 𝔻
+  le_mean : ∀ (z : ℂ) (r : ℝ), 0 < r → closedBall z r ⊆ 𝔻 →
+    φ z ≤ (Real.pi * r ^ 2)⁻¹ * ∫ ζ in ball z r, φ ζ
+
+/-- `Λ` is the Laplacian `Δφ = ∂²φ/∂z∂z̄` on `𝔻` in the sense of distributions: both functions are
+locally integrable on `𝔻` and `∫_𝔻 φ Δχ = ∫_𝔻 Λ χ` for every test function `χ` on `𝔻`. -/
+def HasDiskWeakLap (φ Λ : ℂ → ℝ) : Prop :=
+  LocallyIntegrableOn φ 𝔻 ∧ LocallyIntegrableOn Λ 𝔻 ∧
+    ∀ χ : ℂ → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ → HasCompactSupport χ → tsupport χ ⊆ 𝔻 →
+      ∫ z in 𝔻, φ z * lap χ z = ∫ z in 𝔻, Λ z * χ z
+
+/-- The weights of Theorem 6 of the paper (p. 125): `φ` is subharmonic in `𝔻` and its invariant
+Laplacian `(1 - |z|²)² Δφ`, in the sense of distributions, is the bounded function `L`. -/
+structure BddDiskLapWeight (φ L : ℂ → ℝ) : Prop where
+  subharmonic : IsDiskSubharmonic φ
+  hasWeakLap : HasDiskWeakLap φ (fun z ↦ L z / (1 - ‖z‖ ^ 2) ^ 2)
+  bdd : ∃ M : ℝ, ∀ᵐ z ∂(volume.restrict 𝔻), 0 ≤ L z ∧ L z ≤ M
+
+/-- Hypothesis of Theorem 4(a) (and of Theorem 6) for a weight with invariant Laplacian `L`:
+`ν * ξ_r < L * ξ_r - δ` at every point of `𝔻`.  The right side is an integral, so it depends only
+on the class of `L` up to null sets.  `IsDiskThinAvg φ` is the case `L = invLap φ`. -/
+def IsDiskThinMean (L : ℂ → ℝ) (Γ : Set ℂ) : Prop :=
+  ∃ r : ℝ, 1 / 2 < r ∧ r < 1 ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ 𝔻,
+    nuConvXi Γ r z < ENNReal.ofReal (invConvXi L r z - δ)
+
 /-! ## Weak solutions of `∂̄` -/
 
 /-- The Wirtinger derivative `∂f/∂z̄ = ½ (∂f/∂x + i ∂f/∂y)`. -/
@@ -470,6 +503,11 @@ sup estimate for `∂̄` that the paper takes from Theorem G of [Be2] comes inst
 Ortega-Cerdà (2002), proved in the companion library `OrtegaCerdaMultipliers` (blueprint M23). -/
 theorem theorem6 (φ : ℂ → ℝ) (hφ : GoodDiskWeight φ) (Γ : Set ℂ)
     (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinAvg φ Γ) : IsDiskBFInterpolating φ Γ := sorry
+
+/-- **Theorem 6** for every weight `φ` subharmonic in `𝔻` with bounded invariant Laplacian `L` (in
+the sense of distributions), as in the paper; same conclusion as `theorem6` (blueprint M25). -/
+theorem theorem6_general (φ L : ℂ → ℝ) (hφ : BddDiskLapWeight φ L) (Γ : Set ℂ)
+    (hΓ : IsDiskSeparated Γ) (ht : IsDiskThinMean L Γ) : IsDiskBFInterpolating φ Γ := sorry
 
 /-- **Theorem 6, the paper's route**, conditional on Theorem G of [Be2] (stated as `TheoremG`, for
 `C²` weights as in its source; blueprint M22). -/

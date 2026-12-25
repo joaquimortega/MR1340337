@@ -1,30 +1,31 @@
 Resolving dependencies
 Building Challenge
 ⚠ [18250/18252] Replayed Challenge
-warning: Challenge.lean:383:8: declaration uses `sorry`
-warning: Challenge.lean:393:8: declaration uses `sorry`
-warning: Challenge.lean:397:8: declaration uses `sorry`
-warning: Challenge.lean:401:8: declaration uses `sorry`
-warning: Challenge.lean:405:8: declaration uses `sorry`
-warning: Challenge.lean:410:8: declaration uses `sorry`
-warning: Challenge.lean:415:8: declaration uses `sorry`
-warning: Challenge.lean:419:8: declaration uses `sorry`
-warning: Challenge.lean:423:8: declaration uses `sorry`
-warning: Challenge.lean:427:8: declaration uses `sorry`
+warning: Challenge.lean:416:8: declaration uses `sorry`
+warning: Challenge.lean:426:8: declaration uses `sorry`
+warning: Challenge.lean:430:8: declaration uses `sorry`
+warning: Challenge.lean:434:8: declaration uses `sorry`
 warning: Challenge.lean:438:8: declaration uses `sorry`
-warning: Challenge.lean:442:8: declaration uses `sorry`
-warning: Challenge.lean:446:8: declaration uses `sorry`
-warning: Challenge.lean:450:8: declaration uses `sorry`
-warning: Challenge.lean:455:8: declaration uses `sorry`
+warning: Challenge.lean:443:8: declaration uses `sorry`
+warning: Challenge.lean:448:8: declaration uses `sorry`
+warning: Challenge.lean:452:8: declaration uses `sorry`
+warning: Challenge.lean:456:8: declaration uses `sorry`
 warning: Challenge.lean:460:8: declaration uses `sorry`
-warning: Challenge.lean:465:8: declaration uses `sorry`
 warning: Challenge.lean:471:8: declaration uses `sorry`
-warning: Challenge.lean:476:8: declaration uses `sorry`
+warning: Challenge.lean:475:8: declaration uses `sorry`
+warning: Challenge.lean:479:8: declaration uses `sorry`
+warning: Challenge.lean:483:8: declaration uses `sorry`
+warning: Challenge.lean:488:8: declaration uses `sorry`
+warning: Challenge.lean:493:8: declaration uses `sorry`
+warning: Challenge.lean:498:8: declaration uses `sorry`
+warning: Challenge.lean:504:8: declaration uses `sorry`
+warning: Challenge.lean:509:8: declaration uses `sorry`
+warning: Challenge.lean:514:8: declaration uses `sorry`
 Build completed successfully (18252 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theorem1a_general, BOC.theorem1b_general, BOC.theorem2a_general, BOC.theorem2b_general, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theorem5_general, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theorem1a_general, BOC.theorem1b_general, BOC.theorem2a_general, BOC.theorem2b_general, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theorem5_general, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_general, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
 Building Solution
-Build completed successfully (18426 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theorem1a_general, BOC.theorem1b_general, BOC.theorem2a_general, BOC.theorem2b_general, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theorem5_general, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Build completed successfully (18430 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BOC.hormander, BOC.theorem1a, BOC.theorem1b, BOC.theorem2a, BOC.theorem2b, BOC.theorem1a_general, BOC.theorem1b_general, BOC.theorem2a_general, BOC.theorem2b_general, BOC.theoremE, BOC.theorem3a, BOC.theorem3b, BOC.theorem4a, BOC.theorem4b, BOC.theorem5, BOC.theorem5_general, BOC.theoremF_holds, BOC.theorem6, BOC.theorem6_general, BOC.theorem6_of_theoremG, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!

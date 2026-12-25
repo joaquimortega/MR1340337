@@ -46,6 +46,8 @@ import BerndtssonOrtegaCerda.Uniform.TheoremFAux
 import BerndtssonOrtegaCerda.Uniform.TheoremFProof
 import BerndtssonOrtegaCerda.Uniform.Theorem5Unconditional
 import BerndtssonOrtegaCerda.Uniform.Theorem5General
+import BerndtssonOrtegaCerda.Disc.GeneralWeight
+import BerndtssonOrtegaCerda.Uniform.Theorem6General
 import BerndtssonOrtegaCerda.Uniform.Section4
 import BerndtssonOrtegaCerda.Main
 

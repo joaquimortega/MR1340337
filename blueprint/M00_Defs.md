@@ -39,6 +39,10 @@
 | `invConvXi f r z = ∫_𝔻 ξ_r(φ_z ζ) f(ζ) dλ(ζ)` | `(f ∗ ξ_r)(z)` (p. 118) | |
 | `IsDiskThinAvg`, `IsDiskDenseAvg` | Thm 4 | |
 | `GoodDiskWeight φ` | Thm 3: "φ subharmonic in 𝔻, C², Δ̃φ uniformly bounded" | |
+| `IsDiskSubharmonic φ` | p. 125 | Upper semicontinuous and locally integrable on `𝔻`, `φ z ≤` its mean on every disc with closure in `𝔻`. |
+| `HasDiskWeakLap φ Λ` | `Δφ = Λ` on `𝔻` in the sense of distributions | `∫_𝔻 φ Δχ = ∫_𝔻 Λ χ` for smooth `χ` with compact support in `𝔻`. |
+| `BddDiskLapWeight φ L` | Thm 6: "φ subharmonic in 𝔻 and Δ̃φ uniformly bounded" | Subharmonic, weak Laplacian `L/(1−‖z‖²)²`, `0 ≤ L ≤ M` a.e. on `𝔻` (M25). |
+| `IsDiskThinMean L Γ` | hypothesis of Thm 4(a), for `Δ̃φ = L ∈ L^∞` | As `IsDiskThinAvg`, for all `z ∈ 𝔻`. |
 | `dbar f z = ½(Df(z)1 + i Df(z) i)` | `∂/∂z̄` | |
 | `IsWeakDbarSol Ω u g` | Appendix, p. 126: "∂̄u = g in the sense of distributions" | Requires local integrability, so the Bochner integrals are not junk. Tested against smooth compactly supported `α` with `tsupport α ⊆ Ω`. |
 | `MemBF`, `IsBFInterpolating` | p. 124 | |

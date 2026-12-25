@@ -20,6 +20,7 @@
     "BOC.theorem5_general",
     "BOC.theoremF_holds",
     "BOC.theorem6",
+    "BOC.theorem6_general",
     "BOC.theorem6_of_theoremG"
   ],
   "permitted_axioms": [

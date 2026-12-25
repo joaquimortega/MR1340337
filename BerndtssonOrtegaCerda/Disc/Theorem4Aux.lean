@@ -418,9 +418,9 @@ theorem t4_hasCompactSupport_joint {χ : ℂ → ℝ} {ρ : ℝ} (hχ0 : ∀ z :
 
 /-- Local representation of `φ ∗ K` as a parametric integral of a jointly smooth, compactly
 supported kernel; this gives `C²` regularity and `Δ̃(φ ∗ K)(z) = ∫ Δ̃K(φ_z ζ) φ(ζ) dλ(ζ)`.
-Only continuity of `φ` is needed. -/
+Only local integrability of `φ` on `𝔻` is needed. -/
 theorem t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
-    (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContinuousOn φ 𝔻) {z₀ : ℂ}
+    (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : LocallyIntegrableOn φ 𝔻) {z₀ : ℂ}
     (hz₀ : z₀ ∈ 𝔻) :
     ContDiffAt ℝ 2 (t4Conv φ (t4Rad κ)) z₀ ∧
       invLap (t4Conv φ (t4Rad κ)) z₀ =
@@ -467,8 +467,8 @@ theorem t4_conv_local (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 1)
       h = (closedBall (0 : ℂ) ρ₁).indicator (fun ζ ↦ φ ζ * invDensity ζ) := ⟨_, rfl⟩
   have hh : Integrable h := by
     rw [hh_def, integrable_indicator_iff measurableSet_closedBall]
-    exact ((hφ.mul t4_continuousOn_invDensity).mono hsub).integrableOn_compact
-      (isCompact_closedBall 0 ρ₁)
+    exact (hφ.integrableOn_compact_subset hsub (isCompact_closedBall 0 ρ₁)).mul_continuousOn
+      (t4_continuousOn_invDensity.mono hsub) (isCompact_closedBall 0 ρ₁)
   -- local representation
   have hEq : ∀ z, ‖z‖ < (‖z₀‖ + 1) / 2 → t4Conv φ (t4Rad κ) z = ∫ ζ, h ζ * J z ζ := by
     intro z hz
@@ -594,9 +594,9 @@ theorem t4_conv_regular (hκ : ContDiff ℝ 2 κ) (hτ0 : 0 ≤ τ) (hτ : τ < 
     (hκ0 : ∀ t, τ ≤ t → κ t = 0) {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ 𝔻) :
     ContDiffOn ℝ 2 (t4Conv φ (t4Rad κ)) 𝔻 ∧
       ∀ z ∈ 𝔻, invLap (t4Conv φ (t4Rad κ)) z = t4Conv (invLap φ) (t4Rad κ) z := by
-  refine ⟨fun z hz ↦ (t4_conv_local hκ hτ0 hτ hκ0 hφ.continuousOn hz).1.contDiffWithinAt,
-    fun z hz ↦ ?_⟩
-  rw [(t4_conv_local hκ hτ0 hτ hκ0 hφ.continuousOn hz).2, t4_green hκ hτ0 hτ hκ0 hφ hz]
+  have hφi : LocallyIntegrableOn φ 𝔻 := hφ.continuousOn.locallyIntegrableOn measurableSet_ball
+  refine ⟨fun z hz ↦ (t4_conv_local hκ hτ0 hτ hκ0 hφi hz).1.contDiffWithinAt, fun z hz ↦ ?_⟩
+  rw [(t4_conv_local hκ hτ0 hτ hκ0 hφi hz).2, t4_green hκ hτ0 hτ hκ0 hφ hz]
 
 end Conv
 
@@ -841,7 +841,7 @@ variable {t₁ t₂ t₃ t₄ : ℝ}
 theorem t4_discKernel_eq : discKernel t₁ t₂ t₃ t₄ = t4Rad (t4Discκ t₁ t₂ t₃ t₄) := rfl
 
 theorem t4_contDiff_discκ (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₃₄ : t₃ < t₄) (h₄ : t₄ < 1) :
-    ContDiff ℝ 2 (t4Discκ t₁ t₂ t₃ t₄) := by
+    ContDiff ℝ (⊤ : ℕ∞) (t4Discκ t₁ t₂ t₃ t₄) := by
   have e : t4Discκ t₁ t₂ t₃ t₄ =
       fun t ↦ discIntegrand t₁ t₂ t₃ t₄ t * (1 - t) ^ 2 / discConst t₁ t₂ t₃ t₄ := by
     funext t
@@ -851,8 +851,7 @@ theorem t4_contDiff_discκ (h₁ : 0 < t₁) (h₁₂ : t₁ < t₂) (h₃₄ : 
     · have : (1 - t) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.2 (Ne.symm ht))
       field_simp
   rw [e]
-  exact (((contDiff_discIntegrand h₁ h₁₂ h₃₄ h₄).of_le (WithTop.coe_le_coe.2 le_top)).mul
-    (by fun_prop)).div_const _
+  exact ((contDiff_discIntegrand h₁ h₁₂ h₃₄ h₄).mul (by fun_prop)).div_const _
 
 theorem t4_discκ_eq_zero (h₃₄ : t₃ < t₄) {t : ℝ} (ht : t₄ ≤ t) :
     t4Discκ t₁ t₂ t₃ t₄ t = 0 := by
@@ -995,6 +994,41 @@ theorem t4_continuousOn_invLap {φ : ℂ → ℝ} (hφ : ContDiffOn ℝ 2 φ �
   have := continuousOn_lap isOpen_ball hφ
   exact ((continuousOn_const.sub (continuous_norm.continuousOn.pow 2)).pow 2).mul this
 
+/-- For `ε > 0` there is a smooth kernel `K̃` of M17 with `|∫ g K̃ dλ - ∫ g ξ_r dλ| ≤ M ε` for all
+`0 ≤ g ≤ M`. -/
+theorem t4_exists_kernel {r : ℝ} (hr : 1 / 2 < r) (hr1 : r < 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ η : ℝ, 0 < η ∧ η ≤ (r ^ 2 - 1 / 4) / 2 ∧ ∀ (g : ℂ → ℝ) (M : ℝ),
+      AEStronglyMeasurable g (volume.restrict 𝔻) → (∀ w ∈ 𝔻, 0 ≤ g w) → (∀ w ∈ 𝔻, g w ≤ M) →
+      |(∫ w in 𝔻, g w * (discKernel (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) w * invDensity w)) -
+        ∫ w in 𝔻, g w * (xi r w * invDensity w)| ≤ M * ε := by
+  have hr21 : r ^ 2 < 1 := by nlinarith
+  obtain ⟨η, hη, hη1, hηL⟩ := t4_exists_eta hr hr1 hε
+  have h₁ : (0 : ℝ) < 1 / 4 := by norm_num
+  have h₁₂ : (1 / 4 : ℝ) < 1 / 4 + η := by linarith
+  have h₂₃ : 1 / 4 + η ≤ r ^ 2 - η := by linarith
+  have h₃₄ : r ^ 2 - η < r ^ 2 := by linarith
+  refine ⟨η, hη, hη1, fun g M hg hg0 hgM ↦ ?_⟩
+  have hnorm := t4_integral_discKernel h₁ h₁₂ h₂₃ h₃₄ hr21
+  have hxi := t4_integral_xi hr hr1
+  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ hr21
+  have h0D : (0 : ℂ) ∈ 𝔻 := mem_ball_self one_pos
+  have hab : ∀ w ∈ 𝔻, discKernel (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) w * invDensity w ≤
+      (xiConst r / discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2)) *
+        (xi r w * invDensity w) := by
+    intro w hw
+    have hK := discKernel_le_xiRaw_div (t₁ := 1 / 4) (t₂ := 1 / 4 + η) (t₃ := r ^ 2 - η)
+      (t₄ := r ^ 2) (by linarith) h₁₂ h₃₄ le_rfl le_rfl hr1.le hc w
+    have hcr := xiConst_pos hr hr1
+    calc _ ≤ xiRaw r w / discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) * invDensity w :=
+          mul_le_mul_of_nonneg_right hK (t4_invDensity_pos hw).le
+      _ = _ := by unfold xi; field_simp
+  have ha := Integrable.of_integral_ne_zero (hnorm.trans_ne one_ne_zero)
+  have hb := Integrable.of_integral_ne_zero (hxi.trans_ne one_ne_zero)
+  refine (t4_abs_integral_weights_sub_le ha hb
+    (fun w hw ↦ mul_nonneg (t4_discκ_nonneg h₁ h₁₂ h₂₃ h₃₄ hr21 _) (t4_invDensity_pos hw).le)
+    hab hnorm hxi hg hg0 hgM).trans ?_
+  exact mul_le_mul_of_nonneg_left (by linarith) ((hg0 0 h0D).trans (hgM 0 h0D))
+
 /-- **Main construction for Theorem 4.** Given a good weight `φ` and `r ∈ (1/2, 1)`, `δ > 0`,
 there is a good weight `φ'` with `|φ − φ'| ≤ C` on `𝔻` and `|Δ̃φ' − (Δ̃φ) ∗ ξ_r| ≤ δ/2`.
 Namely `φ' = φ ∗ K̃` with `K̃` the smooth kernel of M17 close to `ξ_r`. -/
@@ -1010,13 +1044,13 @@ theorem t4_smoothed_weight {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {r : ℝ
   have hMabs : ∀ z ∈ 𝔻, |invLap φ z| ≤ M := fun z hz ↦ by
     rw [abs_of_nonneg (hL0 z hz)]; exact hM z hz
   have hr21 : r ^ 2 < 1 := by nlinarith
-  obtain ⟨η, hη, hη1, hηL⟩ := t4_exists_eta hr hr1 (ε := δ / (2 * (M + 1))) (by positivity)
+  obtain ⟨η, hη, hη1, hηK⟩ := t4_exists_kernel hr hr1 (ε := δ / (2 * (M + 1))) (by positivity)
   have h₁ : (0 : ℝ) < 1 / 4 := by norm_num
   have h₁₂ : (1 / 4 : ℝ) < 1 / 4 + η := by linarith
   have h₂₃ : 1 / 4 + η ≤ r ^ 2 - η := by linarith
   have h₃₄ : r ^ 2 - η < r ^ 2 := by linarith
   obtain ⟨κ, hκ_def⟩ : ∃ κ, κ = t4Discκ (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) := ⟨_, rfl⟩
-  have hκ : ContDiff ℝ 2 κ := hκ_def ▸ t4_contDiff_discκ h₁ h₁₂ h₃₄ hr21
+  have hκ : ContDiff ℝ 2 κ := hκ_def ▸ (t4_contDiff_discκ h₁ h₁₂ h₃₄ hr21).of_le (by simp)
   have hκ0 : ∀ t, r ^ 2 ≤ t → κ t = 0 := fun t ht ↦ hκ_def ▸ t4_discκ_eq_zero h₃₄ ht
   have hκnn : ∀ t, 0 ≤ κ t := fun t ↦ hκ_def ▸ t4_discκ_nonneg h₁ h₁₂ h₂₃ h₃₄ hr21 t
   have hKeq : t4Rad κ = discKernel (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) := by
@@ -1025,26 +1059,10 @@ theorem t4_smoothed_weight {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {r : ℝ
     rw [hKeq]; exact t4_integral_discKernel h₁ h₁₂ h₂₃ h₃₄ hr21
   obtain ⟨hreg, hcomm⟩ := t4_conv_regular hκ (sq_nonneg r) hr21 hκ0 hφ.contDiffOn
   obtain ⟨C, hC⟩ := t4_abs_sub_conv_le hκ (sq_nonneg r) hr21 hκ0 hκnn hnorm hφ.contDiffOn hMabs
-  -- the two weights
-  have hc := discConst_pos h₁ h₁₂ h₂₃ h₃₄ hr21
-  obtain ⟨c, hc_def⟩ : ∃ c, c = discConst (1 / 4) (1 / 4 + η) (r ^ 2 - η) (r ^ 2) := ⟨_, rfl⟩
-  rw [← hc_def] at hc hηL
   have ha : IntegrableOn (fun w ↦ t4Rad κ w * invDensity w) 𝔻 :=
     Integrable.of_integral_ne_zero (by rw [hnorm]; exact one_ne_zero)
-  have hxi := t4_integral_xi hr hr1
-  have hb : IntegrableOn (fun w ↦ xi r w * invDensity w) 𝔻 :=
-    Integrable.of_integral_ne_zero (by rw [hxi]; exact one_ne_zero)
   have ha0 : ∀ w ∈ 𝔻, 0 ≤ t4Rad κ w * invDensity w := fun w hw ↦
     mul_nonneg (hκnn _) (t4_invDensity_pos hw).le
-  have hab : ∀ w ∈ 𝔻, t4Rad κ w * invDensity w ≤ (xiConst r / c) * (xi r w * invDensity w) := by
-    intro w hw
-    have hK := discKernel_le_xiRaw_div (t₁ := 1 / 4) (t₂ := 1 / 4 + η) (t₃ := r ^ 2 - η)
-      (t₄ := r ^ 2) (by linarith) h₁₂ h₃₄ le_rfl le_rfl hr1.le (hc_def ▸ hc) w
-    rw [← hKeq, ← hc_def] at hK
-    have hcr := xiConst_pos hr hr1
-    calc t4Rad κ w * invDensity w ≤ xiRaw r w / c * invDensity w :=
-          mul_le_mul_of_nonneg_right hK (t4_invDensity_pos hw).le
-      _ = xiConst r / c * (xi r w * invDensity w) := by unfold xi; field_simp
   have hcont : ContinuousOn (invLap φ) 𝔻 := t4_continuousOn_invLap hφ.contDiffOn
   have hgen : ∀ z ∈ 𝔻,
       AEStronglyMeasurable (fun w ↦ invLap φ (mobius z w)) (volume.restrict 𝔻) ∧
@@ -1063,9 +1081,7 @@ theorem t4_smoothed_weight {φ : ℂ → ℝ} (hφ : GoodDiskWeight φ) {r : ℝ
     intro z hz
     obtain ⟨hg, hg0, hgM⟩ := hgen z hz
     rw [hcomm z hz, hrepr _ z hz, hrepr _ z hz]
-    calc _ ≤ M * (xiConst r / c - 1) :=
-          t4_abs_integral_weights_sub_le ha hb ha0 hab hnorm hxi hg hg0 hgM
-      _ ≤ M * (δ / (2 * (M + 1))) := mul_le_mul_of_nonneg_left (by linarith) hM0
+    calc _ ≤ M * (δ / (2 * (M + 1))) := hKeq ▸ hηK _ M hg hg0 hgM
       _ = δ / 2 * (M / (M + 1)) := by field_simp
       _ ≤ δ / 2 := mul_le_of_le_one_right (by positivity)
           ((div_le_one (by positivity)).2 (by linarith))
